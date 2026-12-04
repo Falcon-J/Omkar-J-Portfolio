@@ -80,6 +80,19 @@
                 <AnimationState x="0" y="0" animationId="11:45" id="11:33"/>
             </StateMachineLayer>
 
+            <!-- away: the page's roaming Stella has left the desk, so this one hides -->
+            <StateMachineLayer name="Presence" id="11:60">
+                <AnyState x="0" y="-150" id="11:61"/>
+                <ExitState x="300" y="-150" id="11:62"/>
+                <EntryState x="-300" y="-150"><StateTransition stateToId="11:63"/></EntryState>
+                <AnimationState x="-150" y="0" animationId="11:46" id="11:63">
+                    <StateTransition stateToId="11:64"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="11:50-11:54" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+                </AnimationState>
+                <AnimationState x="150" y="0" animationId="11:47" id="11:64">
+                    <StateTransition stateToId="11:63"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="11:50-11:54" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
             <!-- last layer, so the happy face wins over the eyes while it plays -->
             <StateMachineLayer name="Pet" id="11:18">
                 <AnyState x="0" y="-150" id="11:19"/>
@@ -109,6 +122,13 @@
             <KeyedObject objectId="11:10"><KeyedProperty property="activeComponentId">
                 <KeyFrameId value="11:12" frame="0"/><KeyFrameId value="11:14" frame="160"/><KeyFrameId value="11:12" frame="168"/>
             </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="oneShot" duration="1" name="here" id="11:46">
+            <KeyedObject objectId="11:8"><KeyedProperty property="opacity"><KeyFrameDouble value="1" frame="0"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="1" name="away" id="11:47">
+            <KeyedObject objectId="11:8"><KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/></KeyedProperty></KeyedObject>
         </LinearAnimation>
 
         <LinearAnimation loopValue="oneShot" duration="1" name="petIdle" id="11:43">
@@ -156,9 +176,11 @@
     <ViewModel defaultInstanceId="11:53" name="HeroDesk" id="11:50">
         <ViewModelPropertyNumber name="lookX" id="11:51"/>
         <ViewModelPropertyTrigger name="pet" id="11:52"/>
+        <ViewModelPropertyBoolean name="away" id="11:54"/>
         <ViewModelInstance exports="true" name="Default" id="11:53">
             <ViewModelInstanceNumber propertyValue="0" viewModelPropertyId="11:51"/>
             <ViewModelInstanceTrigger viewModelPropertyId="11:52"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="11:54"/>
         </ViewModelInstance>
     </ViewModel>
 
