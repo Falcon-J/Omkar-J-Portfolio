@@ -3,3 +3,6 @@ main: Stella
 logs:
   file: build/rive.log
   problems: build/problems.log
+push:
+  projectId: 2085371
+  fileId: 2773943
