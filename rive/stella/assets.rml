@@ -1,0 +1,44 @@
+<Rive version="1" kind="fragment">
+    <!-- Stella's frames: 36x26 pixel art from the site's sprite code, sampled nearest so they stay crisp at any scale -->
+    <ImageAsset file="art/cat/sit_0.png" samplerFilter="nearest" name="sit_0" id="2:1"/>
+    <ImageAsset file="art/cat/sit_2.png" samplerFilter="nearest" name="sit_2" id="2:2"/>
+    <ImageAsset file="art/cat/sit_4.png" samplerFilter="nearest" name="sit_4" id="2:3"/>
+    <ImageAsset file="art/cat/sit_5.png" samplerFilter="nearest" name="sit_5" id="2:4"/>
+    <ImageAsset file="art/cat/sit_blink.png" samplerFilter="nearest" name="sit_blink" id="2:5"/>
+    <ImageAsset file="art/cat/look_0.png" samplerFilter="nearest" name="look_0" id="2:6"/>
+    <ImageAsset file="art/cat/happy_0.png" samplerFilter="nearest" name="happy_0" id="2:7"/>
+    <ImageAsset file="art/cat/groom_0.png" samplerFilter="nearest" name="groom_0" id="2:8"/>
+    <ImageAsset file="art/cat/groom_1.png" samplerFilter="nearest" name="groom_1" id="2:9"/>
+    <ImageAsset file="art/cat/walk_0.png" samplerFilter="nearest" name="walk_0" id="2:10"/>
+    <ImageAsset file="art/cat/walk_1.png" samplerFilter="nearest" name="walk_1" id="2:11"/>
+    <ImageAsset file="art/cat/walk_2.png" samplerFilter="nearest" name="walk_2" id="2:12"/>
+    <ImageAsset file="art/cat/walk_3.png" samplerFilter="nearest" name="walk_3" id="2:13"/>
+    <ImageAsset file="art/cat/walk_4.png" samplerFilter="nearest" name="walk_4" id="2:14"/>
+    <ImageAsset file="art/cat/walk_5.png" samplerFilter="nearest" name="walk_5" id="2:15"/>
+    <ImageAsset file="art/cat/run_0.png" samplerFilter="nearest" name="run_0" id="2:16"/>
+    <ImageAsset file="art/cat/run_1.png" samplerFilter="nearest" name="run_1" id="2:17"/>
+    <ImageAsset file="art/cat/run_2.png" samplerFilter="nearest" name="run_2" id="2:18"/>
+    <ImageAsset file="art/cat/run_3.png" samplerFilter="nearest" name="run_3" id="2:19"/>
+    <ImageAsset file="art/cat/crouch_0.png" samplerFilter="nearest" name="crouch_0" id="2:20"/>
+    <ImageAsset file="art/cat/stand_0.png" samplerFilter="nearest" name="stand_0" id="2:21"/>
+    <ImageAsset file="art/cat/eat_0.png" samplerFilter="nearest" name="eat_0" id="2:22"/>
+    <ImageAsset file="art/cat/eat_1.png" samplerFilter="nearest" name="eat_1" id="2:23"/>
+    <ImageAsset file="art/cat/bat_0.png" samplerFilter="nearest" name="bat_0" id="2:24"/>
+    <ImageAsset file="art/cat/jump_0.png" samplerFilter="nearest" name="jump_0" id="2:25"/>
+    <ImageAsset file="art/cat/stretch_0.png" samplerFilter="nearest" name="stretch_0" id="2:26"/>
+    <ImageAsset file="art/cat/sleep_0.png" samplerFilter="nearest" name="sleep_0" id="2:27"/>
+    <ImageAsset file="art/cat/sleep_1.png" samplerFilter="nearest" name="sleep_1" id="2:28"/>
+    <ImageAsset file="art/cat/loaf_0.png" samplerFilter="nearest" name="loaf_0" id="2:29"/>
+
+    <!-- small props -->
+    <ImageAsset file="art/props/heart.png" samplerFilter="nearest" name="heart" id="2:30"/>
+    <ImageAsset file="art/props/fish.png" samplerFilter="nearest" name="fish" id="2:31"/>
+    <ImageAsset file="art/paw/paw.png" samplerFilter="nearest" name="paw" id="2:32"/>
+    <ImageAsset file="art/paw/print.png" samplerFilter="nearest" name="print" id="2:33"/>
+    <ImageAsset file="art/paw/arm.png" samplerFilter="nearest" name="arm" id="2:34"/>
+
+    <!-- patio props -->
+    <ImageAsset file="art/patio/wire.png" samplerFilter="nearest" name="wire" id="2:35"/>
+    <ImageAsset file="art/patio/jar_lid.png" samplerFilter="nearest" name="jar_lid" id="2:36"/>
+    <ImageAsset file="art/patio/jar_glass.png" samplerFilter="nearest" name="jar_glass" id="2:37"/>
+</Rive>

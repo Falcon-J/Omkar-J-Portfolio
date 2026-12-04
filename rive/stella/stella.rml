@@ -1,0 +1,269 @@
+<Rive version="1" kind="fragment">
+    <!--
+      Stella: the pixel cat. 36x26 frames plus 8 rows of headroom for the heart.
+      Drive it with the Stella view model: pose (enum), faceLeft (bool), pet (trigger).
+    -->
+    <Artboard defaultStateMachineId="1:3" viewModelId="3:20" viewModelInstanceId="3:24" styleId="1:2" clip="false" width="36" height="34" name="Stella" id="1:1">
+        <LayoutComponentStyle name="Stella Style" id="1:2"/>
+
+        <Image x="18" y="4" assetId="2:30" opacity="0" name="Heart" id="1:40"/>
+
+        <Node x="18" y="21" name="Body" id="1:8">
+            <Solo activeComponentId="1:11" name="Frames" id="1:10">
+                <Image assetId="2:1" name="sit_0" id="1:11"/>
+                <Image assetId="2:2" name="sit_2" id="1:12"/>
+                <Image assetId="2:3" name="sit_4" id="1:13"/>
+                <Image assetId="2:4" name="sit_5" id="1:14"/>
+                <Image assetId="2:5" name="sit_blink" id="1:15"/>
+                <Image assetId="2:6" name="look_0" id="1:16"/>
+                <Image assetId="2:7" name="happy_0" id="1:17"/>
+                <Image assetId="2:8" name="groom_0" id="1:18"/>
+                <Image assetId="2:9" name="groom_1" id="1:19"/>
+                <Image assetId="2:10" name="walk_0" id="1:20"/>
+                <Image assetId="2:11" name="walk_1" id="1:21"/>
+                <Image assetId="2:12" name="walk_2" id="1:22"/>
+                <Image assetId="2:13" name="walk_3" id="1:23"/>
+                <Image assetId="2:14" name="walk_4" id="1:24"/>
+                <Image assetId="2:15" name="walk_5" id="1:25"/>
+                <Image assetId="2:16" name="run_0" id="1:26"/>
+                <Image assetId="2:17" name="run_1" id="1:27"/>
+                <Image assetId="2:18" name="run_2" id="1:28"/>
+                <Image assetId="2:19" name="run_3" id="1:29"/>
+                <Image assetId="2:20" name="crouch_0" id="1:30"/>
+                <Image assetId="2:21" name="stand_0" id="1:31"/>
+                <Image assetId="2:22" name="eat_0" id="1:32"/>
+                <Image assetId="2:23" name="eat_1" id="1:33"/>
+                <Image assetId="2:24" name="bat_0" id="1:34"/>
+                <Image assetId="2:25" name="jump_0" id="1:35"/>
+                <Image assetId="2:26" name="stretch_0" id="1:36"/>
+                <Image assetId="2:27" name="sleep_0" id="1:37"/>
+                <Image assetId="2:28" name="sleep_1" id="1:38"/>
+                <Image assetId="2:29" name="loaf_0" id="1:39"/>
+            </Solo>
+        </Node>
+
+        <StateMachine name="Stella" id="1:3">
+            <!-- Pose: the pose enum picks the timeline -->
+            <StateMachineLayer name="Pose" id="1:4">
+                <AnyState x="0" y="-200" id="5:1">
+                    <StateTransition stateToId="5:10"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:2"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:11"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:3"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:12"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:4"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:13"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:5"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:14"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:6"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:15"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:7"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:16"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:8"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:17"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:9"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:18"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:10"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:19"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:11"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:20"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:12"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:21"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:13"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:22"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:14"/></TransitionViewModelCondition></StateTransition>
+                    <StateTransition stateToId="5:23"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyEnum><DataBindContext sourcePathIds="3:20-3:21" propertyKey="637"/></BindablePropertyEnum></TransitionPropertyViewModelComparator><TransitionValueEnumComparator value="3:15"/></TransitionViewModelCondition></StateTransition>
+                </AnyState>
+                <ExitState x="300" y="-200" id="5:2"/>
+                <EntryState x="-300" y="-200">
+                    <StateTransition stateToId="5:10"/>
+                </EntryState>
+                <AnimationState x="-450" y="0" animationId="4:1" id="5:10"/>
+                <AnimationState x="-300" y="0" animationId="4:2" id="5:11"/>
+                <AnimationState x="-150" y="0" animationId="4:3" id="5:12"/>
+                <AnimationState x="0" y="0" animationId="4:4" id="5:13"/>
+                <AnimationState x="150" y="0" animationId="4:5" id="5:14"/>
+                <AnimationState x="300" y="0" animationId="4:6" id="5:15"/>
+                <AnimationState x="450" y="0" animationId="4:7" id="5:16"/>
+                <AnimationState x="-450" y="150" animationId="4:8" id="5:17"/>
+                <AnimationState x="-300" y="150" animationId="4:9" id="5:18"/>
+                <AnimationState x="-150" y="150" animationId="4:10" id="5:19"/>
+                <AnimationState x="0" y="150" animationId="4:11" id="5:20"/>
+                <AnimationState x="150" y="150" animationId="4:12" id="5:21"/>
+                <AnimationState x="300" y="150" animationId="4:13" id="5:22"/>
+                <AnimationState x="450" y="150" animationId="4:14" id="5:23"/>
+            </StateMachineLayer>
+
+            <!-- Facing: faceLeft mirrors the body -->
+            <StateMachineLayer name="Facing" id="1:5">
+                <AnyState x="0" y="-150" id="5:3"/>
+                <ExitState x="300" y="-150" id="5:4"/>
+                <EntryState x="-300" y="-150">
+                    <StateTransition stateToId="5:30"/>
+                </EntryState>
+                <AnimationState x="-150" y="0" animationId="4:20" id="5:30">
+                    <StateTransition stateToId="5:31"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="3:20-3:22" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="true"/></TransitionViewModelCondition></StateTransition>
+                </AnimationState>
+                <AnimationState x="150" y="0" animationId="4:21" id="5:31">
+                    <StateTransition stateToId="5:30"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyBoolean><DataBindContext sourcePathIds="3:20-3:22" propertyKey="634"/></BindablePropertyBoolean></TransitionPropertyViewModelComparator><TransitionValueBooleanComparator value="false"/></TransitionViewModelCondition></StateTransition>
+                </AnimationState>
+            </StateMachineLayer>
+
+            <!-- Heart: the pet trigger floats a heart up off her head -->
+            <StateMachineLayer name="Heart" id="1:6">
+                <AnyState x="0" y="-150" id="5:5"/>
+                <ExitState x="300" y="-150" id="5:6"/>
+                <EntryState x="-300" y="-150">
+                    <StateTransition stateToId="5:40"/>
+                </EntryState>
+                <AnimationState x="-150" y="0" animationId="4:22" id="5:40">
+                    <StateTransition stateToId="5:41"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="3:20-3:23" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+                </AnimationState>
+                <AnimationState x="150" y="0" animationId="4:23" reset="true" id="5:41">
+                    <StateTransition stateToId="5:40" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- pose timelines: each keys which frame the Solo shows, on hold keys (pixel art never tweens) -->
+        <LinearAnimation loopValue="loop" duration="180" name="sit" id="4:1">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:11" frame="0" interpolationType="hold"/>
+                <KeyFrameId value="1:15" frame="22" interpolationType="hold"/>
+                <KeyFrameId value="1:11" frame="30" interpolationType="hold"/>
+                <KeyFrameId value="1:12" frame="60" interpolationType="hold"/>
+                <KeyFrameId value="1:11" frame="90" interpolationType="hold"/>
+                <KeyFrameId value="1:13" frame="120" interpolationType="hold"/>
+                <KeyFrameId value="1:14" frame="150" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="60" name="look" id="4:2">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:16" frame="0" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="60" name="happy" id="4:3">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:17" frame="0" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="30" name="groom" id="4:4">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:18" frame="0" interpolationType="hold"/>
+                <KeyFrameId value="1:19" frame="15" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="42" name="walk" id="4:5">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:20" frame="0" interpolationType="hold"/>
+                <KeyFrameId value="1:21" frame="7" interpolationType="hold"/>
+                <KeyFrameId value="1:22" frame="14" interpolationType="hold"/>
+                <KeyFrameId value="1:23" frame="21" interpolationType="hold"/>
+                <KeyFrameId value="1:24" frame="28" interpolationType="hold"/>
+                <KeyFrameId value="1:25" frame="35" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="16" name="run" id="4:6">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:26" frame="0" interpolationType="hold"/>
+                <KeyFrameId value="1:27" frame="4" interpolationType="hold"/>
+                <KeyFrameId value="1:28" frame="8" interpolationType="hold"/>
+                <KeyFrameId value="1:29" frame="12" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="60" name="crouch" id="4:7">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:30" frame="0" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="60" name="stand" id="4:8">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:31" frame="0" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="24" name="eat" id="4:9">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:32" frame="0" interpolationType="hold"/>
+                <KeyFrameId value="1:33" frame="12" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="24" name="bat" id="4:10">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:34" frame="0" interpolationType="hold"/>
+                <KeyFrameId value="1:31" frame="12" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="60" name="jump" id="4:11">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:35" frame="0" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="60" name="stretch" id="4:12">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:36" frame="0" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="86" name="sleep" id="4:13">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:37" frame="0" interpolationType="hold"/>
+                <KeyFrameId value="1:38" frame="43" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="loop" duration="180" name="loaf" id="4:14">
+            <KeyedObject objectId="1:10"><KeyedProperty property="activeComponentId">
+                <KeyFrameId value="1:39" frame="0" interpolationType="hold"/>
+                <KeyFrameId value="1:37" frame="120" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="oneShot" duration="1" name="faceRight" id="4:20">
+            <KeyedObject objectId="1:8"><KeyedProperty property="scaleX">
+                <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="1" name="faceLeft" id="4:21">
+            <KeyedObject objectId="1:8"><KeyedProperty property="scaleX">
+                <KeyFrameDouble value="-1" frame="0" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <LinearAnimation loopValue="oneShot" duration="1" name="heartIdle" id="4:22">
+            <KeyedObject objectId="1:40"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0" interpolationType="hold"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+        <!-- stepped rise, like the site's steps(6) CSS: hold keys every 11 frames -->
+        <LinearAnimation loopValue="oneShot" duration="66" name="heartPop" id="4:23">
+            <KeyedObject objectId="1:40">
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="7" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="6" frame="11" interpolationType="hold"/>
+                    <KeyFrameDouble value="5" frame="22" interpolationType="hold"/>
+                    <KeyFrameDouble value="4" frame="33" interpolationType="hold"/>
+                    <KeyFrameDouble value="3" frame="44" interpolationType="hold"/>
+                    <KeyFrameDouble value="2" frame="55" interpolationType="hold"/>
+                </KeyedProperty>
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="1" frame="0" interpolationType="hold"/>
+                    <KeyFrameDouble value="0.6" frame="44" interpolationType="hold"/>
+                    <KeyFrameDouble value="0" frame="55" interpolationType="hold"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <DataEnumCustom name="StellaPose" id="3:1">
+        <DataEnumValue key="sit" value="Sit" id="3:2"/>
+        <DataEnumValue key="look" value="Look" id="3:3"/>
+        <DataEnumValue key="happy" value="Happy" id="3:4"/>
+        <DataEnumValue key="groom" value="Groom" id="3:5"/>
+        <DataEnumValue key="walk" value="Walk" id="3:6"/>
+        <DataEnumValue key="run" value="Run" id="3:7"/>
+        <DataEnumValue key="crouch" value="Crouch" id="3:8"/>
+        <DataEnumValue key="stand" value="Stand" id="3:9"/>
+        <DataEnumValue key="eat" value="Eat" id="3:10"/>
+        <DataEnumValue key="bat" value="Bat" id="3:11"/>
+        <DataEnumValue key="jump" value="Jump" id="3:12"/>
+        <DataEnumValue key="stretch" value="Stretch" id="3:13"/>
+        <DataEnumValue key="sleep" value="Sleep" id="3:14"/>
+        <DataEnumValue key="loaf" value="Loaf" id="3:15"/>
+    </DataEnumCustom>
+
+    <ViewModel defaultInstanceId="3:24" name="Stella" id="3:20">
+        <ViewModelPropertyEnumCustom enumId="3:1" name="pose" id="3:21"/>
+        <ViewModelPropertyBoolean name="faceLeft" id="3:22"/>
+        <ViewModelPropertyTrigger name="pet" id="3:23"/>
+        <ViewModelInstance exports="true" name="Default" id="3:24">
+            <ViewModelInstanceEnum propertyValue="3:2" viewModelPropertyId="3:21"/>
+            <ViewModelInstanceBoolean propertyValue="false" viewModelPropertyId="3:22"/>
+            <ViewModelInstanceTrigger viewModelPropertyId="3:23"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

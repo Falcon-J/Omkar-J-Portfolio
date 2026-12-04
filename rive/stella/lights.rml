@@ -1,0 +1,177 @@
+<Rive version="1" kind="fragment">
+    <!--
+      StringLights: the fence lights. Twelve swags of five bulbs, 1008 units wide; the host
+      crops it to the patio width. Click (or fire `party`) for 3.6 s of party colours that
+      chase from swag to swag, then back to warm.
+    -->
+    <Artboard defaultStateMachineId="7:3" viewModelId="7:50" viewModelInstanceId="7:52" styleId="7:2" x="0" y="300" width="1008" height="11" name="StringLights" id="7:1">
+        <LayoutComponentStyle name="StringLights Style" id="7:2"/>
+
+        <!-- an invisible strip over the wire, so the whole string is clickable -->
+        <Shape x="0" y="0" name="Hit" id="7:20">
+            <Rectangle width="1008" height="11" originX="0" originY="0" name="Path"/>
+            <Fill name="Fill"><SolidColor colorValue="00000000" name="C"/></Fill>
+        </Shape>
+
+        <NestedArtboard artboardId="7:100" x="0" y="0" name="Swag 1"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:201"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="84" y="0" name="Swag 2"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:202"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="168" y="0" name="Swag 3"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:203"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="252" y="0" name="Swag 4"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:204"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="336" y="0" name="Swag 5"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:205"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="420" y="0" name="Swag 6"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:206"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="504" y="0" name="Swag 7"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:207"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="588" y="0" name="Swag 8"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:208"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="672" y="0" name="Swag 9"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:209"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="756" y="0" name="Swag 10"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:210"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="840" y="0" name="Swag 11"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:211"/></NestedArtboard>
+        <NestedArtboard artboardId="7:100" x="924" y="0" name="Swag 12"><NestedRemapAnimation animationId="7:130" time="0.011905" name="Colors" id="7:212"/></NestedArtboard>
+
+        <StateMachine name="StringLights" id="7:3">
+            <StateMachineListenerSingle targetId="7:20" listenerTypeValue="click" name="Click lights">
+                <ListenerViewModelChange>
+                    <BindablePropertyTrigger propertyValue="1">
+                        <DataBindContext sourcePathIds="7:50-7:51" propertyKey="686" direction="true"/>
+                    </BindablePropertyTrigger>
+                </ListenerViewModelChange>
+            </StateMachineListenerSingle>
+            <StateMachineLayer name="Lights" id="7:4">
+                <AnyState x="0" y="-150" id="7:5"/>
+                <ExitState x="300" y="-150" id="7:6"/>
+                <EntryState x="-300" y="-150">
+                    <StateTransition stateToId="7:10"/>
+                </EntryState>
+                <AnimationState x="-150" y="0" animationId="7:30" id="7:10">
+                    <StateTransition stateToId="7:11"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="7:50-7:51" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+                </AnimationState>
+                <AnimationState x="150" y="0" animationId="7:31" reset="true" id="7:11">
+                    <StateTransition stateToId="7:10" enableExitTime="true" exitTime="3600"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+
+        <!-- warm: every swag shows segment 0 of its colour timeline -->
+        <LinearAnimation loopValue="oneShot" duration="1" name="warm" id="7:30">
+            <KeyedObject objectId="7:201"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:202"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:203"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:204"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:205"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:206"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:207"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:208"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:209"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:210"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:211"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:212"><KeyedProperty property="time"><KeyFrameDouble value="0.011905" frame="0" interpolationType="hold"/></KeyedProperty></KeyedObject>
+        </LinearAnimation>
+
+        <!--
+          party: five 14-frame steps. Swag k shows party segment ((step + k) mod 5), so the
+          colours chase along the string. Segment times: 1 0.178571, 2 0.345238, 3 0.511905,
+          4 0.678571, 5 0.845238 (the fraction of the Swag's 84-frame colour timeline).
+        -->
+        <LinearAnimation loopValue="loop" duration="70" name="party" id="7:31">
+            <KeyedObject objectId="7:201"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.845238" frame="0"/><KeyFrameDouble value="0.178571" frame="14"/><KeyFrameDouble value="0.345238" frame="28"/><KeyFrameDouble value="0.511905" frame="42"/><KeyFrameDouble value="0.678571" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:202"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.178571" frame="0"/><KeyFrameDouble value="0.345238" frame="14"/><KeyFrameDouble value="0.511905" frame="28"/><KeyFrameDouble value="0.678571" frame="42"/><KeyFrameDouble value="0.845238" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:203"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.345238" frame="0"/><KeyFrameDouble value="0.511905" frame="14"/><KeyFrameDouble value="0.678571" frame="28"/><KeyFrameDouble value="0.845238" frame="42"/><KeyFrameDouble value="0.178571" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:204"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.511905" frame="0"/><KeyFrameDouble value="0.678571" frame="14"/><KeyFrameDouble value="0.845238" frame="28"/><KeyFrameDouble value="0.178571" frame="42"/><KeyFrameDouble value="0.345238" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:205"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.678571" frame="0"/><KeyFrameDouble value="0.845238" frame="14"/><KeyFrameDouble value="0.178571" frame="28"/><KeyFrameDouble value="0.345238" frame="42"/><KeyFrameDouble value="0.511905" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:206"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.845238" frame="0"/><KeyFrameDouble value="0.178571" frame="14"/><KeyFrameDouble value="0.345238" frame="28"/><KeyFrameDouble value="0.511905" frame="42"/><KeyFrameDouble value="0.678571" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:207"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.178571" frame="0"/><KeyFrameDouble value="0.345238" frame="14"/><KeyFrameDouble value="0.511905" frame="28"/><KeyFrameDouble value="0.678571" frame="42"/><KeyFrameDouble value="0.845238" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:208"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.345238" frame="0"/><KeyFrameDouble value="0.511905" frame="14"/><KeyFrameDouble value="0.678571" frame="28"/><KeyFrameDouble value="0.845238" frame="42"/><KeyFrameDouble value="0.178571" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:209"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.511905" frame="0"/><KeyFrameDouble value="0.678571" frame="14"/><KeyFrameDouble value="0.845238" frame="28"/><KeyFrameDouble value="0.178571" frame="42"/><KeyFrameDouble value="0.345238" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:210"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.678571" frame="0"/><KeyFrameDouble value="0.845238" frame="14"/><KeyFrameDouble value="0.178571" frame="28"/><KeyFrameDouble value="0.345238" frame="42"/><KeyFrameDouble value="0.511905" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:211"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.845238" frame="0"/><KeyFrameDouble value="0.178571" frame="14"/><KeyFrameDouble value="0.345238" frame="28"/><KeyFrameDouble value="0.511905" frame="42"/><KeyFrameDouble value="0.678571" frame="56"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:212"><KeyedProperty property="time">
+                <KeyFrameDouble value="0.178571" frame="0"/><KeyFrameDouble value="0.345238" frame="14"/><KeyFrameDouble value="0.511905" frame="28"/><KeyFrameDouble value="0.678571" frame="42"/><KeyFrameDouble value="0.845238" frame="56"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <!-- Swag: one 84-unit dip of wire with five bulbs and their glow -->
+    <Artboard isComponent="true" styleId="7:99" x="0" y="340" width="84" height="11" name="Swag" id="7:100">
+        <LayoutComponentStyle name="Swag Style" id="7:99"/>
+
+        <Shape x="14" y="4" name="Bulb 1"><Rectangle width="2" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFD98A" name="C" id="7:111"/></Fill></Shape>
+        <Shape x="28" y="5" name="Bulb 2"><Rectangle width="2" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFD98A" name="C" id="7:112"/></Fill></Shape>
+        <Shape x="42" y="6" name="Bulb 3"><Rectangle width="2" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFD98A" name="C" id="7:113"/></Fill></Shape>
+        <Shape x="56" y="5" name="Bulb 4"><Rectangle width="2" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFD98A" name="C" id="7:114"/></Fill></Shape>
+        <Shape x="70" y="4" name="Bulb 5"><Rectangle width="2" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFD98A" name="C" id="7:115"/></Fill></Shape>
+
+        <Shape x="12" y="2" name="Glow 1"><Rectangle width="6" height="6" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="29FFD98A" name="C" id="7:121"/></Fill></Shape>
+        <Shape x="26" y="3" name="Glow 2"><Rectangle width="6" height="6" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="29FFD98A" name="C" id="7:122"/></Fill></Shape>
+        <Shape x="40" y="4" name="Glow 3"><Rectangle width="6" height="6" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="29FFD98A" name="C" id="7:123"/></Fill></Shape>
+        <Shape x="54" y="3" name="Glow 4"><Rectangle width="6" height="6" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="29FFD98A" name="C" id="7:124"/></Fill></Shape>
+        <Shape x="68" y="2" name="Glow 5"><Rectangle width="6" height="6" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="29FFD98A" name="C" id="7:125"/></Fill></Shape>
+
+        <Image x="0" y="0" originX="0" originY="0" assetId="2:35" name="Wire"/>
+
+        <!--
+          The colour timeline the Lights artboard scrubs. Segment 0 (frames 0-13) is warm;
+          segments 1-5 are the party colours, each one step further along the palette
+          red FF5D73, yellow FFD23F, green 3DDC97, blue 4CC9F0, violet B388FF.
+        -->
+        <LinearAnimation duration="84" name="colors" id="7:130">
+            <KeyedObject objectId="7:111"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="FFFFD98A" frame="0"/><KeyFrameColor value="FF3DDC97" frame="14"/><KeyFrameColor value="FF4CC9F0" frame="28"/><KeyFrameColor value="FFB388FF" frame="42"/><KeyFrameColor value="FFFF5D73" frame="56"/><KeyFrameColor value="FFFFD23F" frame="70"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:112"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="FFFFD98A" frame="0"/><KeyFrameColor value="FF4CC9F0" frame="14"/><KeyFrameColor value="FFB388FF" frame="28"/><KeyFrameColor value="FFFF5D73" frame="42"/><KeyFrameColor value="FFFFD23F" frame="56"/><KeyFrameColor value="FF3DDC97" frame="70"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:113"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="FFFFD98A" frame="0"/><KeyFrameColor value="FFB388FF" frame="14"/><KeyFrameColor value="FFFF5D73" frame="28"/><KeyFrameColor value="FFFFD23F" frame="42"/><KeyFrameColor value="FF3DDC97" frame="56"/><KeyFrameColor value="FF4CC9F0" frame="70"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:114"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="FFFFD98A" frame="0"/><KeyFrameColor value="FFFF5D73" frame="14"/><KeyFrameColor value="FFFFD23F" frame="28"/><KeyFrameColor value="FF3DDC97" frame="42"/><KeyFrameColor value="FF4CC9F0" frame="56"/><KeyFrameColor value="FFB388FF" frame="70"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:115"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="FFFFD98A" frame="0"/><KeyFrameColor value="FFFFD23F" frame="14"/><KeyFrameColor value="FF3DDC97" frame="28"/><KeyFrameColor value="FF4CC9F0" frame="42"/><KeyFrameColor value="FFB388FF" frame="56"/><KeyFrameColor value="FFFF5D73" frame="70"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:121"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="29FFD98A" frame="0"/><KeyFrameColor value="553DDC97" frame="14"/><KeyFrameColor value="554CC9F0" frame="28"/><KeyFrameColor value="55B388FF" frame="42"/><KeyFrameColor value="55FF5D73" frame="56"/><KeyFrameColor value="55FFD23F" frame="70"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:122"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="29FFD98A" frame="0"/><KeyFrameColor value="554CC9F0" frame="14"/><KeyFrameColor value="55B388FF" frame="28"/><KeyFrameColor value="55FF5D73" frame="42"/><KeyFrameColor value="55FFD23F" frame="56"/><KeyFrameColor value="553DDC97" frame="70"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:123"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="29FFD98A" frame="0"/><KeyFrameColor value="55B388FF" frame="14"/><KeyFrameColor value="55FF5D73" frame="28"/><KeyFrameColor value="55FFD23F" frame="42"/><KeyFrameColor value="553DDC97" frame="56"/><KeyFrameColor value="554CC9F0" frame="70"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:124"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="29FFD98A" frame="0"/><KeyFrameColor value="55FF5D73" frame="14"/><KeyFrameColor value="55FFD23F" frame="28"/><KeyFrameColor value="553DDC97" frame="42"/><KeyFrameColor value="554CC9F0" frame="56"/><KeyFrameColor value="55B388FF" frame="70"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="7:125"><KeyedProperty property="colorValue">
+                <KeyFrameColor value="29FFD98A" frame="0"/><KeyFrameColor value="55FFD23F" frame="14"/><KeyFrameColor value="553DDC97" frame="28"/><KeyFrameColor value="554CC9F0" frame="42"/><KeyFrameColor value="55B388FF" frame="56"/><KeyFrameColor value="55FF5D73" frame="70"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+    <ComponentAsset artboardId="7:100" name="Swag"/>
+
+    <ViewModel defaultInstanceId="7:52" name="StringLights" id="7:50">
+        <ViewModelPropertyTrigger name="party" id="7:51"/>
+        <ViewModelInstance exports="true" name="Default" id="7:52">
+            <ViewModelInstanceTrigger viewModelPropertyId="7:51"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>
