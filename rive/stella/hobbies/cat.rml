@@ -1,0 +1,97 @@
+<Rive version="1" kind="fragment">
+    <Artboard defaultStateMachineId="24:4" viewModelId="15:50" viewModelInstanceId="15:52" styleId="24:2" x="1120" y="900" width="120" height="120" name="Hobby_cat" id="0:945">
+        <LayoutComponentStyle name="Style" id="24:2"/>
+        <Node x="60" y="60" name="Motion" id="24:3">
+        <Node x="-15.5132" y="-5.6842" scaleX="1.42105" scaleY="1.42105" name="Content">
+            <Shape x="0" y="1" name="path">
+                <PointsPath name="Path">
+                    <StraightVertex x="-8" y="-5"/>
+                    <StraightVertex x="-3" y="-5"/>
+                </PointsPath>
+                <PointsPath name="Path">
+                    <StraightVertex x="3" y="-5"/>
+                    <StraightVertex x="8" y="-5"/>
+                </PointsPath>
+                <PointsPath name="Path">
+                    <StraightVertex x="-2" y="3"/>
+                    <StraightVertex x="0" y="5"/>
+                    <StraightVertex x="2" y="3"/>
+                </PointsPath>
+                <PointsPath name="Path">
+                    <StraightVertex x="-14" y="1"/>
+                    <StraightVertex x="-24" y="1"/>
+                </PointsPath>
+                <PointsPath name="Path">
+                    <StraightVertex x="-14" y="5"/>
+                    <StraightVertex x="-23" y="5"/>
+                </PointsPath>
+                <PointsPath name="Path">
+                    <StraightVertex x="14" y="1"/>
+                    <StraightVertex x="24" y="1"/>
+                </PointsPath>
+                <PointsPath name="Path">
+                    <StraightVertex x="14" y="5"/>
+                    <StraightVertex x="23" y="5"/>
+                </PointsPath>
+                <Stroke thickness="1.4" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFCFE6FF" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="34.25" y="19.4286" name="path">
+                <PointsPath name="Path">
+                    <CubicDetachedVertex x="-12.25" y="18.5714" outRotation="-0.0713074" outDistance="18.7142"/>
+                    <CubicDetachedVertex x="11.75" y="-11.4286" inRotation="1.4289" inDistance="18.8562" outRotation="-1.76819" outDistance="6.79869"/>
+                    <CubicDetachedVertex x="1.75" y="-17.4286" inRotation="-0.463648" inDistance="5.96285"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFCFE6FF" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="0" y="4" name="path">
+                <PointsPath isClosed="true" name="Path">
+                    <CubicDetachedVertex x="-22" y="38" outRotation="-1.8314" outDistance="20.6989"/>
+                    <CubicDetachedVertex x="-14" y="-12" inRotation="2.24554" inDistance="17.075"/>
+                    <StraightVertex x="-18" y="-38"/>
+                    <CubicDetachedVertex x="-6" y="-24" outRotation="-0.321751" outDistance="4.21637"/>
+                    <CubicDetachedVertex x="6" y="-24" inRotation="-2.81984" inDistance="4.21637"/>
+                    <StraightVertex x="18" y="-38"/>
+                    <CubicDetachedVertex x="14" y="-12" outRotation="0.896055" outDistance="17.075"/>
+                    <CubicDetachedVertex x="22" y="38" inRotation="-1.31019" inDistance="20.6989"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFCFE6FF" name="Color"/>
+                </Stroke>
+            </Shape>
+        </Node>
+        </Node>
+        <StateMachine name="Hobby" id="24:4">
+            <StateMachineLayer name="Go" id="24:5">
+                <AnyState x="0" y="-150" id="24:6"/>
+                <ExitState x="300" y="-150" id="24:7"/>
+                <EntryState x="-300" y="-150"><StateTransition stateToId="24:8"/></EntryState>
+                <AnimationState x="-150" y="0" animationId="24:10" id="24:8">
+                    <StateTransition stateToId="24:9"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="15:50-15:51" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+                </AnimationState>
+                <AnimationState x="150" y="0" animationId="24:11" reset="true" id="24:9">
+                    <StateTransition stateToId="24:8" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation loopValue="oneShot" duration="1" name="rest" id="24:10">
+            <KeyedObject objectId="24:3">
+                <KeyedProperty property="x"><KeyFrameDouble value="60" frame="0"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="60" frame="0"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="32" name="go" id="24:11">
+            <KeyedObject objectId="24:3">
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0" interpolationType="linear"/><KeyFrameDouble value="1.12" frame="8" interpolationType="linear"/><KeyFrameDouble value="0.92" frame="16" interpolationType="linear"/><KeyFrameDouble value="1" frame="26"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.85" frame="8" interpolationType="linear"/><KeyFrameDouble value="1.12" frame="16" interpolationType="linear"/><KeyFrameDouble value="1" frame="26"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="60" frame="0" interpolationType="linear"/><KeyFrameDouble value="62" frame="8" interpolationType="linear"/><KeyFrameDouble value="55" frame="16" interpolationType="linear"/><KeyFrameDouble value="60" frame="26"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

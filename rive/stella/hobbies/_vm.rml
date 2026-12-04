@@ -1,0 +1,9 @@
+<Rive version="1" kind="fragment">
+    <!-- Beyond code: nine hobby artboards (Hobby_*) share this view model. Firing go plays the part's move. -->
+    <ViewModel defaultInstanceId="15:52" name="Hobby" id="15:50">
+        <ViewModelPropertyTrigger name="go" id="15:51"/>
+        <ViewModelInstance exports="true" name="Default" id="15:52">
+            <ViewModelInstanceTrigger viewModelPropertyId="15:51"/>
+        </ViewModelInstance>
+    </ViewModel>
+</Rive>

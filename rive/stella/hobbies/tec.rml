@@ -1,0 +1,93 @@
+<Rive version="1" kind="fragment">
+    <Artboard defaultStateMachineId="20:4" viewModelId="15:50" viewModelInstanceId="15:52" styleId="20:2" x="560" y="900" width="120" height="120" name="Hobby_tec" id="0:941">
+        <LayoutComponentStyle name="Style" id="20:2"/>
+        <Node x="60" y="60" name="Motion" id="20:3">
+        <Node x="0" y="0" scaleX="1.03846" scaleY="1.03846" name="Content">
+            <Shape x="-10" y="22" name="path">
+                <PointsPath name="Path">
+                    <StraightVertex x="-30" y="0"/>
+                    <StraightVertex x="30" y="0"/>
+                </PointsPath>
+                <Stroke thickness="1.2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFCFE6FF" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="-23" y="1" name="path">
+                <PointsPath name="Path">
+                    <StraightVertex x="-17" y="-7"/>
+                    <StraightVertex x="-9" y="-1"/>
+                    <StraightVertex x="-17" y="5"/>
+                </PointsPath>
+                <PointsPath name="Path">
+                    <StraightVertex x="-1" y="7"/>
+                    <StraightVertex x="17" y="7"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFCFE6FF" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="-24" y="-29" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="5" height="5" name="Path"/>
+                <Stroke thickness="1.2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFCFE6FF" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="-33" y="-29" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="5" height="5" name="Path"/>
+                <Stroke thickness="1.2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFCFE6FF" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="-42" y="-29" name="circle">
+                <Ellipse originX="0.5" originY="0.5" width="5" height="5" name="Path"/>
+                <Stroke thickness="1.2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFCFE6FF" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="0" y="-22" name="path">
+                <PointsPath name="Path">
+                    <StraightVertex x="-52" y="0"/>
+                    <StraightVertex x="52" y="0"/>
+                </PointsPath>
+                <Stroke thickness="2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFCFE6FF" name="Color"/>
+                </Stroke>
+            </Shape>
+            <Shape x="0" y="0" name="rect">
+                <Rectangle originX="0.5" originY="0.5" width="104" height="72" cornerRadiusTL="5" name="Path"/>
+                <Stroke thickness="2" cap="round" join="round" name="Stroke">
+                    <SolidColor colorValue="FFCFE6FF" name="Color"/>
+                </Stroke>
+            </Shape>
+        </Node>
+        </Node>
+        <StateMachine name="Hobby" id="20:4">
+            <StateMachineLayer name="Go" id="20:5">
+                <AnyState x="0" y="-150" id="20:6"/>
+                <ExitState x="300" y="-150" id="20:7"/>
+                <EntryState x="-300" y="-150"><StateTransition stateToId="20:8"/></EntryState>
+                <AnimationState x="-150" y="0" animationId="20:10" id="20:8">
+                    <StateTransition stateToId="20:9"><TransitionViewModelCondition><TransitionPropertyViewModelComparator><BindablePropertyTrigger><DataBindContext sourcePathIds="15:50-15:51" propertyKey="686"/></BindablePropertyTrigger></TransitionPropertyViewModelComparator><TransitionValueTriggerComparator/></TransitionViewModelCondition></StateTransition>
+                </AnimationState>
+                <AnimationState x="150" y="0" animationId="20:11" reset="true" id="20:9">
+                    <StateTransition stateToId="20:8" enableExitTime="true" exitTimeIsPercetange="true" exitTime="100"/>
+                </AnimationState>
+            </StateMachineLayer>
+        </StateMachine>
+        <LinearAnimation loopValue="oneShot" duration="1" name="rest" id="20:10">
+            <KeyedObject objectId="20:3">
+                <KeyedProperty property="x"><KeyFrameDouble value="60" frame="0"/></KeyedProperty>
+                <KeyedProperty property="y"><KeyFrameDouble value="60" frame="0"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleX"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+                <KeyedProperty property="scaleY"><KeyFrameDouble value="1" frame="0"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+        <LinearAnimation loopValue="oneShot" duration="36" name="go" id="20:11">
+            <KeyedObject objectId="20:3">
+                <KeyedProperty property="y"><KeyFrameDouble value="60" frame="0" interpolationType="linear"/><KeyFrameDouble value="53" frame="8" interpolationType="linear"/><KeyFrameDouble value="60" frame="16"/></KeyedProperty>
+                <KeyedProperty property="rotation"><KeyFrameDouble value="0" frame="0" interpolationType="linear"/><KeyFrameDouble value="0.06" frame="16" interpolationType="linear"/><KeyFrameDouble value="-0.06" frame="22" interpolationType="linear"/><KeyFrameDouble value="0.04" frame="28" interpolationType="linear"/><KeyFrameDouble value="0" frame="34"/></KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>
