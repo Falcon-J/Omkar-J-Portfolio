@@ -1,0 +1,239 @@
+<Rive version="1" kind="fragment">
+    <!--
+      Project stories. Each is one linear animation of 600 frames (10 s), in six steps of
+      100 frames, so the page can loop it (option A) or scrub it from scroll (option B).
+      No text inside: the page shows the caption for each step.
+
+      SaathiStory:   agents A and B, one task, a lease bar and fence-token pips.
+        0 idle . 1 A takes the lease (token 1) . 2 A stalls, the lease runs out
+        3 B takes it (token 2) . 4 A wakes and writes with token 1: bounced
+        5 B finishes, a person signs off.
+      AtlasPayStory: a pay button, an idempotency gate, the payment service and a ledger.
+        0 idle . 1 two clicks send two requests . 2 the gate sees the same key, drops the copy
+        3 the service crashes mid-charge . 4 a bounded retry with the same key goes through
+        5 the ledger holds exactly one charge.
+    -->
+
+    <!-- ===================== SaathiStory, 160x90 ===================== -->
+    <Artboard styleId="13:2" x="0" y="700" width="160" height="90" name="SaathiStory" id="13:1">
+        <LayoutComponentStyle name="SaathiStory Style" id="13:2"/>
+
+        <!-- a person who signs off, under the card -->
+        <Node x="80" y="76" opacity="0" name="Human" id="13:31">
+            <Shape x="-2" y="-12" name="Head"><Rectangle width="4" height="4" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFEDE6DA" name="C"/></Fill></Shape>
+            <Shape x="-4" y="-7" name="Body"><Rectangle width="8" height="7" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF7FD6A0" name="C"/></Fill></Shape>
+        </Node>
+
+        <!-- agent A -->
+        <Node x="20" y="36" name="Agent A" id="13:38">
+            <Shape x="3" y="4" name="Eye L"><Rectangle width="2" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF0E0E14" name="C"/></Fill></Shape>
+            <Shape x="9" y="4" name="Eye R"><Rectangle width="2" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF0E0E14" name="C"/></Fill></Shape>
+            <Shape x="0" y="0" opacity="0" name="Rejected" id="13:39"><Rectangle width="14" height="14" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFE06C6C" name="C"/></Fill></Shape>
+            <Shape x="0" y="0" opacity="0" name="Stale" id="13:37"><Rectangle width="14" height="14" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF5A5866" name="C"/></Fill></Shape>
+            <Shape x="0" y="0" name="Body"><Rectangle width="14" height="14" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF8FB4FF" name="C"/></Fill></Shape>
+            <Shape x="3" y="16" name="Pip"><Rectangle width="8" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF8FB4FF" name="C"/></Fill></Shape>
+        </Node>
+
+        <!-- agent B -->
+        <Node x="126" y="36" name="Agent B" id="13:40">
+            <Shape x="3" y="4" name="Eye L"><Rectangle width="2" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF0E0E14" name="C"/></Fill></Shape>
+            <Shape x="9" y="4" name="Eye R"><Rectangle width="2" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF0E0E14" name="C"/></Fill></Shape>
+            <Shape x="0" y="0" name="Body"><Rectangle width="14" height="14" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFB36B" name="C"/></Fill></Shape>
+            <Shape x="3" y="16" name="Pip"><Rectangle width="8" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFB36B" name="C"/></Fill></Shape>
+        </Node>
+
+        <!-- links from an agent to the task while it holds the lease -->
+        <Shape x="34" y="42" name="Link A"><Rectangle width="0" height="2" originX="0" originY="0" name="Path" id="13:41"/><Fill name="Fill"><SolidColor colorValue="FF8FB4FF" name="C"/></Fill></Shape>
+        <Shape x="98" y="42" name="Link B"><Rectangle width="0" height="2" originX="0" originY="0" name="Path" id="13:42"/><Fill name="Fill"><SolidColor colorValue="FFFFB36B" name="C"/></Fill></Shape>
+
+        <!-- fence-token pips above the card: 1 lights blue, 2 lights orange -->
+        <Shape x="70" y="20" opacity="0" name="Token 1" id="13:32"><Rectangle width="4" height="4" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF8FB4FF" name="C"/></Fill></Shape>
+        <Shape x="78" y="20" opacity="0" name="Token 2" id="13:33"><Rectangle width="4" height="4" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFB36B" name="C"/></Fill></Shape>
+        <Shape x="70" y="20" name="Token slot 1"><Rectangle width="4" height="4" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3A3944" name="C"/></Fill></Shape>
+        <Shape x="78" y="20" name="Token slot 2"><Rectangle width="4" height="4" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3A3944" name="C"/></Fill></Shape>
+        <Shape x="86" y="20" name="Token slot 3"><Rectangle width="4" height="4" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3A3944" name="C"/></Fill></Shape>
+
+        <!-- lease bar under the card -->
+        <Shape x="62" y="59" name="Lease A"><Rectangle width="0" height="3" originX="0" originY="0" name="Path" id="13:34"/><Fill name="Fill"><SolidColor colorValue="FF8FB4FF" name="C"/></Fill></Shape>
+        <Shape x="62" y="59" name="Lease B"><Rectangle width="0" height="3" originX="0" originY="0" name="Path" id="13:35"/><Fill name="Fill"><SolidColor colorValue="FFFFB36B" name="C"/></Fill></Shape>
+        <Shape x="62" y="59" name="Lease track"><Rectangle width="36" height="3" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3A3944" name="C"/></Fill></Shape>
+
+        <!-- the task card; the check and the green wash show when it is done -->
+        <Shape x="84" y="38" opacity="0" name="Check short" id="13:43"><Rectangle width="3" height="3" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF2B5A3A" name="C"/></Fill></Shape>
+        <Shape x="87" y="34" opacity="0" name="Check long" id="13:44"><Rectangle width="3" height="7" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF2B5A3A" name="C"/></Fill></Shape>
+        <Shape x="66" y="36" name="Card line 1"><Rectangle width="14" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF2B2B33" name="C"/></Fill></Shape>
+        <Shape x="66" y="41" name="Card line 2"><Rectangle width="10" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF2B2B33" name="C"/></Fill></Shape>
+        <Shape x="66" y="46" name="Card line 3"><Rectangle width="16" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF2B2B33" name="C"/></Fill></Shape>
+        <Shape x="62" y="30" opacity="0" name="Done wash" id="13:30"><Rectangle width="36" height="25" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF7FD6A0" name="C"/></Fill></Shape>
+        <Shape x="62" y="30" name="Card"><Rectangle width="36" height="25" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFE8E4D8" name="C"/></Fill></Shape>
+
+        <LinearAnimation loopValue="loop" duration="600" name="saathi" exportNameValue="export" id="13:50">
+            <!-- step 1: A links to the task, the lease fills, token 1 lights -->
+            <KeyedObject objectId="13:41"><KeyedProperty property="width">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="0" frame="105" interpolationType="linear"/><KeyFrameDouble value="28" frame="130"/>
+                <KeyFrameDouble value="28" frame="280" interpolationType="linear"/><KeyFrameDouble value="0" frame="295"/>
+                <KeyFrameDouble value="0" frame="415" interpolationType="linear"/><KeyFrameDouble value="12" frame="430" interpolationType="linear"/><KeyFrameDouble value="0" frame="450"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="13:34"><KeyedProperty property="width">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="0" frame="130" interpolationType="linear"/><KeyFrameDouble value="36" frame="160"/>
+                <KeyFrameDouble value="36" frame="215" interpolationType="linear"/><KeyFrameDouble value="0" frame="290"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="13:32"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="160"/><KeyFrameDouble value="0" frame="595"/>
+            </KeyedProperty></KeyedObject>
+
+            <!-- step 2: A goes grey (stalled); the lease drains -->
+            <KeyedObject objectId="13:37"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="0" frame="205" interpolationType="linear"/><KeyFrameDouble value="1" frame="215"/>
+                <KeyFrameDouble value="1" frame="400" interpolationType="linear"/><KeyFrameDouble value="0" frame="410"/>
+            </KeyedProperty></KeyedObject>
+
+            <!-- step 3: B links, its lease fills, token 2 lights -->
+            <KeyedObject objectId="13:42"><KeyedProperty property="width">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="0" frame="305" interpolationType="linear"/><KeyFrameDouble value="28" frame="330"/>
+                <KeyFrameDouble value="28" frame="585" interpolationType="linear"/><KeyFrameDouble value="0" frame="598"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="13:35"><KeyedProperty property="width">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="0" frame="330" interpolationType="linear"/><KeyFrameDouble value="36" frame="360"/>
+                <KeyFrameDouble value="36" frame="585" interpolationType="linear"/><KeyFrameDouble value="0" frame="598"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="13:33"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="360"/><KeyFrameDouble value="0" frame="595"/>
+            </KeyedProperty></KeyedObject>
+
+            <!-- step 4: A wakes, lunges at the card with token 1, flashes red and is pushed back -->
+            <KeyedObject objectId="13:38"><KeyedProperty property="x">
+                <KeyFrameDouble value="20" frame="0"/><KeyFrameDouble value="20" frame="415" interpolationType="linear"/><KeyFrameDouble value="34" frame="430" interpolationType="linear"/>
+                <KeyFrameDouble value="34" frame="440" interpolationType="linear"/><KeyFrameDouble value="14" frame="455" interpolationType="linear"/><KeyFrameDouble value="20" frame="470"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="13:39"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="430"/><KeyFrameDouble value="0" frame="438"/><KeyFrameDouble value="1" frame="444"/>
+                <KeyFrameDouble value="1" frame="470" interpolationType="linear"/><KeyFrameDouble value="0" frame="490"/>
+            </KeyedProperty></KeyedObject>
+
+            <!-- step 5: the card turns green, a person appears and the check shows -->
+            <KeyedObject objectId="13:31"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="0" frame="500" interpolationType="linear"/><KeyFrameDouble value="1" frame="515"/>
+                <KeyFrameDouble value="1" frame="585" interpolationType="linear"/><KeyFrameDouble value="0" frame="598"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="13:31"><KeyedProperty property="y">
+                <KeyFrameDouble value="80" frame="0"/><KeyFrameDouble value="80" frame="500" interpolationType="linear"/><KeyFrameDouble value="76" frame="515"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="13:30"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="0" frame="520" interpolationType="linear"/><KeyFrameDouble value="1" frame="535"/>
+                <KeyFrameDouble value="1" frame="585" interpolationType="linear"/><KeyFrameDouble value="0" frame="598"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="13:43"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="535"/><KeyFrameDouble value="0" frame="595"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="13:44"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="540"/><KeyFrameDouble value="0" frame="595"/>
+            </KeyedProperty></KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+
+    <!-- ===================== AtlasPayStory, 160x90 ===================== -->
+    <Artboard styleId="14:2" x="200" y="700" width="160" height="90" name="AtlasPayStory" id="14:1">
+        <LayoutComponentStyle name="AtlasPayStory Style" id="14:2"/>
+
+        <!-- requests: two dots for the two clicks, one for the retry -->
+        <Shape x="30" y="40" opacity="0" name="Req 1" id="14:20"><Rectangle width="5" height="5" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF8FB4FF" name="C"/></Fill></Shape>
+        <Shape x="30" y="40" opacity="0" name="Req 2" id="14:21"><Rectangle width="5" height="5" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF8FB4FF" name="C"/></Fill></Shape>
+        <Shape x="62" y="40" opacity="0" name="Retry" id="14:22"><Rectangle width="5" height="5" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFB36B" name="C"/></Fill></Shape>
+
+        <!-- the pay button, with a press overlay -->
+        <Shape x="6" y="36" opacity="0" name="Pressed" id="14:10"><Rectangle width="20" height="12" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFFFFF" name="C"/></Fill></Shape>
+        <Shape x="11" y="41" name="Button label"><Rectangle width="10" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF0E0E14" name="C"/></Fill></Shape>
+        <Shape x="6" y="36" name="Button"><Rectangle width="20" height="12" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF7FD6A0" name="C"/></Fill></Shape>
+
+        <!-- the idempotency gate: a key slot that flashes when it catches the copy -->
+        <Shape x="50" y="30" opacity="0" name="Gate catch" id="14:11"><Rectangle width="6" height="26" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFB36B" name="C"/></Fill></Shape>
+        <Shape x="50" y="30" name="Gate"><Rectangle width="6" height="26" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF5A5866" name="C"/></Fill></Shape>
+        <Shape x="51" y="24" name="Key head"><Rectangle width="4" height="4" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFB36B" name="C"/></Fill></Shape>
+
+        <!-- the payment service; it goes red and shakes when it crashes -->
+        <Node x="94" y="43" name="Service" id="14:12">
+            <Shape x="-6" y="-6" name="Light"><Rectangle width="3" height="3" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF7FD6A0" name="C"/></Fill></Shape>
+            <Shape x="-11" y="-12" opacity="0" name="Crashed" id="14:13"><Rectangle width="22" height="24" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFE06C6C" name="C"/></Fill></Shape>
+            <Shape x="-6" y="0" name="Slot 1"><Rectangle width="12" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF0E0E14" name="C"/></Fill></Shape>
+            <Shape x="-6" y="5" name="Slot 2"><Rectangle width="12" height="2" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF0E0E14" name="C"/></Fill></Shape>
+            <Shape x="-11" y="-12" name="Box"><Rectangle width="22" height="24" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF8A8696" name="C"/></Fill></Shape>
+        </Node>
+
+        <!-- the wire from the gate to the service -->
+        <Shape x="56" y="42" name="Wire"><Rectangle width="27" height="1" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3A3944" name="C"/></Fill></Shape>
+        <Shape x="26" y="42" name="Wire 0"><Rectangle width="24" height="1" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3A3944" name="C"/></Fill></Shape>
+
+        <!-- the ledger: one row lands, the coin stamps it -->
+        <Shape x="140" y="26" opacity="0" name="Coin" id="14:15"><Rectangle width="6" height="6" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFFFD36B" name="C"/></Fill></Shape>
+        <Shape x="124" y="34" name="Row 1"><Rectangle width="0" height="3" originX="0" originY="0" name="Path" id="14:14"/><Fill name="Fill"><SolidColor colorValue="FF7FD6A0" name="C"/></Fill></Shape>
+        <Shape x="124" y="40" name="Row 2 empty"><Rectangle width="22" height="1" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3A3944" name="C"/></Fill></Shape>
+        <Shape x="124" y="45" name="Row 3 empty"><Rectangle width="22" height="1" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3A3944" name="C"/></Fill></Shape>
+        <Shape x="124" y="50" name="Row 4 empty"><Rectangle width="22" height="1" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3A3944" name="C"/></Fill></Shape>
+        <Shape x="120" y="28" name="Ledger page"><Rectangle width="30" height="30" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FFE8E4D8" name="C"/></Fill></Shape>
+        <Shape x="106" y="42" name="Wire 2"><Rectangle width="14" height="1" originX="0" originY="0" name="Path"/><Fill name="Fill"><SolidColor colorValue="FF3A3944" name="C"/></Fill></Shape>
+
+        <LinearAnimation loopValue="loop" duration="600" name="atlaspay" exportNameValue="export" id="14:50">
+            <!-- step 1: two quick presses, two requests leave -->
+            <KeyedObject objectId="14:10"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="0.5" frame="110"/><KeyFrameDouble value="0" frame="118"/><KeyFrameDouble value="0.5" frame="130"/><KeyFrameDouble value="0" frame="138"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="14:20">
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="112"/><KeyFrameDouble value="0" frame="290"/></KeyedProperty>
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="26" frame="0"/><KeyFrameDouble value="26" frame="112" interpolationType="linear"/><KeyFrameDouble value="44" frame="150"/>
+                    <KeyFrameDouble value="44" frame="200" interpolationType="linear"/><KeyFrameDouble value="80" frame="250"/>
+                </KeyedProperty>
+            </KeyedObject>
+            <KeyedObject objectId="14:21">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="132"/><KeyFrameDouble value="1" frame="215" interpolationType="linear"/><KeyFrameDouble value="0" frame="240"/>
+                </KeyedProperty>
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="26" frame="0"/><KeyFrameDouble value="26" frame="132" interpolationType="linear"/><KeyFrameDouble value="37" frame="165"/>
+                </KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="40" frame="0"/><KeyFrameDouble value="40" frame="215" interpolationType="linear"/><KeyFrameDouble value="56" frame="240"/>
+                </KeyedProperty>
+            </KeyedObject>
+
+            <!-- step 2: the gate catches the copy (same key) -->
+            <KeyedObject objectId="14:11"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="205"/><KeyFrameDouble value="0" frame="215"/><KeyFrameDouble value="1" frame="222"/>
+                <KeyFrameDouble value="1" frame="235" interpolationType="linear"/><KeyFrameDouble value="0" frame="260"/>
+            </KeyedProperty></KeyedObject>
+
+            <!-- step 3: the service crashes mid-charge -->
+            <KeyedObject objectId="14:13"><KeyedProperty property="opacity">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="300"/><KeyFrameDouble value="1" frame="400" interpolationType="linear"/><KeyFrameDouble value="0" frame="420"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="14:12"><KeyedProperty property="x">
+                <KeyFrameDouble value="94" frame="0"/><KeyFrameDouble value="92" frame="300"/><KeyFrameDouble value="96" frame="304"/><KeyFrameDouble value="92" frame="308"/>
+                <KeyFrameDouble value="96" frame="312"/><KeyFrameDouble value="93" frame="316"/><KeyFrameDouble value="94" frame="320"/>
+            </KeyedProperty></KeyedObject>
+
+            <!-- step 4: a bounded retry with the same key goes through once the service is back -->
+            <KeyedObject objectId="14:22">
+                <KeyedProperty property="opacity">
+                    <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="400"/><KeyFrameDouble value="1" frame="440" interpolationType="linear"/><KeyFrameDouble value="0" frame="450"/>
+                </KeyedProperty>
+                <KeyedProperty property="x">
+                    <KeyFrameDouble value="58" frame="0"/><KeyFrameDouble value="58" frame="400" interpolationType="linear"/><KeyFrameDouble value="80" frame="440"/>
+                    <KeyFrameDouble value="58" frame="450"/>
+                </KeyedProperty>
+            </KeyedObject>
+
+            <!-- step 5: exactly one ledger row, stamped -->
+            <KeyedObject objectId="14:14"><KeyedProperty property="width">
+                <KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="0" frame="455" interpolationType="linear"/><KeyFrameDouble value="22" frame="490"/>
+                <KeyFrameDouble value="22" frame="590" interpolationType="linear"/><KeyFrameDouble value="0" frame="599"/>
+            </KeyedProperty></KeyedObject>
+            <KeyedObject objectId="14:15">
+                <KeyedProperty property="opacity"><KeyFrameDouble value="0" frame="0"/><KeyFrameDouble value="1" frame="505"/><KeyFrameDouble value="0" frame="595"/></KeyedProperty>
+                <KeyedProperty property="y">
+                    <KeyFrameDouble value="20" frame="0"/><KeyFrameDouble value="20" frame="505" interpolationType="linear"/><KeyFrameDouble value="31" frame="520"/>
+                </KeyedProperty>
+            </KeyedObject>
+        </LinearAnimation>
+    </Artboard>
+</Rive>

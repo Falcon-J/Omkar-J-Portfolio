@@ -41,4 +41,13 @@
     <ImageAsset file="art/patio/wire.png" samplerFilter="nearest" name="wire" id="2:35"/>
     <ImageAsset file="art/patio/jar_lid.png" samplerFilter="nearest" name="jar_lid" id="2:36"/>
     <ImageAsset file="art/patio/jar_glass.png" samplerFilter="nearest" name="jar_glass" id="2:37"/>
+
+    <!-- hero options -->
+    <ImageAsset file="art/cat/sitL.png" samplerFilter="nearest" name="sitL" id="2:38"/>
+    <ImageAsset file="art/cat/sitR.png" samplerFilter="nearest" name="sitR" id="2:39"/>
+    <ImageAsset file="art/hero/O.png" samplerFilter="nearest" name="letter_O" id="2:40"/>
+    <ImageAsset file="art/hero/M.png" samplerFilter="nearest" name="letter_M" id="2:41"/>
+    <ImageAsset file="art/hero/K.png" samplerFilter="nearest" name="letter_K" id="2:42"/>
+    <ImageAsset file="art/hero/A.png" samplerFilter="nearest" name="letter_A" id="2:43"/>
+    <ImageAsset file="art/hero/R.png" samplerFilter="nearest" name="letter_R" id="2:44"/>
 </Rive>
