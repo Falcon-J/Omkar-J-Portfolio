@@ -583,6 +583,9 @@ html.asleep{overflow:hidden}
 .creds{top:auto!important}
 .ctab .ls{display:none}
 @media (max-width:520px){ .ctab .lf{display:none} .ctab .ls{display:inline} .ctab .ci{display:none} .ctab{padding:12px 10px} }
+*{font-variant-ligatures:none}
+#house canvas,#desk canvas{opacity:0}
+#house canvas.rvon,#desk canvas.rvon{opacity:1;transition:opacity .25s}
 </style>
 <script src="/stella/vendor/rive.js"></script>
 <script src="/stella/stella-riv.js"></script>
@@ -943,7 +946,7 @@ for (const [name, fns] of Object.entries(DEFS)){
   const draw = () => { const fr = SPRITES.walk; g.clearRect(0, 0, 36, 26); g.drawImage(fr[f++ % fr.length], 0, 0); };
   draw(); const iv = calm ? 0 : setInterval(draw, 110);
   window.__hideLoader = () => { const wait = 1150 - performance.now(); if (wait > 0) return setTimeout(window.__hideLoader, wait); const L = document.getElementById('loader'); if (!L || L.classList.contains('done')) return; L.classList.add('done'); setTimeout(() => { clearInterval(iv); L.remove(); }, 450); };
-  setTimeout(window.__hideLoader, 4500); }
+  setTimeout(window.__hideLoader, 7000); }
 </script>
 <script>
 (() => {
@@ -1373,7 +1376,7 @@ $$('.rv').forEach(e => io.observe(e));
 /* ---------- start: she hops onto the name ---------- */
 let rvDone; const rvReady = new Promise(r => rvDone = r);
 addEventListener('load', async () => {
-  await Promise.race([rvReady, sleep(3000)]); window.__hideLoader && window.__hideLoader();
+  await Promise.race([rvReady, sleep(6500)]); window.__hideLoader && window.__hideLoader();
   if (RV.desk && sectionNow() === 'hero'){ const d = deskPoint(); st.x = d.x; st.y = d.y; st.face = -1; place(); sitAtDesk(true); setTimeout(() => RV.desk.pet.trigger(), 900); return; }
   const p = perchFor(sectionNow()) || perchFor('hero'); st.x = p.x + 60; st.y = p.y - innerHeight * .4; place();
   job(async ok => { await leapTo(p); if (ok()){ say('hi', 1000); idle(ok); } });
@@ -1388,16 +1391,18 @@ window.__stella = { st, setAnim, get cur(){ return cur; }, get atDesk(){ return 
     /* the project diagrams scrub a timeline on our own clock; the runtime is vendored, so these stay */
     rive.Rive.suppressDeprecationWarnings = ['animations-param', 'scrub'];
     const file = new rive.RiveFile({ buffer: Uint8Array.from(atob(window.STELLA_RIV), c => c.charCodeAt(0)).buffer }); await file.init();
+    const SPLASH = 2500;
     const make = (parent, artboard, cls = 'rvx') => new Promise((res, rej) => {
       const c = document.createElement('canvas'); c.className = cls; c.setAttribute('aria-hidden', 'true'); parent.appendChild(c);
       const r = new rive.Rive({ riveFile: file, canvas: c, artboard, stateMachine: artboard, autoplay: true, autoBind: true,
         layout: new rive.Layout({ fit: rive.Fit.Contain }),
         onLoad: () => { r.resizeDrawingSurfaceToCanvas(); const vm = r.viewModelInstance;
-          res({ r, el: c, vm, fit: () => r.resizeDrawingSurfaceToCanvas() }); },
+          /* the runtime draws its own start-up splash for about two seconds; keep the canvas hidden until it is over */
+          setTimeout(() => { c.classList.add('rvon'); res({ r, el: c, vm, fit: () => r.resizeDrawingSurfaceToCanvas() }); }, SPLASH); },
         onLoadError: rej });
     });
-    const house = await make($('#house'), 'CatHouse'); RV.house = { ...house, knock: house.vm.trigger('knock') };
-    const desk = await make($('#desk'), 'HeroDesk', 'rvdesk');
+    const [house, desk] = await Promise.all([make($('#house'), 'CatHouse'), make($('#desk'), 'HeroDesk', 'rvdesk')]);
+    RV.house = { ...house, knock: house.vm.trigger('knock') };
     RV.desk = { ...desk, look: desk.vm.number('lookX'), pet: desk.vm.trigger('pet'), away: desk.vm.boolean('away') };
     RV.desk.away.value = true;
     RV.stories = await Promise.all($$('.proj[data-story]').map(card => new Promise((res, rej) => {
