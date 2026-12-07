@@ -586,16 +586,7 @@ html.asleep{overflow:hidden}
 *{font-variant-ligatures:none}
 #house canvas,#desk canvas{opacity:0}
 #house canvas.rvon,#desk canvas.rvon{opacity:1;transition:opacity .25s}
-#desk{position:relative}
 #house canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;pointer-events:none}
-#c3{position:absolute;pointer-events:none;opacity:0;transition:opacity .3s;image-rendering:auto!important;display:block}
-#c3.on{opacity:1}
-#c3.fade{transition:opacity .8s;opacity:0}
-#desk #c3{width:calc(var(--s)*70px);height:calc(var(--s)*56px);left:calc(var(--s)*63px);top:calc(var(--s)*-2px)}
-.patio #c3{inset:0;width:100%;height:100%;z-index:1}
-.patio .house{z-index:2}
-.patio.c3hit{cursor:pointer}
-@media (prefers-reduced-motion:reduce){#c3,#c3.fade{transition:none}}
 </style>
 <script src="/stella/vendor/rive.js"></script>
 <script src="/stella/stella-riv.js"></script>
@@ -1033,9 +1024,9 @@ let jobId = 0;
    Any job that moves her hands back: the desk Stella hides and this one takes her place. */
 let atDesk = false;
 function deskPoint(){ const r = $('#desk').getBoundingClientRect(), s = SC(); return { x: r.left + scrollX + 98 * s, y: r.top + scrollY + 48 * s }; }
-function sitAtDesk(on){ atDesk = on; el.style.visibility = on ? 'hidden' : ''; if (RV.desk) RV.desk.away.value = !on || C3.ok; c3Desk(on); }
+function sitAtDesk(on){ atDesk = on; el.style.visibility = on ? 'hidden' : ''; if (RV.desk) RV.desk.away.value = !on; }
 function leaveDesk(){ if (!atDesk) return; const p = deskPoint(); st.x = p.x; st.y = p.y; st.face = -1; setAnim('sit'); place(); sitAtDesk(false); }
-async function job(fn, keep){ leaveDesk(); if (keep){ if (C3.cat) C3.cat.cancel(); } else c3Give(); if (RV.chair) RV.chair.occupied.value = false; const my = ++jobId; const ok = () => my === jobId; try { await fn(ok); } catch (e) { console.error(e); } }
+async function job(fn){ leaveDesk(); if (RV.chair) RV.chair.occupied.value = false; const my = ++jobId; const ok = () => my === jobId; try { await fn(ok); } catch (e) { console.error(e); } }
 
 /* ---------- following the scroll ---------- */
 const secs = $$('[data-sec]'); let cur = 'hero', visiting = null;
@@ -1137,7 +1128,6 @@ async function nudgeProp(ok, k){
   await sleep(1300); if (ok()) setAnim('sit');
 }
 async function patioLife(ok){
-  if (c3On()) return c3Life(ok);
   const tour = ['lights'].sort(() => Math.random() - .5);
   for (let i = 0; ok(); i++){
     await sleep(2400 + Math.random() * 2000); if (!ok()) return;
@@ -1151,22 +1141,19 @@ async function patioLife(ok){
 }
 async function goPatio(ok, fx){
   const p = pPt(fx ?? pGeo.W * .55);
-  if (!onPatio){ await leapTo(p); if (!ok()) return; onPatio = true; c3Take(); }
-  else if (c3On()) await C3.cat.walkToPx(p.x - patioX());
-  else await walkTo(p.x);
+  if (!onPatio){ await leapTo(p); onPatio = true; } else await walkTo(p.x);
 }
 new IntersectionObserver(es => es.forEach(e => {
   patioVis = e.isIntersecting;
   if (patioVis && !onPatio){ cur = 'patio'; job(async ok => { await goPatio(ok); if (!ok()) return;
-    if (found === 3 && c3On()){ await c3Feast(ok); return; }
     if (found === 3){ partyLights(); say('full. nap time', 1600); await sleep(1700); if (!ok()) return; await walkTo(pPt(pGeo.bed).x); if (!ok()) return; setAnim('loaf'); await sleep(1500); if (ok()) setAnim('sleep'); return; }
-    say(found ? (3 - found) + ' bowls left up there' : 'home', 1600); patioLife(ok); }, true); }
+    say(found ? (3 - found) + ' bowls left up there' : 'home', 1600); patioLife(ok); }); }
 }), { threshold: .55 }).observe(patio);
 /* string lights: they party when all three bowls are found */
 function partyLights(){
   if (party) return; party = 1;
   let iv = 0; if (RV.lights) RV.lights.party.trigger(); else { paintPatio(); iv = setInterval(() => { party++; paintPatio(); }, 240); }
-  if (onPatio && !c3On()) job(async ok => { setAnim('happy'); say('ooh'); await sleep(1600); if (ok()){ setAnim('sit'); patioLife(ok); } });
+  if (onPatio) job(async ok => { setAnim('happy'); say('ooh'); await sleep(1600); if (ok()){ setAnim('sit'); patioLife(ok); } });
   setTimeout(() => { clearInterval(iv); party = 0; if (!RV.lights) paintPatio(); }, 3600);
 }
 /* ---------- sleep mode: her house puts her to bed, and the site sleeps with her until you solve a word from the site ---------- */
@@ -1206,7 +1193,6 @@ function wake(){
   if (!sleeping) return; sleeping = false; slEl.classList.remove('on'); document.documentElement.classList.remove('asleep');
   pageParts().forEach(p => p && p.removeAttribute('inert'));
   setTimeout(() => { slEl.hidden = true; slotsEl.classList.remove('win'); }, 350);
-  if (C3.ok){ onPatio = true; cur = 'patio'; if (RV.house) RV.house.knock.trigger(); job(async ok => { await c3Wake(ok); if (ok()) patioLife(ok); }, true); $('#house').focus(); return; }
   const d = pPt(pGeo.W - 20); st.x = d.x; st.y = d.y; st.face = -1; el.style.visibility = ''; place(); onPatio = true; cur = 'patio';
   if (RV.house) RV.house.knock.trigger();
   job(async ok => { setAnim('stretch'); say('good morning', 1400); await sleep(1000); if (ok()){ setAnim('sit'); patioLife(ok); } });
@@ -1215,10 +1201,8 @@ function wake(){
 $('#house').addEventListener('click', e => {
   e.stopPropagation(); if (sleeping) return; cur = 'patio';
   job(async ok => { if (!onPatio) await goPatio(ok); if (!ok()) return;
-    if (c3On()){ await C3.cat.walkToPx(houseX(), Math.PI); if (!ok()) return; C3.cv.classList.add('fade'); await C3.cat.goIn(houseX()); if (!ok()){ C3.cv.classList.remove('fade'); return; }
-      if (RV.house) RV.house.knock.trigger(); await sleep(250); c3Show(false); C3.cv.classList.remove('fade'); sleepSite(); return; }
     await walkTo(pPt(pGeo.W - 20).x); if (!ok()) return; st.face = 1; say('night', 800); await sleep(700); if (!ok()) return;
-    el.style.visibility = 'hidden'; if (RV.house) RV.house.knock.trigger(); await sleep(350); sleepSite(); }, true);
+    el.style.visibility = 'hidden'; if (RV.house) RV.house.knock.trigger(); await sleep(350); sleepSite(); });
 });
 /* each card's diagram plays its hard case in six steps; the caption follows the step.
    It runs on our own clock (scrubbing the Rive timeline), so it pauses off screen. */
@@ -1302,7 +1286,7 @@ function playStories(list){
 { const pill = $('#pill'), links = $$('#pill a'), tb = $('#themebtn'), root = document.documentElement;
   const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>', SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
   const icon = () => { tb.innerHTML = root.dataset.theme === 'light' ? MOON : SUN; tb.setAttribute('aria-label', root.dataset.theme === 'light' ? 'Switch to dark' : 'Switch to light'); };
-  icon(); tb.addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {} icon(); paintPatio(); if (atDesk){ deskPet(); } else say(root.dataset.theme === 'light' ? 'lights on' : 'lights off', 1100); });
+  icon(); tb.addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {} icon(); paintPatio(); if (atDesk){ RV.desk && RV.desk.pet.trigger(); } else say(root.dataset.theme === 'light' ? 'lights on' : 'lights off', 1100); });
   const top = $('#top'); const upd = () => { top.classList.toggle('scrolled', scrollY > 8);
     const y = innerHeight * .45; let id = null; $$('[data-sec]').forEach(sx => { const r = sx.getBoundingClientRect(); if (r.top <= y && r.bottom > y) id = sx.dataset.sec; });
     links.forEach(a => { const on = a.dataset.s === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); }); };
@@ -1313,7 +1297,7 @@ const toast = $('#toast'); let tt = 0;
 $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
   const v = b.dataset.copy; try { await navigator.clipboard.writeText(v); } catch (e) { location.href = 'mailto:' + v; return; }
   toast.textContent = v + ' copied. purr.'; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 2000);
-  if (atDesk){ deskPet(); return; }
+  if (atDesk){ RV.desk.pet.trigger(); return; }
   job(async ok => { setAnim('happy'); say('purr', 900); await sleep(900); if (ok()) setAnim('sit'); });
 }));
 
@@ -1390,132 +1374,11 @@ $$('.tspot').forEach(b => b.addEventListener('click', () => {
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
 $$('.rv').forEach(e => io.observe(e));
 
-/* ---------- Stella in 3D ----------
-   The calico model, rigged in code (c3/calico3d.js). She sits on the hero desk and lives on the patio:
-   walks, sits, stretches, plays with her ball, eats from the full bowl, and walks into her house at bedtime.
-   If WebGL or the model is not available, the Rive desk cat and the pixel Stella carry on as before. */
-const C3 = { ok: false, cat: null, cv: null, where: null }; window.__c3 = C3;
-let c3Done; const c3Ready = new Promise(r => c3Done = r);
-const c3On = () => C3.ok && C3.cv && C3.where === 'patio' && onPatio;
-const patioX = () => patio.getBoundingClientRect().left + scrollX;
-const houseX = () => (pGeo.W - 20) * pGeo.sc;
-const bowlX = () => (pGeo.W - 50) * pGeo.sc;
-const bedX = () => (pGeo.W - 76) * pGeo.sc;
-function c3Fit(W, H){
-  if (C3.where === 'desk'){ const s = SC(); return { k: 15 * s, floor: 50 * s }; }
-  const s = pGeo ? pGeo.sc : SC(); return { k: 10 * s, floor: 60 * s };
-}
-function c3Mount(where){
-  if (C3.where === where) return;
-  C3.where = where;
-  (where === 'desk' ? $('#desk') : patio).appendChild(C3.cv);
-  if (!C3.cat) return;
-  C3.cat.fit(); C3.cat.bowl(false); C3.cat.showBall(where === 'patio');
-  if (where === 'patio') C3.cat.ballAt(pGeo.W * (pGeo.W < 260 ? .3 : .38) * pGeo.sc);
-}
-let c3HideT = 0;
-function c3Show(on){
-  clearTimeout(c3HideT);
-  if (on){ C3.cat.show(true); C3.cat.fit(); C3.cv.classList.add('on'); }
-  else { C3.cv.classList.remove('on'); c3HideT = setTimeout(() => C3.cat && C3.cat.show(false), 450); }
-}
-const c3Night = () => C3.cat && C3.cat.setNight(document.documentElement.dataset.theme !== 'light');
-new MutationObserver(c3Night).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
-/* the desk: she sits beside the laptop, watches the pointer, now and then loafs or stretches */
-let deskGen = 0;
-function c3Desk(on){
-  if (!C3.ok) return;
-  if (on){ c3Mount('desk'); C3.cat.set({ sit: 1, yaw: -0.55, px: 35 * SC() }); c3Show(true); c3DeskLife(); }
-  else if (C3.where === 'desk'){ deskGen++; C3.cat.cancel(); c3Show(false); }
-}
-async function c3DeskLife(){
-  const my = ++deskGen, c = C3.cat, live = () => my === deskGen && atDesk && C3.where === 'desk';
-  while (live()){
-    await sleep(6000 + Math.random() * 5000); if (!live() || c.busy) continue;
-    const r = Math.random();
-    if (r < .35){ await c.rest(); await sleep(5000); if (live()) await c.sit(); }
-    else if (r < .6){ await c.stretch(); if (live()) await c.sit(); }
-  }
-}
-function deskPet(){
-  if (C3.ok && C3.where === 'desk' && atDesk){ C3.cat.cancel(); C3.cat.hop().then(done => { if (done && atDesk) C3.cat.sit(); }); return; }
-  if (RV.desk) RV.desk.pet.trigger();
-}
-$('#desk').addEventListener('click', deskPet);
-
-/* the patio: the pixel Stella lands, then the 3D cat takes over from the same spot */
-function c3Take(){
-  if (!C3.ok) return;
-  c3Mount('patio');
-  C3.cat.set({ yaw: st.face > 0 ? Math.PI / 2 : -Math.PI / 2, px: st.x - patioX() });
-  c3Show(true); el.style.visibility = 'hidden';
-}
-function c3Give(){
-  if (!C3.ok || !C3.cv || C3.where !== 'patio' || !C3.cv.classList.contains('on')) return;
-  C3.cat.cancel();
-  st.x = patioX() + C3.cat.px; st.y = pPt(0).y; place(); el.style.visibility = '';
-  c3Show(false); onPatio = false;
-}
-async function c3Life(ok){
-  const c = C3.cat, W = pGeo.W * pGeo.sc;
-  for (let i = 0; ok(); i++){
-    await sleep(2400 + Math.random() * 2400); if (!ok()) return;
-    if (i === 6){ await c.walkToPx(bedX()); if (!ok()) return; await c.rest(); return; }
-    const r = Math.random();
-    if (r < .35){ await c.walkToPx(30 * pGeo.sc + Math.random() * (W - 120 * pGeo.sc)); if (ok()) await c.sit(); }
-    else if (r < .55) await c.play();
-    else if (r < .75) await c.stretch();
-    else if (c.P.sit < .5) await c.sit();
-  }
-}
-/* all three bowls found: the full bowl waits by her house */
-async function c3Feast(ok){
-  const c = C3.cat;
-  c.bowl(true, bowlX()); partyLights();
-  await sleep(600); if (!ok()) return;
-  await c.eatBowl(); if (!ok()) return;
-  await sleep(500); if (!ok()) return;
-  await c.walkToPx(bedX()); if (!ok()) return;
-  await c.rest();
-}
-async function c3Wake(ok){
-  c3Mount('patio'); c3Show(true); el.style.visibility = 'hidden';
-  await C3.cat.comeOut(houseX());
-}
-patio.addEventListener('click', e => {
-  if (!c3On() || e.target.closest('#house')) return;
-  const hit = C3.cat.pick(e);
-  if (hit === 'cat') job(async ok => { await C3.cat.hop(); if (ok()) c3Life(ok); }, true);
-  else if (hit === 'ball') job(async ok => { await C3.cat.play(); if (ok()) c3Life(ok); }, true);
-});
-patio.addEventListener('pointermove', e => { patio.classList.toggle('c3hit', c3On() && !!C3.cat.pick(e)); }, { passive: true });
-
-(function(){
-  let gl = false; try { const t = document.createElement('canvas'); gl = !!(t.getContext('webgl2') || t.getContext('webgl')); } catch (e) {}
-  if (!gl){ c3Done(); return; }
-  const cv = document.createElement('canvas'); cv.id = 'c3'; cv.setAttribute('aria-hidden', 'true'); C3.cv = cv;
-  c3Mount('desk');
-  const s = document.createElement('script'); s.src = '/stella/c3/calico3d.js'; s.async = true;
-  s.onload = async () => {
-    try {
-      C3.cat = await Calico.createCalico(cv, { url: '/stella/c3/calico.json', view: 'ortho', fit: c3Fit, props: { bowl: true, ball: true }, calm: REDUCED, speed: 2.2 });
-      C3.cat.show(false); C3.cat.bowl(false); C3.cat.showBall(false);
-      C3.ok = true; c3Night();
-      if (atDesk){ if (RV.desk) RV.desk.away.value = true; c3Desk(true); }
-      else if (onPatio && el.style.visibility !== 'hidden'){ c3Take(); }
-    } catch (e) { console.warn('3D Stella is off:', e); cv.remove(); C3.ok = false; }
-    c3Done();
-  };
-  s.onerror = () => c3Done();
-  document.head.appendChild(s);
-})();
-
 /* ---------- start: she hops onto the name ---------- */
 let rvDone; const rvReady = new Promise(r => rvDone = r);
 addEventListener('load', async () => {
-  await Promise.race([Promise.all([rvReady, c3Ready]), sleep(6500)]); window.__hideLoader && window.__hideLoader();
-  if (RV.desk && sectionNow() === 'hero'){ const d = deskPoint(); st.x = d.x; st.y = d.y; st.face = -1; place(); sitAtDesk(true); setTimeout(deskPet, 900); return; }
+  await Promise.race([rvReady, sleep(6500)]); window.__hideLoader && window.__hideLoader();
+  if (RV.desk && sectionNow() === 'hero'){ const d = deskPoint(); st.x = d.x; st.y = d.y; st.face = -1; place(); sitAtDesk(true); setTimeout(() => RV.desk.pet.trigger(), 900); return; }
   const p = perchFor(sectionNow()) || perchFor('hero'); st.x = p.x + 60; st.y = p.y - innerHeight * .4; place();
   job(async ok => { await leapTo(p); if (ok()){ say('hi', 1000); idle(ok); } });
 });
