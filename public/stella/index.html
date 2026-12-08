@@ -149,7 +149,7 @@ h1 .dot{color:var(--accent)}
 .job{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
 .job::before{content:"";position:absolute;left:18px;top:-22px;width:12px;height:12px;background:var(--bg);border:2px solid var(--mute)}
 .job.latest{border-color:color-mix(in srgb,var(--accent) 60%,var(--line))}
-.job.latest::before{background:var(--accent);border-color:var(--accent)}
+.job.latest::before{border-color:var(--accent)}
 .job h3{font:600 20px/1.25 var(--pix)}
 .when{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .cur{padding:0 6px;border:1px solid var(--accent);border-radius:3px;color:var(--accent);font-size:12px}
@@ -285,7 +285,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
   h2{max-width:11ch}
   .certs{grid-template-columns:1fr}
   .top{gap:8px}
-  .gbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .gbtn>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .play{grid-template-columns:1fr}
   .node{min-width:52px;font-size:11.5px;padding:6px 4px}
   .lane::before{left:16px;right:16px}
@@ -295,6 +295,69 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
   .rv{opacity:1;transform:none;transition:none}
   .zz span{animation:none}
   #loader{display:none}
+}
+
+
+/* ---------- effects adapted from React Bits (reactbits.dev, MIT + Commons Clause) ---------- */
+/* DecryptedText */
+.dec{display:inline-block;white-space:pre}
+.dec .c{position:relative;display:inline-block}
+.dec .c i{font-style:normal;visibility:hidden}
+.dec .c b{position:absolute;left:50%;top:0;transform:translateX(-50%);font-weight:inherit}
+.dec .c.on b{color:var(--accent)}
+/* ShinyText */
+.lede em{background:linear-gradient(110deg,var(--accent) 40%,color-mix(in srgb,var(--accent) 30%,#fff) 50%,var(--accent) 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 3.2s linear infinite}
+:root[data-theme=light] .lede em{background-image:linear-gradient(110deg,var(--accent) 40%,#e8862a 50%,var(--accent) 60%)}
+@keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
+/* Magnet */
+.mag{transition:transform .5s var(--out)}
+.mag.pull{transition:transform .12s linear}
+/* StarBorder: a light that travels round the current job */
+@property --sb{syntax:'<angle>';inherits:false;initial-value:0deg}
+.job.latest::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2px;background:conic-gradient(from var(--sb),transparent 0 78%,var(--accent) 90%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:sb 5s linear infinite;pointer-events:none}
+@keyframes sb{to{--sb:360deg}}
+/* GooeyNav: a pill that slides to the current link, with a small burst on click */
+.nav{position:relative}
+.nav .pill{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);opacity:0;transition:left .45s var(--out),width .45s var(--out),opacity .2s;pointer-events:none}
+.nav a{position:relative;z-index:1}
+.nav .pt{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--accent);pointer-events:none;animation:pt .6s var(--out) forwards}
+@keyframes pt{0%{transform:translate(0,0) scale(1);opacity:1}60%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
+/* Counter */
+.odo{display:inline-flex;height:1.2em;line-height:1.2em;overflow:hidden;vertical-align:-.25em}
+.odo .col{display:flex;flex-direction:column;transition:transform .7s var(--out)}
+/* SplitText */
+.split .w{display:inline-block;white-space:nowrap}
+.split .l{display:inline-block;opacity:0;transform:translateY(.5em);transition:opacity .5s var(--out),transform .5s var(--out);transition-delay:calc(var(--d)*28ms + 120ms)}
+.rv.in .split .l,.split.in .l{opacity:1;transform:none}
+/* SpotlightCard */
+.proj{overflow:hidden;isolation:isolate}
+.proj::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--accent) 14%,transparent),transparent 70%);opacity:0;transition:opacity .3s}
+.proj::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),var(--accent),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .3s;pointer-events:none}
+.proj:hover::before,.proj:hover::after{opacity:1}
+/* AnimatedList: jobs come in one at a time, and the timeline marker moves to each */
+.xp .job{opacity:0;transform:translateY(16px) scale(.98);transition:opacity .5s var(--out),transform .5s var(--out),border-color var(--fast)}
+.xp .job.shown{opacity:1;transform:none}
+.xp .job:hover{border-color:var(--mute)}
+.xp .job.latest:hover{border-color:var(--accent)}
+.xmark{position:absolute;z-index:2;width:16px;height:16px;background:var(--accent);opacity:0;transition:left .55s var(--out),top .55s var(--out),opacity .3s;pointer-events:none}
+.xmark.on{opacity:1}
+/* GlareHover */
+.cert{position:relative;overflow:hidden;isolation:isolate}
+.cert::after{content:"";position:absolute;inset:-50% auto -50% -60%;width:40%;z-index:2;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--fg) 22%,transparent),transparent);transform:skewX(-20deg) translateX(0);pointer-events:none;opacity:0}
+.cert:hover::after{opacity:1;transform:skewX(-20deg) translateX(520%);transition:transform .75s var(--out),opacity .1s}
+/* PixelCard */
+.play{overflow:hidden;isolation:isolate}
+.play>.pxc{position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;image-rendering:auto}
+/* TextType: Stella's speech types out */
+.say::after{content:"";display:inline-block;width:.5em;height:1em;margin-left:2px;vertical-align:-.15em;background:currentColor;opacity:0}
+.say.typing::after{opacity:1;animation:blink .6s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .lede em,.job.latest::after{animation:none}
+  .split .l,.xp .job{opacity:1;transform:none;transition:none}
+  .xmark{transition:none}
+  .cert::after,.nav .pt{display:none}
+  .mag{transform:none!important}
 }
 
 </style>
@@ -466,6 +529,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div id="stella" aria-hidden="true"><span class="say" id="say"></span><canvas id="cat"></canvas></div>
+
 
 <script>
 function canvas(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -697,7 +761,7 @@ const NAMES = { treat: 'Treat toss', stale: 'Stale write', charge: 'Charge twice
 let done = new Set();
 try { done = new Set(JSON.parse(localStorage.getItem('stella-games') || '[]').filter(g => GAMES.includes(g))); } catch (e) {}
 function showGames(){
-  $('#gcount').textContent = done.size + '/7';
+  if (window.rollCount) rollCount(done.size); else $('#gcount').textContent = done.size + '/7';
   $$('#glist li').forEach(li => li.classList.toggle('done', done.has(li.dataset.g)));
 }
 function win(g){
@@ -721,7 +785,16 @@ const st = { x: -200, y: 0, face: 1, anim: 'sit', frame: 0, ft: 0, move: null };
 const FPS = { sit: 2, walk: 9, run: 14, eat: 5, sleep: 1.4, groom: 4, bat: 5, happy: 1, look: 1, crouch: 1, jump: 1, stretch: 1, loaf: 1, stand: 1, carry: 8 };
 function setAnim(a){ if (st.anim !== a){ st.anim = a; st.frame = 0; st.ft = 0; } }
 let sayT = 0;
-function say(t, ms = 1400){ sayEl.textContent = t; sayEl.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => sayEl.classList.remove('on'), ms); }
+let typeT;
+function say(t, ms = 1400){
+  clearTimeout(sayT); clearInterval(typeT); sayEl.classList.add('on');
+  if (REDUCED){ sayEl.textContent = t; } else {
+    let i = 0; sayEl.textContent = ''; sayEl.classList.add('typing');
+    typeT = setInterval(() => { sayEl.textContent = t.slice(0, ++i); if (i >= t.length){ clearInterval(typeT); sayEl.classList.remove('typing'); } }, 32);
+    ms += t.length * 32;
+  }
+  sayT = setTimeout(() => sayEl.classList.remove('on', 'typing'), ms);
+}
 function place(){ const s = SC(); el.style.width = FW * s + 'px'; el.style.height = FH * s + 'px'; el.style.transform = `translate(${Math.round(st.x - FW * s / 2)}px,${Math.round(st.y - FH * s + 2 * s)}px)`; }
 let last = performance.now();
 function tick(now){
@@ -775,12 +848,31 @@ async function eat(ms = 1300){ setAnim('eat'); await sleep(ms); setAnim('happy')
 /* where she sits in each section */
 function perchPoint(node, frac){ const r = node.getBoundingClientRect(), w = FW * SC(); return { x: r.left + scrollX + clamp(r.width * frac, w * .5, r.width - w * .5), y: r.top + scrollY }; }
 function perchBeside(h){
-  const rg = document.createRange(); rg.selectNodeContents(h);
-  const rs = [...rg.getClientRects()].filter(r => r.width > 2), L = rs[rs.length - 1]; if (!L) return null;
+  // measure the word boxes, not the animated letters, so a heading still rising in is measured where it will land
+  const ws = h.querySelectorAll('.split .w'), rg = document.createRange(); rg.selectNodeContents(h);
+  const rs = (ws.length ? [...ws].map(w => w.getBoundingClientRect()) : [...rg.getClientRects()]).filter(r => r.width > 2), L = rs[rs.length - 1]; if (!L) return null;
   const w = FW * SC(), right = h.closest('section').getBoundingClientRect().right - 16;
   const edge = Math.max(...rs.map(r => r.right));   // clear of every line, not just the last
   if (edge + 14 + w > right) return null;
   return { x: edge + scrollX + 14 + w / 2, y: L.bottom + scrollY - L.height * .1 };
+}
+// would Stella, standing at p (page coords, feet at p.y), cover any text?
+function clearAt(p){
+  const s = SC(), w = FW * s, h = FH * s, x = p.x - scrollX, y = p.y - scrollY + 2 * s;
+  const box = { l: x - w / 2 + 3 * s, r: x + w / 2 - 3 * s, t: y - h + 3 * s, b: y - s };
+  const tw = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT), rg = document.createRange(); let t;
+  while ((t = tw.nextNode())){
+    if (!t.textContent.trim() || t.parentElement.closest('.sr,#stella')) continue;
+    rg.selectNodeContents(t);
+    for (const r of rg.getClientRects()) if (r.width > 1 && r.left < box.r && r.right > box.l && r.top < box.b && r.bottom > box.t) return false;
+  }
+  return true;
+}
+// hovering a card: sit on its top edge if that is clear of text, else tuck into its top corner, else stay put
+function cardPerch(c){
+  const r = c.getBoundingClientRect(), s = SC();
+  const tries = [perchPoint(c, .82), perchPoint(c, .5), { x: r.right + scrollX - FW * s / 2 - 10, y: r.top + scrollY + FH * s + 4 }];
+  return tries.find(clearAt) || null;
 }
 function deskPoint(){ const r = $('#desk').getBoundingClientRect(), s = SC(); return { x: r.left + scrollX + 30 * s, y: r.top + scrollY + 44 * s }; }
 function perchFor(id){
@@ -812,7 +904,7 @@ addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => {
 /* hovering a project card: she hops onto it */
 $$('.proj').forEach(c => ['mouseenter', 'focusin'].forEach(ev => c.addEventListener(ev, () => {
   if (cur !== 'projects' || feeding) return;
-  const p = perchPoint(c, .82); if (Math.abs(p.x - st.x) < 4 && Math.abs(p.y - st.y) < 4) return;
+  const p = cardPerch(c); if (!p || (Math.abs(p.x - st.x) < 4 && Math.abs(p.y - st.y) < 4)) return;
   job(async ok => { await leapTo(p); if (ok()) idle(ok); });
 })));
 
@@ -1176,8 +1268,180 @@ const ld = $('#loader');
   ld.classList.add('out'); setTimeout(() => ld.remove(), 350);
   const p = perchFor('hero'); st.x = p.x; st.y = p.y; follow();
 })();
+
+/* ---------- effects adapted from React Bits (reactbits.dev, MIT + Commons Clause) ---------- */
+(() => {
+const FINE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+// keep the real words for screen readers, draw a visual copy beside them
+function twin(node, text){
+  node.textContent = '';
+  node.append(mk('span', 'sr', text));
+  const v = mk('span'); v.setAttribute('aria-hidden', 'true'); node.append(v); return v;
+}
+
+/* DecryptedText: the hero name scrambles in, and again on hover */
+const h1 = $('#hero h1'), dot = h1.querySelector('.dot');
+const name = h1.firstChild.textContent;
+h1.firstChild.remove();
+const sr = mk('span', 'sr', name + '.'); dot.setAttribute('aria-hidden', 'true');
+const dec = mk('span', 'dec'); dec.setAttribute('aria-hidden', 'true');
+h1.prepend(sr, dec);
+const cells = [...name].map(ch => { const c = mk('span', 'c'); c.append(mk('i', '', ch), mk('b', '', ch)); dec.append(c); return c; });
+const GLY = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*+=?';
+let decT;
+function decrypt(){
+  if (REDUCED) return;
+  clearInterval(decT);
+  let n = 0; const order = cells.map((_, i) => i);
+  decT = setInterval(() => {
+    n++;
+    cells.forEach((c, i) => {
+      const real = c.firstChild.textContent, b = c.lastChild;
+      if (real === ' ' || n > 4 + i * 2){ b.textContent = real; c.classList.remove('on'); }
+      else { b.textContent = GLY[Math.random() * GLY.length | 0]; c.classList.add('on'); }
+    });
+    if (n > 6 + order.length * 2) clearInterval(decT);
+  }, 45);
+}
+setTimeout(decrypt, REDUCED ? 0 : 1000);
+h1.addEventListener('pointerenter', decrypt);
+
+/* SplitText: section headings rise in letter by letter */
+$$('main section h2.rv').forEach(h => {
+  const v = twin(h, h.textContent); v.className = 'split';
+  let d = 0;
+  h.querySelector('.sr').textContent.split(' ').forEach((w, wi, a) => {
+    const ws = mk('span', 'w');
+    [...w].forEach(ch => { const l = mk('span', 'l', ch); l.style.setProperty('--d', d++); ws.append(l); });
+    v.append(ws); if (wi < a.length - 1) v.append(' ');
+  });
+});
+
+/* AnimatedList: job cards come in one at a time; the timeline marker moves to each */
+const xp = $('.xp'), jobs = $$('.xp .job'), latest = $('.xp .job.latest');
+const mark = mk('span', 'xmark'); mark.setAttribute('aria-hidden', 'true'); xp.append(mark);
+function markTo(j){
+  const b = getComputedStyle(j, '::before');
+  mark.style.left = j.offsetLeft + parseFloat(b.left) + 'px'; mark.style.top = j.offsetTop + parseFloat(b.top) + 'px';
+  mark.classList.add('on');
+}
+const queue = []; let busy = false, restT;
+// at rest: the current job if it is on screen, else the shown job nearest the middle of the screen
+function rest(){
+  const vis = j => { const r = j.getBoundingClientRect(); return r.bottom > 70 && r.top < innerHeight; };
+  if (vis(latest)) return latest;
+  const mid = innerHeight / 2, sh = jobs.filter(j => j.classList.contains('shown'));
+  return sh.sort((a, b) => Math.abs(a.getBoundingClientRect().top + a.offsetHeight / 2 - mid) - Math.abs(b.getBoundingClientRect().top + b.offsetHeight / 2 - mid))[0] || latest;
+}
+function next(){
+  const j = queue.shift();
+  if (!j){ busy = false; restT = setTimeout(() => markTo(rest()), 700); return; }
+  busy = true; clearTimeout(restT); j.classList.add('shown'); markTo(j);
+  setTimeout(next, REDUCED ? 0 : 650);
+}
+if (REDUCED){ jobs.forEach(j => j.classList.add('shown')); markTo(latest); }
+else {
+  const jio = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    jio.unobserve(e.target); queue.push(e.target); queue.sort((a, b) => jobs.indexOf(a) - jobs.indexOf(b));
+    if (!busy) next();
+  }), { rootMargin: '0px 0px -12% 0px' });
+  jobs.forEach(j => jio.observe(j));
+}
+jobs.forEach(j => {
+  const go = () => { if (!busy && j.classList.contains('shown')){ clearTimeout(restT); markTo(j); } };
+  const back = () => { if (!busy){ clearTimeout(restT); restT = setTimeout(() => markTo(rest()), 250); } };
+  j.addEventListener('pointerenter', go); j.addEventListener('pointerleave', back);
+  j.addEventListener('focusin', go); j.addEventListener('focusout', back);
+});
+let sraf = 0;
+const settle = () => { if (sraf || busy || !mark.classList.contains('on')) return; sraf = requestAnimationFrame(() => { sraf = 0; if (!xp.matches(':hover')) markTo(rest()); }); };
+addEventListener('scroll', settle, { passive: true }); addEventListener('resize', settle);
+
+/* Magnet: the main buttons lean toward the pointer */
+if (FINE && !REDUCED) $$('.btn.pri:not(.sm)').forEach(b => {
+  b.classList.add('mag');
+  const PAD = 60, STR = 4;
+  addEventListener('pointermove', e => {
+    const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const near = Math.abs(e.clientX - cx) < r.width / 2 + PAD && Math.abs(e.clientY - cy) < r.height / 2 + PAD;
+    b.classList.toggle('pull', near);
+    b.style.transform = near ? `translate(${(e.clientX - cx) / STR}px,${(e.clientY - cy) / STR}px)` : '';
+  }, { passive: true });
+});
+
+/* SpotlightCard: project cards light up under the pointer */
+$$('.proj').forEach(c => c.addEventListener('pointermove', e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+}));
+
+/* GooeyNav: a pill slides to the current section, links burst on click */
+const nav = $('.nav'), pill = mk('span', 'pill'); pill.setAttribute('aria-hidden', 'true'); nav.prepend(pill);
+function movePill(){
+  const a = nav.querySelector('a[aria-current=true]');
+  if (!a){ pill.style.opacity = 0; return; }
+  pill.style.left = a.offsetLeft + 'px'; pill.style.width = a.offsetWidth + 'px'; pill.style.opacity = 1;
+}
+new MutationObserver(movePill).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+addEventListener('resize', movePill); movePill();
+nav.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a || REDUCED) return;
+  for (let i = 0; i < 8; i++){
+    const p = mk('span', 'pt'), ang = i / 8 * Math.PI * 2, d = 18 + Math.random() * 10;
+    p.style.left = a.offsetLeft + a.offsetWidth / 2 - 3 + 'px'; p.style.top = a.offsetTop + a.offsetHeight / 2 - 3 + 'px';
+    p.style.setProperty('--dx', Math.cos(ang) * d + 'px'); p.style.setProperty('--dy', Math.sin(ang) * d * .6 + 'px');
+    nav.append(p); setTimeout(() => p.remove(), 700);
+  }
+});
+
+/* Counter: the games count rolls like an odometer */
+const gc = $('#gcount');
+window.rollCount = n => {
+  if (!gc.querySelector('.odo')){
+    gc.textContent = '';
+    const o = mk('span', 'odo'); o.setAttribute('aria-hidden', 'true');
+    const col = mk('span', 'col'); for (let i = 0; i <= 7; i++) col.append(mk('span', '', i));
+    o.append(col, mk('span', '', '/7')); gc.append(mk('span', 'sr', ''), o);
+  }
+  gc.querySelector('.sr').textContent = n + '/7';
+  gc.querySelector('.col').style.transform = `translateY(${-n * 1.2}em)`;
+};
+rollCount(done.size);
+
+/* PixelCard: pixels shimmer in behind the "exploring now" cards */
+$$('.play').forEach(card => {
+  const c = mk('canvas', 'pxc'); c.setAttribute('aria-hidden', 'true'); card.prepend(c);
+  const g = c.getContext('2d'); let px = [], raf = 0, on = false, W = 0, H = 0;
+  function init(){
+    const r = card.getBoundingClientRect(); W = c.width = r.width | 0; H = c.height = r.height | 0;
+    px = []; const GAP = 7;
+    for (let x = 0; x < W; x += GAP) for (let y = 0; y < H; y += GAP){
+      const d = Math.hypot(x - W / 2, y - H / 2);
+      px.push({ x, y, s: 0, max: 1 + Math.random() * 1.5, delay: d * .9, t: Math.random() * 6 });
+    }
+  }
+  function draw(ts){
+    g.clearRect(0, 0, W, H);
+    const col = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    g.fillStyle = col; let live = false;
+    for (const p of px){
+      if (on){ if (p.delay > 0) p.delay -= 16; else p.s = Math.min(p.max, p.s + .08); p.t += .05; }
+      else p.s = Math.max(0, p.s - .1);
+      if (p.s > 0){ live = true; g.globalAlpha = .18 + .14 * Math.sin(p.t); const s = p.s * (on ? .8 + .2 * Math.sin(p.t) : 1); g.fillRect(p.x, p.y, s, s); }
+    }
+    g.globalAlpha = 1;
+    raf = (on || live) ? requestAnimationFrame(draw) : 0;
+  }
+  function start(){ if (REDUCED) return; if (!px.length || c.width !== (card.offsetWidth | 0)) init(); else px.forEach(p => p.delay = Math.hypot(p.x - W / 2, p.y - H / 2) * .9); on = true; if (!raf) raf = requestAnimationFrame(draw); }
+  function stop(){ on = false; if (!raf) raf = requestAnimationFrame(draw); }
+  card.addEventListener('pointerenter', start); card.addEventListener('pointerleave', stop);
+  card.addEventListener('focusin', start); card.addEventListener('focusout', e => { if (!card.contains(e.relatedTarget)) stop(); });
+});
 })();
 
+})();
 </script>
 </body>
 </html>
