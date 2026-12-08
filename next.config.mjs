@@ -11,6 +11,9 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async rewrites() {
+    return { beforeFiles: [{ source: "/", destination: "/stella/index.html" }] };
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
