@@ -81,7 +81,7 @@ canvas{image-rendering:pixelated}
 
 /* ---------- sections ---------- */
 section{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;max-width:var(--wrap);margin:0 auto;padding:96px 24px 64px;scroll-snap-align:start}
-section::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background-image:var(--bgp);background-size:var(--bgs,48px 48px);opacity:1;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+#city{position:fixed;inset:0;z-index:-1;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 h1,h2{font-family:var(--pix);font-weight:600;letter-spacing:.01em}
 h2{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 8px}
 .sub{color:var(--mute);max-width:620px;margin-bottom:28px}
@@ -89,7 +89,6 @@ h2{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 8px}
 .rv.in{opacity:1;transform:none}
 
 /* hero */
-#hero{--bgp:linear-gradient(var(--pat) 2px,transparent 2px),linear-gradient(90deg,var(--pat) 2px,transparent 2px);--bgs:40px 40px}
 .hgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
 h1{font-size:clamp(44px,8vw,84px);line-height:1}
 h1 .dot{color:var(--accent)}
@@ -108,14 +107,13 @@ h1 .dot{color:var(--accent)}
 .treat{position:absolute;z-index:22;width:calc(10px*var(--s));height:calc(5px*var(--s));pointer-events:none}
 
 /* projects */
-#projects{--bgp:radial-gradient(circle at 24px 24px,var(--pat) 3px,transparent 4px),linear-gradient(90deg,transparent 23px,var(--pat) 23px,var(--pat) 25px,transparent 25px);--bgs:48px 48px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .proj{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
 .proj h3{font:600 24px var(--pix)}
 .proj>p{color:var(--mute)}
 .tag{font-size:12.5px;color:var(--accent)}
 .golinks{display:flex;gap:18px;margin-top:auto}
-.more{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding:14px 20px;background:none;border:1px dashed var(--line);border-radius:8px}
+.more{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding:14px 20px;background:var(--bg2);border:1px dashed var(--line);border-radius:8px}
 .more p{color:var(--mute)}
 
 /* project demos (games 2 and 3) */
@@ -143,7 +141,6 @@ h1 .dot{color:var(--accent)}
 .dlog.win::before{content:"✓ ";color:var(--ok)}
 
 /* work: one card per role, newest first, on a simple line */
-#work{--bgp:linear-gradient(90deg,transparent 21px,var(--pat) 21px,var(--pat) 23px,transparent 23px),linear-gradient(transparent 14px,var(--pat) 14px,var(--pat) 30px,transparent 30px);--bgs:44px 60px}
 .xp{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative;padding-top:22px}
 .xp::before{content:"";position:absolute;left:8px;right:8px;top:6px;border-top:2px dashed var(--line)}
 .job{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
@@ -158,14 +155,13 @@ h1 .dot{color:var(--accent)}
 .job .chips{margin-top:auto}
 
 /* education and certifications */
-#learn{--bgp:radial-gradient(circle at 10px 10px,var(--pat) 2px,transparent 3px);--bgs:30px 30px}
 .lgrid{display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:start}
 .glabel{font:500 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
 .edu{position:relative;padding:20px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
 .edu>svg{width:28px;height:28px;color:var(--accent);margin-bottom:10px}
 .edu h3{font:600 20px/1.25 var(--pix);margin-bottom:6px;padding-right:36px}
 .certs{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cert{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;padding:16px;border:1px solid var(--line);border-radius:8px}
+.cert{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
 .cert>svg{width:24px;height:24px;color:var(--accent);margin-top:2px}
 .cert b{display:block;font-weight:500;font-size:14.5px;line-height:1.4}
 .cert .iss{display:block;font-size:13px;color:var(--mute)}
@@ -182,7 +178,6 @@ h1 .dot{color:var(--accent)}
 .bowl-b{right:8px;top:8px}
 
 /* beyond */
-#beyond{--bgp:linear-gradient(transparent 26px,var(--pat) 26px,var(--pat) 30px,transparent 30px);--bgs:72px 56px}
 .habits{display:flex;gap:16px;margin:0 0 24px;color:var(--mute);font-size:14px}
 .habits span{display:inline-flex;align-items:center;gap:6px}
 .habits svg{width:18px;height:18px}
@@ -209,13 +204,12 @@ h1 .dot{color:var(--accent)}
 .mem button.up svg,.mem button.got svg{display:block}
 .mem button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.fact{position:relative;padding:16px;border:1px solid var(--line);border-radius:8px}
+.fact{position:relative;padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
 .fact h3{font:600 18px var(--pix);display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .fact h3 svg{width:20px;height:20px;color:var(--accent)}
 .fact p{font-size:13.5px;color:var(--mute)}
 
 /* contact + patio */
-#contact{--bgp:none}
 .ccard{max-width:560px;padding:22px;background:var(--bg2);border:2px solid var(--fg);border-radius:8px;box-shadow:6px 6px 0 var(--accent);margin-bottom:28px}
 .cmail{font:600 clamp(17px,2.6vw,22px) var(--mono);overflow-wrap:anywhere}
 .cnote{font-size:13.5px;color:var(--mute);margin:2px 0 16px}
@@ -301,6 +295,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 </head>
 <body>
 <div id="loader" aria-hidden="true"><div><canvas id="ldcat" width="36" height="26"></canvas><div class="bar"><i></i></div></div></div>
+<canvas id="city" aria-hidden="true"></canvas>
 <a class="sr" href="#projects">Skip to projects</a>
 <header class="top">
   <a class="brand" href="#hero" aria-label="Omkar Jawalikar, back to top">omkar<span>.</span></a>
@@ -804,7 +799,7 @@ let sT = 0;
 addEventListener('scroll', () => { clearTimeout(sT); sT = setTimeout(follow, 140); }, { passive: true });
 let rzT = 0;
 addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => {
-  setScale(); paintDesk(); paintPatio();
+  setScale(); paintCity(); paintDesk(); paintPatio();
   if (st.move || sleeping) return;
   const p = cur === 'contact' ? { x: clamp(st.x, pGeo.left + 30, pGeo.right - 60), y: pGeo.floor } : perchFor(cur || 'hero');
   st.x = p.x; st.y = p.y;
@@ -1163,8 +1158,35 @@ addEventListener('keydown', e => {
   if (/^[a-z]$/i.test(e.key)){ const b = [...tiles.children].find(t => !t.disabled && t.textContent === e.key.toUpperCase()); if (b) pick(b); }
 });
 
+/* ---------- background: a pixel city along the bottom. It drifts a little as you scroll,
+   and more windows light up the further down you go, until the patio ---------- */
+const city = $('#city'), cg = city.getContext('2d');
+function paintCity(){
+  const P = 4, W = Math.ceil(innerWidth / P), H = Math.ceil(innerHeight / P);
+  if (city.width !== W || city.height !== H){ city.width = W; city.height = H; }
+  const max = root.scrollHeight - innerHeight, k = max > 0 ? clamp(scrollY / max, 0, 1) : 0, day = isLight();
+  const C = day ? { sky: '#f6f1e7', low: '#f1e8d8', far: '#eee5d6', near: '#e7dcc8', win: 'rgba(160,77,8,.22)' }
+                : { sky: '#0d0d0c', low: '#121217', far: '#16161a', near: '#1c1b19', win: 'rgba(243,201,105,.5)' };
+  const R = (x, y, w, h, c) => { cg.fillStyle = c; cg.fillRect(x, y, w, h); };
+  R(0, 0, W, H, C.sky); R(0, H * .55 | 0, W, H, C.low);
+  const layer = (col, hMax, par, lit, s0) => {
+    let seed = s0; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const off = REDUCED ? 0 : Math.round(scrollY / P * par) % 400;
+    for (let x = -off; x < W; ){
+      const w = 8 + (rnd() * 14 | 0), h = 6 + (rnd() * hMax | 0); R(x, H - h, w, h, col);
+      for (let wy = H - h + 2; wy < H - 2; wy += 4) for (let wx = x + 2; wx < x + w - 2; wx += 3) if (rnd() < lit) R(wx, wy, 1, 2, C.win);
+      x += w + (rnd() * 3 | 0);
+    }
+  };
+  const tall = innerWidth < 700 ? .7 : 1;   // a lower skyline on phones, so it stays behind the content
+  layer(C.far, H * .3 * tall, .05, .05 + k * .25, 11);
+  layer(C.near, H * .18 * tall, .12, .04 + k * .35, 29);
+}
+let cityRaf = 0;
+addEventListener('scroll', () => { if (!cityRaf) cityRaf = requestAnimationFrame(() => { cityRaf = 0; paintCity(); }); }, { passive: true });
+
 /* ---------- start ---------- */
-repaints.push(paintDesk, paintJar, paintPatio, paintPaw);
+repaints.push(paintCity, paintDesk, paintJar, paintPatio, paintPaw);
 repaints.forEach(f => f());
 requestAnimationFrame(tick);
 const ld = $('#loader');
