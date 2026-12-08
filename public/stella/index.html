@@ -173,7 +173,9 @@ h1 .dot{color:var(--accent)}
 .bowl canvas{width:36px;height:21px}
 .bowl:hover canvas{transform:translateY(-2px)}
 .bowl:focus-visible{outline:2px solid var(--accent)}
-.bowl.gone{visibility:hidden}
+.bowl{transition:opacity .5s,visibility .5s}
+.bowl.taken{pointer-events:none}
+.bowl.gone{opacity:0;visibility:hidden}
 .bowl-p{right:12px;top:12px}
 .bowl-w{right:8px;top:8px}
 .bowl-b{right:8px;top:8px}
@@ -374,6 +376,17 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 .btn.pri[data-alt] .alt{color:var(--bg)}
 .btn[data-alt].swap .alt{opacity:1}.btn[data-alt].swap .lbl{opacity:0}
 .btn.pri[data-alt]:hover{background:var(--accent);border-color:var(--accent)}
+/* HoldButton: press and hold, the fill rises like liquid; let go early and it drains */
+.btn[data-hold]{position:relative;overflow:hidden;isolation:isolate;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.btn[data-hold]::before{content:"";position:absolute;left:-10%;right:-10%;bottom:0;height:0;z-index:1;background:var(--accent);border-radius:40% 40% 0 0/12px 12px 0 0;transition:height .45s var(--out);pointer-events:none}
+.btn.pri[data-hold]::before{background:var(--fg)}
+.btn[data-act=crash][data-hold]::before{background:var(--bad)}
+.btn[data-hold].holding::before{height:125%;transition:height .9s linear;animation:slosh .45s ease-in-out infinite alternate}
+.btn[data-hold].held::before{height:125%;border-radius:0}
+.btn[data-hold].holding,.btn[data-hold].held{color:var(--bg);border-color:transparent}
+.btn[data-hold] .lbl,.btn[data-hold]>*:not(canvas){position:relative;z-index:2}
+@keyframes slosh{to{border-radius:30% 50% 0 0/16px 9px 0 0}}
+@media (prefers-reduced-motion:reduce){.btn[data-hold].holding::before{animation:none}}
 
 </style>
 </head>
@@ -398,7 +411,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
         <div class="cta rv" style="--i:4">
           <a class="btn pri" href="#projects" data-alt="let's go ↓">see my work</a>
           <a class="btn" href="https://drive.google.com/file/d/1bSWwfai-umu7RCO4fpXjE_EykY1VE2AR/view?usp=drive_link" target="_blank" rel="noopener" data-alt="open pdf ↗">resume <span aria-hidden="true">↗</span></a>
-          <button class="btn" type="button" data-copy="omkarjawalikar04@gmail.com" data-alt="click to copy">copy email</button>
+          <button class="btn" type="button" data-copy="omkarjawalikar04@gmail.com" data-alt="hold to copy" data-hold="copy the email" aria-describedby="holdhint">copy email</button>
         </div>
       </div>
       <div class="deskwrap rv" style="--i:3" id="desk">
@@ -434,7 +447,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
         <div class="demo" id="charge">
           <p class="goal"><b>Try it:</b> get charged twice. Spam pay, crash the payment service.</p>
           <div class="lane"><div class="node" data-n="c">You</div><div class="node" data-n="g">Gate<small>checks key</small></div><div class="node" data-n="p">Payments<small>up</small></div><div class="node" data-n="l">Ledger<small>no charge</small></div></div>
-          <div class="dctl"><button class="btn sm pri" type="button" data-act="pay">pay</button><button class="btn sm" type="button" data-act="crash" aria-pressed="false">crash payments</button><button class="btn sm" type="button" data-act="reset">reset</button></div>
+          <div class="dctl"><button class="btn sm pri" type="button" data-act="pay">pay</button><button class="btn sm" type="button" data-act="crash" aria-pressed="false" data-hold="crash payments" aria-describedby="holdhint">crash payments</button><button class="btn sm" type="button" data-act="reset">reset</button></div>
           <p class="dlog" aria-live="polite">Every pay press carries the same idempotency key.</p>
         </div>
         <div class="chips"><span class="chip">Go</span><span class="chip">Kafka</span><span class="chip">PostgreSQL</span></div>
@@ -504,7 +517,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
       <p class="cmail">omkarjawalikar04@gmail.com</p>
       <p class="cnote">The quickest way to reach me.</p>
       <div class="cact">
-        <button class="btn pri" type="button" data-copy="omkarjawalikar04@gmail.com" data-alt="click to copy">copy email</button>
+        <button class="btn pri" type="button" data-copy="omkarjawalikar04@gmail.com" data-alt="hold to copy" data-hold="copy the email" aria-describedby="holdhint">copy email</button>
         <a class="btn" href="https://www.linkedin.com/in/omkar-jawalikar" target="_blank" rel="noopener" data-alt="connect ↗">linkedin <span aria-hidden="true">↗</span></a>
         <a class="btn" href="https://github.com/Falcon-J" target="_blank" rel="noopener" data-alt="see code ↗">github <span aria-hidden="true">↗</span></a>
       </div>
@@ -515,6 +528,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
       <button class="house" id="house" type="button" aria-label="Stella's house. Put her to bed"></button>
     </div>
   </section>
+<span class="sr" id="holdhint">Press and hold to confirm.</span>
 </main>
 <footer class="foot">
   <div class="games" id="games" tabindex="-1" aria-labelledby="gph">
@@ -748,6 +762,7 @@ const TREAT = ['..oooo....', '.okkkko.oo', 'okkkkkkoko', '.okkkko.oo', '..oooo..
 const TREAT_PAL = { o: '#5a2a10', k: '#f59a4e' };
 const BOWL = ['..f.ff.f....', '.fffffffff..', 'ooooooooooo.', '.obbbbbbbo..', '.obbbbbbbo..', '..obbbbbo...', '...ooooo....'];
 const BOWL_PAL = { f: '#b86b2e', o: '#3a2a1d', b: '#6f86ad' };
+const BOWL_HALF = ['............', '..ff.fff.f..', ...BOWL.slice(2)], BOWL_EMPTY = ['............', '............', ...BOWL.slice(2)];
 const PAW = ['.a.a.', 'a...a', '.aaa.', 'aaaaa', '.aaa.'];
 $$('.bowl canvas').forEach(c => px(c, BOWL, BOWL_PAL));
 const paintPaw = () => px($('#gpaw'), PAW, { a: getComputedStyle(root).getPropertyValue('--accent').trim() });
@@ -1100,13 +1115,22 @@ const fade = async p => { if (!REDUCED) await p.animate([{ opacity: 1 }, { opaci
 /* ---------- game 4: bowl hunt ---------- */
 let found = 0, party = 0, partyT = 0;
 $$('.bowl').forEach(b => b.addEventListener('click', () => {
-  if (b.classList.contains('gone')) return;
+  if (b.classList.contains('taken')) return;
   const r = b.getBoundingClientRect(), x = r.left + scrollX + r.width / 2, y = r.bottom + scrollY - 6;
-  b.classList.add('gone'); b.blur(); found++; cur = b.closest('section').id;
+  // the bowl stays until she has eaten; the food goes down as she eats, then the empty bowl fades
+  b.classList.add('taken'); b.setAttribute('aria-disabled', 'true'); b.blur(); found++; cur = b.closest('section').id;
+  const c = b.querySelector('canvas'), gone = () => b.classList.add('gone'), safety = setTimeout(gone, 8000);
   const left = 3 - found;
   toast(left ? `Stella found a bowl. ${left === 2 ? 'Two' : 'One'} to go.` : 'All three bowls found. The patio lights are on.');
   if (!left){ win('bowls'); startParty(); }
-  job(async ok => { await leapTo({ x: x - 8 * SC(), y }); if (!ok()) return; st.face = 1; await eat(); if (!ok()) return; if (cur && cur !== 'contact') await leapTo(perchFor(cur)); if (ok()) idle(ok); });
+  job(async ok => {
+    await leapTo({ x: x - 8 * SC(), y }); if (!ok()) return;
+    st.face = 1;
+    setTimeout(() => px(c, BOWL_HALF, BOWL_PAL), 450); setTimeout(() => px(c, BOWL_EMPTY, BOWL_PAL), 950);
+    await eat();
+    clearTimeout(safety); px(c, BOWL_EMPTY, BOWL_PAL); setTimeout(gone, 350);
+    if (!ok()) return; if (cur && cur !== 'contact') await leapTo(perchFor(cur)); if (ok()) idle(ok);
+  });
 }));
 
 /* ---------- game 5: cube face (tap flips a sticker and its neighbours) ---------- */
@@ -1480,6 +1504,34 @@ if (FINE) $$('.btn[data-alt]').forEach(b => {
   b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') go(e, -1); });
   b.addEventListener('focus', () => { if (b.matches(':focus-visible')) go(null, 1); });
   b.addEventListener('blur', () => go(null, -1));
+});
+
+/* HoldButton: the action runs only after a press and hold; a quick tap explains */
+$$('.btn[data-hold]').forEach(b => {
+  let t = 0, ok = false, ht = 0, swallowUntil = 0;
+  const armed = () => b.getAttribute('aria-pressed') !== 'true';   // restarting payments needs no hold
+  const start = () => {
+    if (!armed() || b.classList.contains('held')) return;
+    b.classList.add('holding');
+    t = setTimeout(() => {
+      b.classList.remove('holding'); b.classList.add('held');
+      ok = true; b.click(); ok = false; swallowUntil = performance.now() + 1500;   // the release after a hold is not a new tap
+      clearTimeout(ht); ht = setTimeout(() => b.classList.remove('held'), 700);
+    }, REDUCED ? 350 : 900);
+  };
+  const stop = () => { clearTimeout(t); b.classList.remove('holding'); };
+  b.addEventListener('click', e => {
+    if (ok) return;
+    if (performance.now() < swallowUntil){ swallowUntil = 0; e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (!armed()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.detail !== 0 || !b.classList.contains('held')) toast('Press and hold to ' + b.dataset.hold + '.');
+  }, true);
+  b.addEventListener('pointerdown', e => { if (e.button === 0) start(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop));
+  b.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter'){ e.preventDefault(); if (!e.repeat) start(); } });
+  b.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+  b.addEventListener('contextmenu', e => e.preventDefault());
 });
 })();
 
