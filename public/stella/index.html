@@ -132,6 +132,32 @@ html .sm-x{position:absolute}
   html .dctl [data-act=crash]{grid-column:1/-1;order:3}
   html .dctl .btn{white-space:nowrap}
 }
+/* one line wherever it fits: headings use the full width on phones */
+@media (max-width:520px){
+  html h2{max-width:none}
+  html .job h3{font-size:18px}
+  /* learning now: even 20px side padding, the next card peeks in, and it swipes itself */
+  html .facts{gap:12px;padding:0 20px 4px;scroll-padding-inline:20px}
+  html .facts>.fact{flex:0 0 calc(100% - 36px);scroll-snap-align:start}
+  .fdots{display:flex;gap:6px;margin-top:12px}
+  .fdots i{width:6px;height:6px;background:var(--line);transition:background .2s,width .2s}
+  .fdots i.on{width:14px;background:var(--accent)}
+}
+@media (min-width:521px){.fdots{display:none}}
+/* sleep screen: one compact card, left aligned, nothing wasted */
+html #sleep{background:color-mix(in srgb,#07070a 82%,transparent);padding:16px}
+html .slbox{position:relative;width:min(400px,100%);text-align:left;background:#141311;border:1px solid #2e2c27;border-radius:8px;padding:20px}
+html .zz{position:absolute;top:12px;right:18px;height:auto;margin:0;font-size:18px}
+html #slh{font-size:24px;margin:0 0 4px;max-width:none}
+html .slsub{margin:0;font-size:13.5px}
+html .clue{margin:14px 0 12px;font-size:13.5px;color:#ece7da}
+html .slots{justify-content:flex-start;gap:6px;margin-bottom:12px}
+html .slots span{width:38px;height:30px;font-size:20px}
+html .slact .btn{background:#24221e;color:#ece7da;border-color:#4a4840}
+html .slact .btn:hover{background:#3a3226}
+html .tiles{justify-content:flex-start;gap:6px}
+html .slmsg{margin:6px 0;min-height:1.5em}
+html .slact{justify-content:flex-start;gap:16px}
 h1,h2{font-family:var(--pix);font-weight:600;letter-spacing:.01em}
 h2{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 8px}
 .sub{color:var(--mute);max-width:620px;margin-bottom:28px}
@@ -687,7 +713,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
   <div class="slbox">
     <p class="zz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></p>
     <h2 id="slh">Stella is asleep</h2>
-    <p class="slsub">The site naps with her. Unscramble the word to wake her up.</p>
+    <p class="slsub">Unscramble the word to wake her.</p>
     <p class="clue" id="clue"></p>
     <div class="slots" id="slots" aria-hidden="true"></div>
     <div class="tiles" id="tiles" role="group" aria-label="Letters"></div>
@@ -1831,6 +1857,27 @@ addEventListener('resize', () => { build(); req(); });
 repaints.push(req);
 if (!REDUCED) setInterval(() => { if (!document.hidden){ t++; req(); } }, 100);
 build(); drawSky();
+}
+
+/* ---------- learning now: auto swipe on phones ---------- */
+{
+const strip = $('.facts'), cards = strip ? [...strip.children] : [];
+if (strip && cards.length > 1){
+  const dots = document.createElement('div'); dots.className = 'fdots'; dots.setAttribute('aria-hidden', 'true');
+  cards.forEach(() => dots.append(document.createElement('i'))); strip.after(dots);
+  const cur = () => { const x = strip.scrollLeft; let k = 0, d = 1e9; cards.forEach((c, i) => { const dd = Math.abs(c.offsetLeft - strip.offsetLeft - 20 - x); if (dd < d){ d = dd; k = i; } }); return k; };
+  const mark = () => { const k = cur(); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === k)); };
+  strip.addEventListener('scroll', mark, { passive: true }); mark();
+  let hold = 0, seen = false;
+  const pause = () => { hold = Date.now() + 8000; };
+  ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(ev => strip.addEventListener(ev, pause, { passive: true }));
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .6 }).observe(strip);
+  if (!REDUCED) setInterval(() => {
+    if (!seen || document.hidden || Date.now() < hold || innerWidth > 520) return;
+    const n = (cur() + 1) % cards.length;
+    strip.scrollTo({ left: cards[n].offsetLeft - strip.offsetLeft - 20, behavior: 'smooth' });
+  }, 4500);
+}
 }
 
 /* ---------- theme switch: pixels flood out from the switch, then clear ---------- */
