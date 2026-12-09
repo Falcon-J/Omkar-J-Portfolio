@@ -103,6 +103,23 @@ html .more{background:var(--bg2);border-style:solid}
 /* scrollbars hidden; pages still scroll with wheel, touch and keys */
 html,*{scrollbar-width:none}
 html::-webkit-scrollbar,*::-webkit-scrollbar{display:none}
+/* buttons always carry a fill; hover changes it, nothing moves */
+html .btn,html .gbtn,html .tbtn,html .cico{background:color-mix(in srgb,var(--fg) 7%,var(--bg2));position:relative}
+html .btn:hover,html .gbtn:hover,html .tbtn:hover,html .cico:hover{background:color-mix(in srgb,var(--accent) 20%,var(--bg2));border-color:var(--accent)}
+html .btn.pri,html .btn.pri[data-alt]{background:var(--accent);border-color:var(--accent)}
+html .btn.pri:hover,html .btn.pri[data-alt]:hover{background:color-mix(in srgb,var(--accent) 78%,var(--fg));border-color:color-mix(in srgb,var(--accent) 78%,var(--fg))}
+/* pixel corners on hover and keyboard focus, like a game selection box */
+.btn::after,.gbtn::after,.tbtn::after,.cico::after{--cc:var(--accent);content:"";position:absolute;inset:3px;z-index:3;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:linear-gradient(var(--cc),var(--cc)) 0 0/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 0/2px 6px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) 100% 0/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 0/2px 6px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) 0 100%/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 100%/2px 6px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) 100% 100%/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 100%/2px 6px no-repeat}
+.btn.pri::after{--cc:var(--accent-ink)}
+.btn:hover::after,.btn:focus-visible::after,.gbtn:hover::after,.gbtn:focus-visible::after,.tbtn:hover::after,.tbtn:focus-visible::after,.cico:hover::after,.cico:focus-visible::after{opacity:1}
+.cico.done{color:var(--ok);border-color:var(--ok)}
+#pxwipe{position:fixed;inset:0;z-index:100;width:100vw;height:100vh;pointer-events:none;image-rendering:pixelated}
+.tbtn svg.spin{animation:tspin .45s var(--out)}
+@keyframes tspin{from{transform:rotate(-120deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
 h1,h2{font-family:var(--pix);font-weight:600;letter-spacing:.01em}
 h2{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 8px}
 .sub{color:var(--mute);max-width:620px;margin-bottom:28px}
@@ -1802,6 +1819,37 @@ repaints.push(req);
 if (!REDUCED) setInterval(() => { if (!document.hidden){ t++; req(); } }, 100);
 build(); drawSky();
 }
+
+/* ---------- theme switch: pixels flood out from the switch, then clear ---------- */
+let passing = false;
+$$('#tbtn, #tbtn2').forEach(tb => tb.addEventListener('click', e => {
+  if (passing) return;
+  e.stopImmediatePropagation();
+  const flip = () => { passing = true; tb.click(); passing = false; tb.querySelectorAll('svg').forEach(s => { s.classList.remove('spin'); void s.offsetWidth; s.classList.add('spin'); }); };
+  if (REDUCED){ flip(); return; }
+  const P = innerWidth < 700 ? 20 : 28, cv = document.createElement('canvas'); cv.id = 'pxwipe'; cv.setAttribute('aria-hidden', 'true');
+  const W = Math.ceil(innerWidth / P), H = Math.ceil(innerHeight / P); cv.width = W; cv.height = H; document.body.append(cv);
+  const g = cv.getContext('2d'), r = tb.getBoundingClientRect(), ox = (r.left + r.width / 2) / P, oy = (r.top + r.height / 2) / P;
+  const cells = []; let max = 0;
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++){ const d = Math.hypot(x - ox, y - oy) + Math.random() * 4; cells.push([x, y, d]); if (d > max) max = d; }
+  g.fillStyle = isLight() ? '#0d0d0c' : '#f6f1e7';
+  const T = 260; let t0 = performance.now(), phase = 0;
+  (function f(now){
+    const k = Math.min(1, (now - t0) / T);
+    g.clearRect(0, 0, W, H);
+    for (const [x, y, d] of cells) if (phase ? d > k * max : d <= k * max) g.fillRect(x, y, 1, 1);
+    if (k < 1) return requestAnimationFrame(f);
+    if (!phase){ flip(); phase = 1; t0 = performance.now(); requestAnimationFrame(f); } else cv.remove();
+  })(t0);
+}, true));
+
+/* ---------- copy icon: a tick for a moment after copying ---------- */
+$$('.cico').forEach(b => b.addEventListener('click', () => {
+  if (b.classList.contains('done')) return;
+  const old = b.innerHTML; b.classList.add('done');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  setTimeout(() => { b.innerHTML = old; b.classList.remove('done'); }, 1600);
+}));
 })();
 </script>
 </body>
