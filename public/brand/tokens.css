@@ -1,0 +1,11 @@
+/* omkar. brand tokens. Amber is reserved for clickable things; 60% bg, 30% surfaces, 10% amber. */
+:root{
+  /* brand scales: one hue (amber), tuned by eye so it warms as it lightens; neutrals carry a little of it */
+  --amber-50:#fff7e6;--amber-100:#ffecc2;--amber-200:#ffdb94;--amber-300:#ffc978;--amber-400:#f4b45e;--amber-500:#e39a3a;--amber-600:#c97a1f;--amber-700:#a04d08;--amber-800:#82400a;--amber-900:#5f2f08;
+  --ink-0:#fffaf0;--ink-50:#f6f1e7;--ink-100:#ece7da;--ink-200:#ddd4c2;--ink-300:var(--ink-300);--ink-400:#99937f;--ink-500:#857e6b;--ink-600:#6b6555;--ink-700:var(--ink-700);--ink-800:#2c2b26;--ink-850:var(--ink-850);--ink-900:#151513;--ink-950:#0d0d0c;
+  /* roles (dark). amber is reserved for things you can click */
+  --bg:var(--ink-950);--bg2:var(--ink-900);--surface-2:var(--ink-850);--fg:var(--ink-100);--mute:var(--ink-400);--line:var(--ink-800);--line-ctl:var(--ink-600);
+  --accent:var(--amber-400);--accent-hover:var(--amber-300);--accent-press:var(--amber-500);--accent-ink:var(--ink-950);
+  --shade:#050403;--ok:#5fcf8a;--bad:#ff6b6b;--pat:rgba(236,231,218,.045);
+}
+:root[data-theme=light]{--bg:var(--ink-50);--bg2:var(--ink-0);--surface-2:var(--ink-100);--fg:var(--ink-850);--mute:var(--ink-600);--line:var(--ink-200);--line-ctl:var(--ink-500);--accent:var(--amber-700);--accent-hover:var(--amber-800);--accent-press:var(--amber-900);--accent-ink:#fff;--shade:var(--amber-900);--ok:#2f7d4f;--bad:#b3261e;--pat:rgba(29,27,22,.05)}
