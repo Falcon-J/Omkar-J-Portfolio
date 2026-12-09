@@ -388,6 +388,8 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 .xp .job.shown{opacity:1;transform:none}
 .xp .job:hover{border-color:var(--mute)}
 .xp .job.latest:hover{border-color:var(--accent)}
+.xp .job.on{border-color:color-mix(in srgb,var(--accent) 70%,var(--line))}
+.xp .job.on::before{border-color:var(--accent)}
 .xmark{position:absolute;z-index:2;width:16px;height:16px;background:var(--accent);opacity:0;transition:left .55s var(--out),top .55s var(--out),opacity .3s;pointer-events:none}
 .xmark.on{opacity:1}
 /* GlareHover */
@@ -1473,23 +1475,36 @@ $$('main section h2.rv').forEach(h => {
 /* AnimatedList: job cards come in one at a time; the timeline marker moves to each */
 const xp = $('.xp'), jobs = $$('.xp .job'), latest = $('.xp .job.latest');
 const mark = mk('span', 'xmark'); mark.setAttribute('aria-hidden', 'true'); xp.append(mark);
+let cur = null;
 function markTo(j){
+  if (!j) return;
   const b = getComputedStyle(j, '::before');
   mark.style.left = j.offsetLeft + parseFloat(b.left) + 'px'; mark.style.top = j.offsetTop + parseFloat(b.top) + 'px';
   mark.classList.add('on');
+  if (cur !== j){ cur && cur.classList.remove('on'); j.classList.add('on'); cur = j; }
 }
 const queue = []; let busy = false, restT;
-// at rest: the current job if it is on screen, else the shown job nearest the middle of the screen
+// at rest the scroll picks the job: in a row, the box steps left to right as the list moves up the screen;
+// in a column, it is the job crossing the reading line
 function rest(){
-  const vis = j => { const r = j.getBoundingClientRect(); return r.bottom > 70 && r.top < innerHeight; };
-  if (vis(latest)) return latest;
-  const mid = innerHeight / 2, sh = jobs.filter(j => j.classList.contains('shown'));
-  return sh.sort((a, b) => Math.abs(a.getBoundingClientRect().top + a.offsetHeight / 2 - mid) - Math.abs(b.getBoundingClientRect().top + b.offsetHeight / 2 - mid))[0] || latest;
+  const sh = jobs.filter(j => j.classList.contains('shown'));
+  if (!sh.length) return cur;
+  const r = xp.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return cur || sh[0];
+  if (jobs.every(j => j.offsetTop === jobs[0].offsetTop)){
+    const p = (innerHeight * .78 - r.top) / (innerHeight * .45);
+    return sh[Math.max(0, Math.min(sh.length - 1, Math.floor(p * sh.length)))];
+  }
+  const line = innerHeight * .45;
+  const d = j => { const b = j.getBoundingClientRect(); return b.top <= line && b.bottom >= line ? 0 : Math.min(Math.abs(b.top - line), Math.abs(b.bottom - line)); };
+  return sh.reduce((a, j) => d(j) < d(a) ? j : a);
 }
 function next(){
   const j = queue.shift();
   if (!j){ busy = false; restT = setTimeout(() => markTo(rest()), 700); return; }
-  busy = true; clearTimeout(restT); j.classList.add('shown'); markTo(j);
+  busy = true; clearTimeout(restT); j.classList.add('shown');
+  // a row sweeps the box across as each card lands; a column never jumps past where the reader is
+  markTo(jobs.every(x => x.offsetTop === jobs[0].offsetTop) ? j : rest());
   setTimeout(next, REDUCED ? 0 : 650);
 }
 if (REDUCED){ jobs.forEach(j => j.classList.add('shown')); markTo(latest); }
@@ -1508,7 +1523,7 @@ jobs.forEach(j => {
   j.addEventListener('focusin', go); j.addEventListener('focusout', back);
 });
 let sraf = 0;
-const settle = () => { if (sraf || busy || !mark.classList.contains('on')) return; sraf = requestAnimationFrame(() => { sraf = 0; if (!xp.matches(':hover')) markTo(rest()); }); };
+const settle = () => { if (sraf || busy || !mark.classList.contains('on')) return; sraf = requestAnimationFrame(() => { sraf = 0; if (!xp.matches(':hover') && !xp.contains(document.activeElement)) markTo(rest()); }); };
 addEventListener('scroll', settle, { passive: true }); addEventListener('resize', settle);
 
 /* Magnet: the main buttons lean toward the pointer */
