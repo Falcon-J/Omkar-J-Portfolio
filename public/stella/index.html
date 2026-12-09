@@ -77,8 +77,11 @@ canvas{image-rendering:pixelated}
 .glist li.done b{text-decoration:line-through;text-decoration-color:var(--accent)}
 
 /* ---------- sections ---------- */
-section{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;max-width:var(--wrap);margin:0 auto;padding:96px 24px 64px}
-section::before{content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;background-image:var(--bgp);background-size:var(--bgs,48px 48px);opacity:1;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 82%,transparent)}
+/* sections take the height of their content, so the gap between them is the same on every screen size */
+section{position:relative;display:flex;flex-direction:column;justify-content:center;max-width:var(--wrap);margin:0 auto;padding:88px 24px 40px}
+#hero{min-height:min(100svh,880px);padding-bottom:64px}
+/* one quiet grid behind the whole page, the same in every section */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--pat) 2px,transparent 2px),linear-gradient(90deg,var(--pat) 2px,transparent 2px);background-size:40px 40px}
 h1,h2{font-family:var(--pix);font-weight:600;letter-spacing:.01em}
 h2{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 8px}
 .sub{color:var(--mute);max-width:620px;margin-bottom:28px}
@@ -88,7 +91,6 @@ h2.rv,h1.rv{transform:none}
 .rv.in,.rv.from-r.in{opacity:1;transform:none}
 
 /* hero */
-#hero{--bgp:linear-gradient(var(--pat) 2px,transparent 2px),linear-gradient(90deg,var(--pat) 2px,transparent 2px);--bgs:40px 40px}
 .hgrid{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
 h1{font-size:clamp(44px,8vw,84px);line-height:1}
 h1 .dot{color:var(--accent)}
@@ -107,7 +109,6 @@ h1 .dot{color:var(--accent)}
 .treat{position:absolute;z-index:22;width:calc(10px*var(--s));height:calc(5px*var(--s));pointer-events:none}
 
 /* projects */
-#projects{--bgp:radial-gradient(circle at 24px 24px,var(--pat) 3px,transparent 4px),linear-gradient(90deg,transparent 23px,var(--pat) 23px,var(--pat) 25px,transparent 25px);--bgs:48px 48px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .proj{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
 .proj h3{font:600 24px var(--pix)}
@@ -142,7 +143,6 @@ h1 .dot{color:var(--accent)}
 .dlog.win::before{content:"✓ ";color:var(--ok)}
 
 /* work: one card per role, newest first, on a simple line */
-#work{--bgp:linear-gradient(90deg,transparent 21px,var(--pat) 21px,var(--pat) 23px,transparent 23px),linear-gradient(transparent 14px,var(--pat) 14px,var(--pat) 30px,transparent 30px);--bgs:44px 60px}
 .xp{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;position:relative;padding-top:22px}
 .xp::before{content:"";position:absolute;left:8px;right:8px;top:6px;border-top:2px dashed var(--line)}
 .job{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
@@ -157,7 +157,6 @@ h1 .dot{color:var(--accent)}
 .job .chips{margin-top:auto}
 
 /* education and certifications */
-#learn{--bgp:radial-gradient(circle at 10px 10px,var(--pat) 2px,transparent 3px);--bgs:30px 30px}
 .lgrid{display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:start}
 .glabel{font:500 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
 .edu{position:relative;padding:20px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
@@ -183,7 +182,6 @@ h1 .dot{color:var(--accent)}
 .bowl-b{right:8px;top:8px}
 
 /* beyond */
-#beyond{--bgp:linear-gradient(transparent 26px,var(--pat) 26px,var(--pat) 30px,transparent 30px);--bgs:72px 56px}
 .habits{display:flex;gap:16px;margin:0 0 24px;color:var(--mute);font-size:14px}
 .habits span{display:inline-flex;align-items:center;gap:6px}
 .habits svg{width:18px;height:18px}
@@ -216,7 +214,6 @@ h1 .dot{color:var(--accent)}
 .fact p{font-size:13.5px;color:var(--mute)}
 
 /* contact + patio */
-#contact{--bgp:none}
 .ccard{max-width:560px;padding:22px;background:var(--bg2);border:2px solid var(--fg);border-radius:8px;box-shadow:6px 6px 0 var(--accent);margin-bottom:28px}
 .cmail{font:600 clamp(17px,2.6vw,22px) var(--mono);overflow-wrap:anywhere}
 .cnote{font-size:13.5px;color:var(--mute);margin:2px 0 16px}
@@ -234,7 +231,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 .slbox{width:min(460px,100%);text-align:center}
 .zz{font:600 28px var(--pix);color:#ffb347;height:36px}
 .zz span{display:inline-block;animation:zz 2.4s infinite}
-.zz span:nth-child(2){animation-delay:.4s}.zz span:nth-child(3){animation-delay:.8s}
+.zz span:nth-child(2){animation-delay:.4s;font-size:1.2em}.zz span:nth-child(3){animation-delay:.8s;font-size:1.45em}
 @keyframes zz{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-6px);opacity:1}}
 #slh{font:600 30px var(--pix);margin:4px 0}
 .slsub{color:#b5af9e;font-size:14px}
@@ -255,7 +252,23 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 /* Stella */
 #stella{position:absolute;left:0;top:0;z-index:20;pointer-events:none;will-change:transform}
 #stella canvas{width:100%;height:100%;display:block}
-#stella.pet{pointer-events:auto;cursor:pointer}
+/* tap Stella: she wakes, purrs, and gets cross if you keep going */
+#stella canvas{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#stella.mad canvas{animation:shake .12s linear infinite;filter:drop-shadow(0 0 5px var(--bad))}
+@keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.heart{position:absolute;left:50%;top:10%;pointer-events:none;color:var(--bad);font:600 18px/1 var(--pix);animation:heart 1.1s var(--out) forwards}
+@keyframes heart{from{transform:translate(-50%,0) scale(.6);opacity:1}to{transform:translate(calc(-50% + var(--hx)),-48px) scale(1.15);opacity:0}}
+/* 7/7: a banner, pixel confetti and a happy Stella */
+.win7{position:fixed;left:50%;bottom:20px;z-index:41;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;width:min(520px,calc(100vw - 24px));padding:18px 20px;background:var(--bg2);border:2px solid var(--fg);border-radius:8px;box-shadow:6px 6px 0 var(--accent);transform:translate(-50%,24px) scale(.96);opacity:0;transition:opacity .3s var(--out),transform .45s var(--out)}
+.win7.on{opacity:1;transform:translate(-50%,0)}
+.win7[hidden]{display:none}
+.win7 canvas{width:52px;height:52px;animation:bob 1s steps(2) infinite}
+.win7 h2{font-size:22px;margin:2px 0}
+.w7txt>p:last-child{font-size:13.5px;color:var(--mute)}
+.w7act{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.confetti{position:fixed;inset:0;z-index:40;width:100%;height:100%;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.win7 canvas,#stella.mad canvas{animation:none}.heart{display:none}}
 .say{position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);padding:3px 8px;background:var(--fg);color:var(--bg);border-radius:4px;font:500 12.5px var(--mono);white-space:nowrap;opacity:0;transition:opacity var(--fast)}
 .say.on{opacity:1}
 .toast{position:fixed;left:50%;bottom:20px;z-index:40;transform:translate(-50%,20px);padding:10px 16px;background:var(--fg);color:var(--bg);border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity var(--fast),transform var(--fast) var(--out)}
@@ -284,7 +297,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
   .facts{grid-template-columns:1fr}
 }
 @media (max-width:520px){
-  section{padding:84px 20px 48px}
+  section{padding:80px 20px 28px}
   h2{max-width:11ch}
   .certs{grid-template-columns:1fr}
   .top{gap:8px}
@@ -546,7 +559,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
   <section id="work" data-sec="work">
     <h2 class="rv" style="--i:1">Where I've worked</h2>
     <ol class="xp rv" style="--i:3">
-      <li class="job latest"><p class="when">Jul 2026 to now <span class="cur">current</span></p><h3>Software Development Engineer I</h3><p class="org">Anarock, Bengaluru</p><p class="what">Built an AI resident assistant whose actions are checked by backend rules, and AI-assisted floor plan entry that an admin reviews before anything is saved.</p><p class="chips"><span class="chip">LangGraph</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">React</span></p></li>
+      <li class="job latest"><p class="when">Jul 2026 to Present <span class="cur">current</span></p><h3>Software Development Engineer I</h3><p class="org">Anarock, Bengaluru</p><p class="what">Built an AI resident assistant whose actions are checked by backend rules, and AI-assisted floor plan entry that an admin reviews before anything is saved.</p><p class="chips"><span class="chip">LangGraph</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">React</span></p></li>
       <li class="job"><p class="when">Dec 2025 to Jun 2026</p><h3>Software Engineering Intern</h3><p class="org">Anarock, Bengaluru</p><p class="what">Chat-based facility booking that remembers context across turns, so residents can book, cancel and rebook in plain language.</p><p class="chips"><span class="chip">LangChain</span><span class="chip">Redis</span><span class="chip">FastAPI</span></p></li>
       <li class="job"><p class="when">Jun to Sep 2025</p><h3>AI/ML Intern</h3><p class="org">ForgeAhead</p><p class="what">Built an agent pipeline that parses job posts and matches them to candidates.</p><p class="chips"><span class="chip">OpenRouter</span><span class="chip">S-BERT</span><span class="chip">OCR</span></p></li>
     </ol>
@@ -565,10 +578,10 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
       <div>
         <p class="glabel">Certifications</p>
         <ul class="certs">
-        <li class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><div><b>Generative AI Leader</b><span class="iss">Google Cloud</span><a class="go" href="https://www.credly.com/badges/c0e830b6-a9ea-4c8d-86bf-5c7d9e178e14/public_url" target="_blank" rel="noopener">verify <span aria-hidden="true">↗</span><span class="sr"> Google Cloud certificate</span></a></div></li>
-        <li class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><div><b>Generative AI Professional</b><span class="iss">Oracle Cloud Infrastructure</span><a class="go" href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=4EAA05D1470DF9F2F3EAB04361CF6120A4E409A32C80B248D9B742B79CBC1C06" target="_blank" rel="noopener">verify <span aria-hidden="true">↗</span><span class="sr"> Oracle Cloud Infrastructure certificate</span></a></div></li>
+        <li class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><div><b>Generative AI Leader</b><span class="iss">Google Cloud</span><a class="go" href="https://www.credly.com/badges/c0e830b6-a9ea-4c8d-86bf-5c7d9e178e14/public_url" target="_blank" rel="noopener">view credential <span aria-hidden="true">↗</span><span class="sr"> Google Cloud certificate</span></a></div></li>
+        <li class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><div><b>Generative AI Professional</b><span class="iss">Oracle Cloud Infrastructure</span><a class="go" href="https://catalog-education.oracle.com/ords/certview/sharebadge?id=4EAA05D1470DF9F2F3EAB04361CF6120A4E409A32C80B248D9B742B79CBC1C06" target="_blank" rel="noopener">view credential <span aria-hidden="true">↗</span><span class="sr"> Oracle Cloud Infrastructure certificate</span></a></div></li>
         <li class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><div><b>AI for All: From Basics to GenAI Practice</b><span class="iss">NVIDIA</span></div></li>
-        <li class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><div><b>Generative AI and LLMs: Architecture and Data Preparation</b><span class="iss">IBM</span><a class="go" href="https://www.coursera.org/account/accomplishments/verify/VYE081TE2HBI" target="_blank" rel="noopener">verify <span aria-hidden="true">↗</span><span class="sr"> IBM certificate</span></a></div></li>
+        <li class="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></svg><div><b>Generative AI and LLMs: Architecture and Data Preparation</b><span class="iss">IBM</span><a class="go" href="https://www.coursera.org/account/accomplishments/verify/VYE081TE2HBI" target="_blank" rel="noopener">view credential <span aria-hidden="true">↗</span><span class="sr"> IBM certificate</span></a></div></li>
         </ul>
       </div>
     </div>
@@ -622,7 +635,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 
 <div id="sleep" role="dialog" aria-modal="true" aria-labelledby="slh" hidden>
   <div class="slbox">
-    <p class="zz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></p>
+    <p class="zz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></p>
     <h2 id="slh">Stella is asleep</h2>
     <p class="slsub">The site naps with her. Unscramble the word to wake her up.</p>
     <p class="clue" id="clue"></p>
@@ -631,6 +644,11 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
     <p class="slmsg" id="slmsg" aria-live="polite"></p>
     <div class="slact"><button class="btn" type="button" id="slclear">clear</button><button class="sllink" type="button" id="slskip">skip and wake her</button></div>
   </div>
+</div>
+<div class="win7" id="win7" role="status" aria-labelledby="w7h" hidden>
+  <canvas id="trophy" width="13" height="13" aria-hidden="true"></canvas>
+  <div class="w7txt"><p class="kick">achievement unlocked</p><h2 id="w7h">7/7. Stella is proud of you.</h2><p>Every game played. She did a little victory dance.</p></div>
+  <div class="w7act"><button class="btn pri sm" type="button" id="again">play again</button><button class="btn sm" type="button" id="w7close">close</button></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <div id="stella" aria-hidden="true"><span class="say" id="say"></span><canvas id="cat"></canvas></div>
@@ -893,7 +911,7 @@ $$('.rv').forEach(n => io.observe(n));
 const GAMES = ['treat', 'stale', 'charge', 'bowls', 'cube', 'memory', 'wake'];
 const NAMES = { treat: 'Treat toss', stale: 'Stale write', charge: 'Charge twice', bowls: 'Bowl hunt', cube: 'Cube face', memory: 'Agent memory', wake: 'Wake Stella' };
 let done = new Set();
-try { done = new Set(JSON.parse(localStorage.getItem('stella-games') || '[]').filter(g => GAMES.includes(g))); } catch (e) {}
+try { localStorage.removeItem('stella-games'); } catch (e) {}   // progress is per visit: every new visit starts at 0/7
 function showGames(){
   if (window.rollCount) rollCount(done.size); else $('#gcount').textContent = done.size + '/7';
   $('#fcount').textContent = done.size + '/7';
@@ -902,8 +920,7 @@ function showGames(){
 function win(g){
   if (done.has(g)) return;
   done.add(g); showGames();
-  try { localStorage.setItem('stella-games', JSON.stringify([...done])); } catch (e) {}
-  toast(done.size === 7 ? 'All seven games played. Stella is impressed.' : NAMES[g] + ': done.');
+  if (done.size === 7) setTimeout(celebrate, 1300); else toast(NAMES[g] + ': done.');
 }
 showGames();
 
@@ -1406,6 +1423,87 @@ addEventListener('keydown', e => {
   if (e.key === 'Backspace' && typed.length){ typed.pop().disabled = false; drawSlots(); return; }
   if (/^[a-z]$/i.test(e.key)){ const b = [...tiles.children].find(t => !t.disabled && t.textContent === e.key.toUpperCase()); if (b) pick(b); }
 });
+
+/* ---------- tap Stella: asleep, a tap wakes her; awake, a tap makes her purr; keep tapping and she gets cross ---------- */
+let taps = [], madUntil = 0, tapped = false, partying = false;
+function hearts(n = 3){
+  if (REDUCED) return;
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    const h = document.createElement('span'); h.className = 'heart'; h.textContent = '♥';
+    h.style.setProperty('--hx', ((Math.random() - .5) * 44 | 0) + 'px'); el.appendChild(h); setTimeout(() => h.remove(), 1200);
+  }, i * 160);
+}
+const settleDown = async ok => { if (ok()){ setAnim('sit'); idle(ok); } };
+cv.addEventListener('click', () => {
+  if (sleeping || st.move || feeding || partying) return;
+  tapped = true;
+  const now = performance.now();
+  if (now < madUntil){ say('hmph'); return; }
+  if (st.anim === 'sleep'){
+    taps = [];
+    job(async ok => { setAnim('stretch'); say('mrrow?'); await sleep(REDUCED ? 300 : 1000); if (!ok()) return; setAnim('look'); await sleep(600); settleDown(ok); });
+    return;
+  }
+  taps = taps.filter(t => now - t < 2500); taps.push(now);
+  const n = taps.length;
+  if (n >= 5){
+    taps = []; madUntil = now + 4000;
+    job(async ok => {
+      el.classList.add('mad'); setAnim('bat'); say('HSSS!', 900); await sleep(1300); el.classList.remove('mad'); if (!ok()) return;
+      st.face = -st.face; setAnim('loaf'); say('hmph. no more pets', 1600); await sleep(3200); settleDown(ok);
+    });
+    return;
+  }
+  if (n >= 3){ job(async ok => { setAnim('look'); say(n === 3 ? 'mrr…' : 'hey, easy'); await sleep(1000); settleDown(ok); }); return; }
+  job(async ok => { setAnim('happy'); say('purrr'); hearts(); await sleep(1500); settleDown(ok); });
+});
+// phones have no hover, so tell them once that she can be tapped
+if (matchMedia('(hover: none)').matches) setTimeout(() => { if (!tapped && !sleeping && !st.move && cur !== 'contact') say('psst. tap me', 2200); }, 9000);
+
+/* ---------- 7/7: confetti, a little dance and a banner ---------- */
+const TROPHY = ['..yyyyyyyyy..', 'yyyhhyyyyyyyy', 'y.yhyyyyyyy.y', 'y.yhyyyyyyy.y', '.yyhyyyyyyyy.', '...yyyyyyd...', '....yyyyd....', '.....ddd.....', '.....yyy.....', '.....yyy.....', '....ddddd....', '...bbbbbbb...', '...bbbbbbb...'];
+px($('#trophy'), TROPHY, { y: '#ffb347', h: '#fff3c4', d: '#c77d1a', b: '#6b4426' });
+const w7 = $('#win7'); let w7T = 0;
+function hideW7(){ clearTimeout(w7T); w7.classList.remove('on'); setTimeout(() => { w7.hidden = true; }, 350); }
+$('#w7close').addEventListener('click', hideW7);
+$('#again').addEventListener('click', () => {   // a fresh visit: 0/7, full jar, bowls back
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  location.replace(location.pathname + location.search);
+});
+function confetti(){
+  if (REDUCED) return;
+  const c = document.createElement('canvas'), g = c.getContext('2d'), P = 4; c.className = 'confetti'; c.setAttribute('aria-hidden', 'true');
+  c.width = Math.ceil(innerWidth / P); c.height = Math.ceil(innerHeight / P); document.body.appendChild(c);
+  const COL = ['#ff5d73', '#ffd23f', '#3ddc97', '#4cc9f0', '#b388ff', '#ffb347'];
+  const bits = Array.from({ length: 140 }, (_, i) => ({ x: c.width / 2 + (Math.random() - .5) * c.width * .3, y: c.height * .75, vx: (Math.random() - .5) * 2.6, vy: -2.2 - Math.random() * 2.6, s: 1 + (Math.random() * 2 | 0), c: COL[i % COL.length], w: Math.random() * 6 }));
+  const t0 = performance.now();
+  (function f(now){
+    const t = now - t0; g.clearRect(0, 0, c.width, c.height);
+    for (const b of bits){ b.vy += .06; b.vx *= .99; b.x += b.vx + Math.sin(t / 180 + b.w) * .3; b.y += b.vy; g.globalAlpha = Math.max(0, 1 - t / 3600); g.fillStyle = b.c; g.fillRect(b.x | 0, b.y | 0, b.s, b.s); }
+    if (t < 3600) requestAnimationFrame(f); else c.remove();
+  })(t0);
+}
+function celebrate(){
+  if (sleeping){ setTimeout(celebrate, 600); return; }
+  confetti();
+  if (typeof startParty === 'function') startParty();
+  w7.hidden = false; requestAnimationFrame(() => w7.classList.add('on'));
+  clearTimeout(w7T); w7T = setTimeout(hideW7, 14000);
+  partying = true;
+  job(async ok => {
+    const top = w7.getBoundingClientRect().top || innerHeight - 180;
+    await leapTo({ x: scrollX + innerWidth / 2, y: scrollY + Math.max(140, top - 24) });
+    if (!ok()){ partying = false; return; }
+    if (!REDUCED) for (let i = 0; i < 4 && ok(); i++){
+      setAnim('crouch'); await sleep(90);
+      setAnim('jump'); await moveP({ type: 'jump', x0: st.x, y0: st.y, x1: st.x, y1: st.y, h: 46, dur: 380 });
+      st.face = -st.face;
+    }
+    setAnim('happy'); say('7/7! purrfect', 2400); hearts(6);
+    await sleep(2800); partying = false;
+    if (ok()){ cur = null; follow(); }
+  });
+}
 
 /* ---------- start ---------- */
 repaints.push(paintDesk, paintJar, paintPatio, paintPaw);
