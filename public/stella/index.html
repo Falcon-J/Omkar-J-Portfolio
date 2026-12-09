@@ -1311,7 +1311,7 @@ function paintJar(){
   g.clearRect(0, 0, 16, 22);
   g.fillStyle = lid; g.fillRect(3, 0, 10, 3);
   g.fillStyle = glass; g.fillRect(2, 3, 12, 1); g.fillRect(1, 4, 1, 17); g.fillRect(14, 4, 1, 17); g.fillRect(2, 21, 12, 1);
-  const spots = [[3, 16], [8, 17], [5, 11]];
+  const spots = [[3, 16], [8, 17], [5, 11], [8, 12], [6, 7]];
   for (let i = 0; i < treats; i++){ const [x, y] = spots[i]; g.fillStyle = '#5a2a10'; g.fillRect(x, y, 6, 4); g.fillStyle = '#f59a4e'; g.fillRect(x + 1, y + 1, 4, 2); }
 }
 function treatEl(){ const c = document.createElement('canvas'); c.width = 10; c.height = 5; c.className = 'treat'; px(c, TREAT, TREAT_PAL); document.body.appendChild(c); return c; }
