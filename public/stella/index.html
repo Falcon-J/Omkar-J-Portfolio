@@ -120,6 +120,9 @@ html .btn.pri:hover,html .btn.pri[data-alt]:hover{background:color-mix(in srgb,v
 #pxwipe{position:fixed;inset:0;z-index:100;width:100vw;height:100vh;pointer-events:none;image-rendering:pixelated}
 .tbtn svg.spin{animation:tspin .45s var(--out)}
 @keyframes tspin{from{transform:rotate(-120deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+/* nav highlight: a tinted block with stepped pixel corners */
+html .nav .pill{border-radius:0;background:color-mix(in srgb,var(--accent) 22%,transparent);clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
+html .nav a[aria-current=true]{text-decoration:none}
 h1,h2{font-family:var(--pix);font-weight:600;letter-spacing:.01em}
 h2{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 8px}
 .sub{color:var(--mute);max-width:620px;margin-bottom:28px}
