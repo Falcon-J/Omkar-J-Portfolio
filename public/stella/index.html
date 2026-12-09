@@ -123,6 +123,15 @@ html .btn.pri:hover,html .btn.pri[data-alt]:hover{background:color-mix(in srgb,v
 /* nav highlight: a tinted block with stepped pixel corners */
 html .nav .pill{border-radius:0;background:color-mix(in srgb,var(--accent) 22%,transparent);clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
 html .nav a[aria-current=true]{text-decoration:none}
+/* phone fixes: the menu close button stays pinned top right; certificate links sit under the issuer; the payment demo buttons never wrap */
+html .sm-x{position:absolute}
+@media (max-width:520px){
+  html .cert>div{grid-template-columns:1fr}
+  html .cert>div .go{grid-column:1;grid-row:auto;justify-self:start;margin-top:2px}
+  html .dctl{grid-template-columns:1fr 1fr}
+  html .dctl [data-act=crash]{grid-column:1/-1;order:3}
+  html .dctl .btn{white-space:nowrap}
+}
 h1,h2{font-family:var(--pix);font-weight:600;letter-spacing:.01em}
 h2{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 8px}
 .sub{color:var(--mute);max-width:620px;margin-bottom:28px}
@@ -1773,9 +1782,10 @@ function build(){
   for (let i = 0; i < n; i++) stars.push({ x: rnd() * W | 0, y: rnd() * H * 2, b: rnd(), big: rnd() < .06, tw: rnd() < .12 });
   clouds = []; const nc = innerWidth < 700 ? 4 : 7;
   for (let i = 0; i < nc; i++){
-    const puffs = [], w = 18 + rnd() * 30; let cx = 0;
-    while (cx < w){ const pw = 8 + rnd() * 10 | 0, ph = 3 + rnd() * 5 | 0; puffs.push([cx, -ph, pw, ph]); cx += pw - 3; }
-    clouds.push({ x: rnd() * W, y: rnd() * H * 1.6, w: cx, puffs, v: .04 + rnd() * .07 });
+    const w = 22 + rnd() * 26 | 0, puffs = [];
+    for (let bx = 3; bx < w - 6; ){ const pw = 7 + rnd() * 6 | 0, mid = 1 - Math.abs((bx + pw / 2) / w - .5) * 2, ph = 3 + Math.round(mid * 5 + rnd() * 2); puffs.push([bx, -3 - ph, pw, ph + 1]); bx += pw - 2; }
+    puffs.push([0, -4, w, 4]);
+    clouds.push({ x: rnd() * W, y: rnd() * H * 1.6, w, puffs, v: .04 + rnd() * .07 });
   }
 }
 function puff(x, y, w, h, a){
