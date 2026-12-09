@@ -358,7 +358,10 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 /* loader */
 #loader{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:var(--bg);transition:opacity .3s}
 #loader.out{opacity:0;pointer-events:none}
-#loader canvas{width:108px;height:78px;display:block;margin:0 auto 10px}
+#loader canvas{width:138px;height:210px;display:block;margin:0 auto 12px;image-rendering:pixelated}
+@media (max-width:700px){#loader canvas{width:92px;height:140px}}
+#loader .ldcap{font-size:13px;color:var(--mute);text-align:center}
+#ldpx{position:fixed;inset:0;z-index:61;width:100vw;height:100vh;pointer-events:none;image-rendering:pixelated}
 #loader .bar{width:140px;height:8px;border:2px solid var(--fg);padding:1px}
 #loader .bar i{display:block;height:100%;width:0;background:var(--accent);animation:fill .7s steps(7) forwards}
 @keyframes fill{to{width:100%}}
@@ -561,7 +564,7 @@ h1 .dot{display:inline-block;width:.16em;height:.16em;margin-left:.06em;backgrou
 .tag,.org{color:var(--mute)}
 .goal b,.ghead b,.dec .c.on b{color:var(--fg)}
 .node.hot{border-color:var(--fg)}
-.pkt,.bl i,.xmark,.fdots i.on,#loader .bar i{background:var(--fg)}
+.pkt,.bl i,.xmark,.fdots i.on{background:var(--fg)}
 .job.latest,.play{border-color:var(--line-ctl)}
 .job.latest::before{border-color:var(--fg)}
 .job.latest::after{display:none}
@@ -586,9 +589,36 @@ html .btn:disabled,html .btn.pri:disabled{opacity:1;background:transparent;color
 /* pressed toggles: weight and a thicker edge, not colour alone */
 html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weight:600;box-shadow:inset 0 0 0 1px var(--bad)}
 </style>
+<style id="w-css">
+.pcloud{position:absolute;z-index:2;pointer-events:none;image-rendering:pixelated}
+/* a taller patio (96 pixels) so the real desk stands on the deck at the same pixel scale as Stella, the fence and the house */
+html .patio{height:calc(96px*var(--s))}
+html[data-desk=patio] #patio .deskwrap{position:absolute;left:24%;bottom:calc(15px*var(--s));z-index:3;opacity:1;transform:none}
+html[data-desk=patio] .pbar .dhint{position:static;width:auto;text-align:left;margin:0}
+@media(max-width:700px){html[data-desk=patio] #patio .deskwrap{left:calc(17px*var(--s));margin-left:0}}
+/* footer sits on the deck's front board, so the page ends inside the patio */
+html .foot{position:relative;z-index:2;height:calc(9px*var(--s));margin-top:calc(-9px*var(--s));padding-top:0;padding-bottom:0;display:grid;place-items:center;background:transparent;color:#b5ad97;font-size:13px}
+:root[data-theme=light] .foot{color:#241a10}
+html .foot .made{margin:0;line-height:1;color:inherit}
+@media(max-width:700px){html .foot{font-size:12px}}
+#herocloud{position:relative;justify-self:center;align-self:center;image-rendering:pixelated}
+.jar.clink canvas{animation:jclink .35s var(--out)}
+@keyframes jclink{40%{transform:translateY(-3px)}}
+.lg{display:inline-block;flex:none;width:16px;height:16px;margin-right:8px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
+.lg.svg{background:none;-webkit-mask:none;mask:none}
+.lg.svg svg{width:100%;height:100%;display:block;fill:currentColor}
+.go .lg,.sm-more .lg,.ghlink .lg{width:14px;height:14px;margin-right:6px;vertical-align:-2px}
+.cert>.lg{width:24px;height:24px;margin:2px 0 0;color:var(--fg)}
+.cert>.lg.txt{background:none;-webkit-mask:none;mask:none;width:auto;font:700 12px/24px var(--pix);letter-spacing:.06em;color:var(--fg)}
+@media(max-width:520px){.cert>.lg{width:20px;height:20px}.cert>.lg.txt{font-size:10px;line-height:20px}}
+/* one left edge: the patio bar reads as one line from the left, and the game cards on phones stop centring their paragraphs */
+html[data-align=left] .pbar{justify-content:flex-start}
+@media(min-width:521px){html[data-align=left] .pbar>p+p::before{content:"·";margin-right:16px;color:var(--line)}}
+@media(max-width:520px){html[data-align=left] .play{justify-items:start;text-align:left}html[data-align=left] .play h3{justify-content:flex-start}html[data-align=left] .face,html[data-align=left] .mem{justify-self:start}}
+</style>
 </head>
 <body>
-<div id="loader" aria-hidden="true"><div><canvas id="ldcat" width="36" height="26"></canvas><div class="bar"><i></i></div></div></div>
+<div id="loader" aria-hidden="true"><div><canvas id="ldpaw" width="46" height="70"></canvas><p class="ldcap">stella is on her way</p></div></div>
 <a class="sr" href="#projects">Skip to projects</a>
 <header class="top">
   <a class="brand" href="#hero" aria-label="Omkar Jawalikar, back to top">omkar<i class="fp" aria-hidden="true"></i></a>
@@ -740,10 +770,10 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
         <a class="btn" href="https://github.com/Falcon-J" target="_blank" rel="noopener" data-alt="see code ↗">github <span aria-hidden="true">↗</span></a>
       </div>
     </div>
-    <div class="pbar"><p id="pmsg" aria-live="polite">Stella's patio.</p><p>Tap her house to put her to bed.</p></div>
+    <div class="pbar"><p id="pmsg" aria-live="polite">Stella's patio.</p><p>Tap her bed to tuck her in.</p></div>
     <div class="patio" id="patio">
       <canvas id="patiocv" aria-hidden="true"></canvas>
-      <button class="house" id="house" type="button" aria-label="Stella's house. Put her to bed"></button>
+      <button class="house" id="house" type="button" aria-label="Stella's bed. Tuck her in"></button>
     </div>
   </section>
 <span class="sr" id="holdhint">Press and hold to confirm.</span>
@@ -1038,6 +1068,7 @@ function showGames(){
   $$('#glist li').forEach(li => li.classList.toggle('done', done.has(li.dataset.g)));
 }
 function win(g){
+  window.__onWin && window.__onWin(g);
   if (done.has(g)) return;
   done.add(g); showGames();
   if (done.size === 7) setTimeout(celebrate, 1300); else toast(NAMES[g] + ': done.');
@@ -1140,8 +1171,9 @@ function cardPerch(c){
   const tries = [perchPoint(c, .82), perchPoint(c, .5), { x: r.right + scrollX - FW * s / 2 - 10, y: r.top + scrollY + FH * s + 4 }];
   return tries.find(clearAt) || null;
 }
-function deskPoint(){ const r = $('#desk').getBoundingClientRect(), s = SC(); return { x: r.left + scrollX + 30 * s, y: r.top + scrollY + 44 * s }; }
+function deskPoint(){ if (window.__deskPt){ const p = window.__deskPt(); if (p) return p; } const r = $('#desk').getBoundingClientRect(), s = SC(); return { x: r.left + scrollX + 30 * s, y: r.top + scrollY + 44 * s }; }
 function perchFor(id){
+  const hk = window.__perch && window.__perch(id); if (hk) return hk;
   if (id === 'hero') return deskPoint();
   const h = $('#' + id + ' h2'); return perchBeside(h) || perchPoint(h, .9);
 }
@@ -1205,6 +1237,7 @@ function paintDesk(){
 let treats = 3, feeding = false;
 const jar = $('#jar'), jarcv = $('#jarcv');
 function paintJar(){
+  window.__onJar && window.__onJar();
   const g = jarcv.getContext('2d'), L = isLight();
   const glass = L ? 'rgba(29,27,22,.28)' : 'rgba(236,231,218,.35)', lid = L ? '#a04d08' : '#ffb347';
   g.clearRect(0, 0, 16, 22);
@@ -1217,13 +1250,14 @@ function treatEl(){ const c = document.createElement('canvas'); c.width = 10; c.
 function putTreat(t, x, y){ const s = SC(); t.style.left = (x - 5 * s) + 'px'; t.style.top = (y - 5 * s) + 'px'; }
 async function dropTreat(t, x, y){
   const s = SC(), d = $('#desk').getBoundingClientRect(), dx = d.left + scrollX, dy = d.top + scrollY;
-  const tx = clamp(x, dx + 6 * s, dx + 50 * s), ty = dy + 44 * s;
+  const hk = window.__dropAt && window.__dropAt(x, y);
+  const tx = hk ? hk.x : clamp(x, dx + 6 * s, dx + 50 * s), ty = hk ? hk.y : dy + 44 * s;
   if (!REDUCED) await t.animate([{ left: (x - 5 * s) + 'px', top: (y - 5 * s) + 'px' }, { left: (tx - 5 * s) + 'px', top: (ty - 5 * s) + 'px' }], { duration: 320, easing: 'cubic-bezier(.5,0,1,1)' }).finished;
   putTreat(t, tx, ty);
   feeding = true; treats--; paintJar(); cur = 'hero';
   if (!treats){ jar.classList.add('empty'); jar.setAttribute('aria-label', 'Treat jar, empty. Stella is full'); $('#dhint').textContent = 'the jar is empty. she\'s full'; }
   job(async ok => {
-    if (Math.abs(st.y - ty) > 4) await leapTo(deskPoint());
+    if (Math.abs(st.y - ty) > 4) await leapTo(hk && hk.cloud ? { x: tx - 16 * s, y: ty } : deskPoint());
     if (!ok()) return;
     const face = tx >= st.x ? 1 : -1;
     await walkTo(tx - face * 9 * s); st.face = face;
@@ -1260,6 +1294,7 @@ function toss(){
   dropTreat(t, d.left + scrollX + (12 + Math.random() * 30) * s, d.top + scrollY + 10 * s);
 }
 
+window.__jar = { n: () => treats, el: jar, set(n){ treats = n; paintJar(); jar.classList.toggle('empty', !n); jar.setAttribute('aria-label', n ? 'Treat jar. Drag a treat out, or press to toss one to Stella' : 'Treat jar, empty'); } };
 /* ---------- project demos ---------- */
 const vertical = lane => getComputedStyle(lane).flexDirection === 'column';
 function lanePos(lane, node){ const l = lane.getBoundingClientRect(), r = node.getBoundingClientRect(); return vertical(lane) ? r.top - l.top + r.height / 2 : r.left - l.left + r.width / 2; }
@@ -1439,10 +1474,10 @@ $$('.bowl').forEach(b => b.addEventListener('click', () => {
 
 /* ---------- patio ---------- */
 const patio = $('#patio'), pcv = $('#patiocv'), house = $('#house');
-const PDECK = 9, PFENCE = 17;
+const PDECK = 16, PFENCE = 17;
 let pGeo = {};
 function paintPatio(){
-  const sc = SC(), r = patio.getBoundingClientRect(), W = Math.ceil(r.width / sc), H = 64;
+  const sc = SC(), r = patio.getBoundingClientRect(), W = Math.ceil(r.width / sc), H = 96;
   pcv.width = W; pcv.height = H; const g = pcv.getContext('2d');
   const C = isLight()
     ? { deck: '#b8936b', deck2: '#ad8961', joint: '#8f6f4f', fence: '#cfae84', fence2: '#c4a278', rail: '#b08f69', post: '#a8875f', pot: '#a0664a', leaf: '#5f9a6a', leaf2: '#4c8358', bulb: '#e07b12', wire: '#5b4632', glow: 'rgba(214,120,20,.22)', sky: '#f6f1e7', sun: '#f2b25c', bldg: '#e2d6bf', win: '#f6efe0', roof: '#b8553f', house: '#8a6a50', door: '#3a2a1d' }
@@ -1459,7 +1494,8 @@ function paintPatio(){
   R(0, fenceTop, W, 2, C.rail); R(0, fenceTop + 8, W, 1, C.rail);
   for (let x = 4; x < W; x += 84){ R(x, fenceTop - 2, 3, PFENCE + 2, C.post); R(x - 1, fenceTop - 3, 5, 1, C.rail); }
   R(0, deckTop, W, PDECK, C.deck);
-  for (let row = 0; row < 3; row++){ const y = deckTop + row * 3; R(0, y + 2, W, 1, C.joint); for (let x = (row * 23) % 40; x < W; x += 40) R(x, y, 1, 2, C.joint); if (row % 2) R(0, y, W, 2, C.deck2); }
+  for (let row = 0; row < 2; row++){ const y = deckTop + row * 3; R(0, y + 2, W, 1, C.joint); for (let x = (row * 23) % 40; x < W; x += 40) R(x, y, 1, 2, C.joint); if (row % 2) R(0, y, W, 2, C.deck2); }
+  R(0, deckTop + 6, W, 1, C.joint); R(0, deckTop + 7, W, PDECK - 7, C.deck2);
   R(0, deckTop, W, 1, C.rail);
   const PARTY = ['#ffdb94', '#ffc978', '#f4b45e', '#e39a3a', '#c97a1f'];
   for (let x0 = 0; x0 < W; x0 += 84) for (let i = 0; i <= 84; i += 2){
@@ -1468,11 +1504,11 @@ function paintPatio(){
   }
   const px0 = 6; R(px0, deckTop - 5, 8, 5, C.pot); R(px0 - 1, deckTop - 6, 10, 2, C.pot);
   for (const [dx, dy, w, h, c] of [[0, -14, 3, 8, C.leaf], [3, -17, 3, 11, C.leaf2], [6, -13, 3, 7, C.leaf], [-2, -10, 3, 4, C.leaf2], [8, -9, 3, 4, C.leaf2]]) R(px0 + dx, deckTop + dy, w, h, c);
-  const hx = W - 30;
-  R(hx, deckTop - 14, 20, 14, C.house); for (let i = 0; i < 6; i++) R(hx - 2 + i, deckTop - 15 - i, 24 - i * 2, 1, C.roof);
-  R(hx + 6, deckTop - 9, 8, 9, C.door); R(hx + 7, deckTop - 10, 6, 1, C.door);
-  Object.assign(house.style, { left: (hx - 3) * sc + 'px', top: (deckTop - 22) * sc + 'px', width: 26 * sc + 'px', height: 22 * sc + 'px' });
-  pGeo = { left: r.left + scrollX, right: r.left + scrollX + r.width, floor: r.top + scrollY + (deckTop + 4) * sc, door: r.left + scrollX + (hx + 10) * sc };
+  /* a round cushion bed, cat-sized, sitting on the deck */
+  const bw = window.__bedW ? window.__bedW() : 44, hx = W - bw - 4, base = deckTop + 5;
+  const bdy = window.__bed ? window.__bed(R, hx, base, isLight()) : 3;
+  Object.assign(house.style, { left: (hx - 2) * sc + 'px', top: (base - 18) * sc + 'px', width: (bw + 4) * sc + 'px', height: 20 * sc + 'px' });
+  pGeo = { left: r.left + scrollX, right: r.left + scrollX + r.width, floor: r.top + scrollY + (deckTop + 4) * sc, door: r.left + scrollX + (hx + bw / 2) * sc, bed: r.top + scrollY + (base - bdy) * sc };
 }
 function startParty(){ if (REDUCED){ party = 1; paintPatio(); return; } clearInterval(partyT); partyT = setInterval(() => { party = party % 5 + 1; paintPatio(); }, 450); }
 let patioWalk = 0;
@@ -1518,8 +1554,9 @@ house.addEventListener('click', () => {
   job(async ok => {
     if (Math.abs(st.y - pGeo.floor) > 4) await leapTo({ x: pGeo.door - 60, y: pGeo.floor });
     if (!ok()) return;
-    await walkTo(pGeo.door); if (!ok()) return;
-    el.style.visibility = 'hidden'; sleeping = true;
+    await walkTo(pGeo.door - 30 * SC()); if (!ok()) return;
+    await leapTo({ x: pGeo.door, y: pGeo.bed }); if (!ok()) return;
+    st.face = -1; setAnim('sleep'); sleeping = true;
     deal(); sleepEl.hidden = false; setInert(true); tiles.querySelector('button').focus();
   });
 });
@@ -1527,8 +1564,8 @@ function wake(solved){
   sleepEl.hidden = true; setInert(false); sleeping = false;
   if (solved) win('wake');
   job(async ok => {
-    st.x = pGeo.door; st.y = pGeo.floor; st.face = -1; el.style.visibility = '';
-    await walkTo(pGeo.door - 70); if (!ok()) return;
+    st.face = -1; if (!REDUCED){ setAnim('stretch'); await sleep(700); }
+    await leapTo({ x: pGeo.door - 30 * SC(), y: pGeo.floor }); if (!ok()) return;
     setAnim(solved ? 'happy' : 'sit'); say(solved ? 'morning!' : 'yawn'); await sleep(1100);
     if (ok()){ setAnim('sit'); idle(ok); }
   });
@@ -1631,10 +1668,29 @@ requestAnimationFrame(tick);
 const ld = $('#loader');
 (async () => {
   if (!REDUCED){
-    const g = $('#ldcat').getContext('2d');
-    for (let i = 0; i < 8; i++){ g.clearRect(0, 0, FW, FH); g.drawImage(SPRITES.walk[i % 6], 0, 0); await sleep(90); }
+    /* pixel paw prints step up the screen, left, right, left; older ones fade as new ones land */
+    const c = $('#ldpaw'), g = c.getContext('2d'), col = getComputedStyle(root).getPropertyValue('--fg').trim() || '#ece7da';
+    const PAW = ['..XX.XX..', '..XX.XX..', 'XX.....XX', 'XX.XXX.XX', '..XXXXX..', '.XXXXXXX.', '.XXXXXXX.', '..XXXXX..'];
+    const steps = [[8, 58], [26, 48], [10, 36], [28, 26], [12, 14], [30, 3]];
+    const stamp = (x, y, a) => { g.globalAlpha = a; g.fillStyle = col; PAW.forEach((row, j) => [...row].forEach((ch, i) => { if (ch === 'X') g.fillRect(x + i, y + j, 1, 1); })); };
+    for (let n = 0; n < steps.length; n++){
+      for (let f = 0; f < 2; f++){
+        g.clearRect(0, 0, c.width, c.height);
+        steps.slice(0, n + 1).forEach(([x, y], i) => stamp(x, y - (i === n && !f ? 1 : 0), Math.max(.15, 1 - (n - i) * .22)));
+        await sleep(f ? 120 : 60);
+      }
+    }
+    g.globalAlpha = 1; await sleep(140);
+    /* pixel dissolve: the loader breaks into squares that clear from the middle out */
+    const P = innerWidth < 700 ? 20 : 28, W = Math.ceil(innerWidth / P), H = Math.ceil(innerHeight / P), px = document.createElement('canvas');
+    px.id = 'ldpx'; px.width = W; px.height = H; document.body.append(px); ld.remove();
+    const pg = px.getContext('2d'), bg = getComputedStyle(root).getPropertyValue('--bg').trim(), cells = []; let max = 0;
+    for (let x = 0; x < W; x++) for (let y = 0; y < H; y++){ const d = Math.hypot(x - W / 2, y - H / 2) + Math.random() * 4; cells.push([x, y, d]); if (d > max) max = d; }
+    const t0 = performance.now();
+    await new Promise(done => (function f(now){ const k = Math.min(1, (now - t0) / 380); pg.clearRect(0, 0, W, H); pg.fillStyle = bg; for (const [x, y, d] of cells) if (d > k * max) pg.fillRect(x, y, 1, 1); if (k < 1) requestAnimationFrame(f); else { px.remove(); done(); } })(t0));
+  } else ld.remove();
+  if (false){
   }
-  ld.classList.add('out'); setTimeout(() => ld.remove(), 350);
   const p = perchFor('hero'); st.x = p.x; st.y = p.y; follow();
 })();
 
@@ -1838,7 +1894,7 @@ const PAL = {
   night: { top: '#07080f', low: '#0d0f19', glow: '#2e1c14', glow2: '#46281a' },
   day:   { top: '#d9e7ec', low: '#f3efe6', glow: '#f8e0c4', glow2: '#f7d6b2' }
 };
-const FENCE = 64 - 9 - 17;   // fence line in patio pixels, matches PDECK and PFENCE
+const FENCE = 96 - 16 - 17;   // fence line in patio pixels, matches PDECK and PFENCE
 let W = 0, H = 0, sc = 3, stars = [], clouds = [], t = 0, seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -1866,7 +1922,7 @@ function drawSky(){
   const night = !isLight(), P = night ? PAL.night : PAL.day;
   const sp = REDUCED ? 0 : scrollY / sc;
   const prog = scrollY / Math.max(1, root.scrollHeight - innerHeight);
-  const pr = patio.getBoundingClientRect(), hy = (pr.top + FENCE * pr.height / 64) / sc;
+  const pr = patio.getBoundingClientRect(), hy = (pr.top + FENCE * pr.height / 96) / sc;
   const top = hex(P.top), low = hex(P.low), gl = hex(P.glow), gl2 = hex(P.glow2);
   for (let y = 0; y < H; y++){
     let c = mix(top, low, cl(y / H * .7 + prog * .3, 0, 1));
@@ -1955,5 +2011,139 @@ $$('.cico').forEach(b => b.addEventListener('click', () => {
 }));
 })();
 </script>
-</body>
+<script id="w-js">
+{
+const doc = document.documentElement, $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+const S = { desk: 'patio', clouds: 'on', refill: 'games', bed: 'squircle', logos: 'line', align: 'left' };
+const SCs = () => innerWidth < 700 ? 2 : 3;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---- pixel clouds, drawn small and scaled up ---- */
+const CLOUD = ['.......WWWW.........','.....WWWWWWWW..WWW..','..WWWWWWWWWWWWWWWWW.','.WWWWWWWWWWWWWWWWWWW','WWWWWWWWWWWWWWWWWWWW','WWWWWWWWWWWWWWWWWWWW','.SSSSSSSSSSSSSSSSSS.'];
+function paintCloud(c, k){
+  const dark = doc.dataset.theme !== 'light', s = SCs(), w = CLOUD[0].length;
+  c.width = w * k; c.height = CLOUD.length * k; c.style.width = w * k * s + 'px'; c.style.height = CLOUD.length * k * s + 'px';
+  const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+  const col = { W: dark ? '#3a3f55' : '#fffdf8', S: dark ? '#262a3a' : '#e2d6c4' };
+  CLOUD.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]){ g.fillStyle = col[ch]; g.fillRect(x * k, y * k, k, k); } }));
+  if (dark){ g.fillStyle = '#5b6280'; CLOUD.forEach((r, y) => { const x = r.indexOf('W'); if (x >= 0 && y < 4) g.fillRect(x * k, y * k, (r.lastIndexOf('W') - x + 1) * k, k * (y === 0 ? 1 : 0)); }); }
+}
+let clouds = [];
+function placeClouds(){
+  clouds.forEach(c => c.el.remove()); clouds = [];
+  const s = SCs();
+  if (S.clouds === 'on') ['projects', 'work', 'learn', 'beyond', 'contact'].forEach((id, i) => {
+    const sec = document.getElementById(id), h = sec.querySelector('h2'); if (!h) return;
+    const c = document.createElement('canvas'); c.className = 'pcloud'; c.setAttribute('aria-hidden', 'true'); paintCloud(c, 2); sec.append(c);
+    const sr = sec.getBoundingClientRect(), hr = h.getBoundingClientRect(), cw = parseFloat(c.style.width), ch = parseFloat(c.style.height);
+    const rg = document.createRange(); rg.selectNodeContents(h); const right = Math.max(...[...rg.getClientRects()].map(r => r.right));
+    let left = right - sr.left + 40 + (i % 2) * 60, top = hr.top - sr.top - ch * .2;
+    if (left + cw > sr.width - 8){ left = sr.width - cw - 8; top = hr.top - sr.top - ch - 30; }
+    c.style.left = left + 'px'; c.style.top = top + 'px';
+    clouds.push({ id, el: c });
+  });
+  if (S.desk === 'patio'){
+    const c = document.createElement('canvas'); c.id = 'herocloud'; c.setAttribute('aria-hidden', 'true'); paintCloud(c, 4); c.className = 'pcloud';
+    c.style.position = 'relative'; $('#hero .deskslot').append(c); clouds.push({ id: 'hero', el: c });
+  }
+}
+function cloudTop(c){ const r = c.el.getBoundingClientRect(), s = SCs(); return { x: r.left + scrollX + r.width * .5, y: r.top + scrollY + 3 * s * (c.el.id ? 2 : 1) }; }
+window.__perch = id => {
+  if (S.clouds === 'on'){ const c = clouds.find(c => c.id === id); if (c) return cloudTop(c); }
+  if (id === 'hero' && S.desk === 'patio'){ const c = clouds.find(c => c.id === 'hero'); if (c) return cloudTop(c); }
+  return null;
+};
+window.__dropAt = (x, y) => {
+  if (S.clouds === 'on') for (const c of clouds){ const r = c.el.getBoundingClientRect(), px = x - scrollX, py = y - scrollY;
+    if (px > r.left - 20 && px < r.right + 20 && py > r.top - 60 && py < r.bottom + 20){ const t = cloudTop(c); return { x: t.x + 10, y: t.y, cloud: true }; } }
+  return null;
+};
+/* ---- desk: hero or patio ---- */
+let deskHome = null, slot = null;
+function placeDesk(){
+  const desk = $('#desk'), h = $('#dhint');
+  if (!deskHome){ deskHome = desk.parentElement; slot = document.createElement('div'); slot.className = 'deskslot'; slot.style.cssText = 'display:grid;place-items:center;min-height:120px'; }
+  if (S.desk === 'patio'){ if (!slot.isConnected) deskHome.insertBefore(slot, desk); $('#patio').append(desk); const pb = $('.pbar'); pb.insertBefore(h, pb.lastElementChild); }
+  else { if (slot.isConnected){ deskHome.insertBefore(desk, slot); slot.remove(); } desk.append(h); }
+}
+
+/* ---- beds, drawn in the patio's pixels; each returns how high she lies ---- */
+window.__bedW = () => 30;
+window.__bed = (R, hx, base, L) => {
+  const k = S.bed;
+  if (k === 'squircle'){
+    /* a rounded-square bed seen from slightly above: cream bolster all round, brown cushion inside */
+    const B = L ? { rim: '#efe6d6', hi: '#fffaf0', sh: '#d6c8b0', face: '#c9b998', in: '#8a6a4f', in2: '#a7856a', back: '#5e4533', shade: '#8f6f4f' }
+                : { rim: '#bdb19c', hi: '#ddd3bf', sh: '#978b77', face: '#7f7464', in: '#5b4332', in2: '#735743', back: '#3a2a1b', shade: '#141312' };
+    const w = 30, h = 14, y0 = base - h;
+    const rr = (x, y, ww, hh, r, col) => { for (let dy = 0; dy < hh; dy++){ const e = dy < r ? r - dy : dy >= hh - r ? dy - (hh - r - 1) : 0; const ins = e ? Math.round(r - Math.sqrt(Math.max(0, r * r - e * e))) : 0; R(x + ins, y + dy, ww - ins * 2, 1, typeof col === 'function' ? col(dy) : col); } };
+    R(hx + 3, base, w - 6, 1, B.shade);                                                        // shadow
+    rr(hx, y0, w, h, 5, dy => dy < 2 ? B.hi : dy > h - 4 ? (dy > h - 2 ? B.face : B.sh) : B.rim); // bolster ring + front face
+    rr(hx + 5, y0 + 3, w - 10, 6, 3, dy => dy === 0 ? B.back : B.in);                           // cushion
+    R(hx + 9, y0 + 5, w - 18, 1, B.in2);                                                       // soft crease
+    for (let x = hx + 6; x < hx + w - 6; x += 4) R(x, base - 2, 1, 1, B.rim);                  // stitches on the front
+    return 7;
+  }
+  if (k === 'cushion'){
+    const B = L ? { rim: '#5f9ea0', hi: '#86bcbe', inner: '#447f82', shade: '#8f6f4f', seam: '#3e7275' } : { rim: '#2f5d62', hi: '#447a80', inner: '#1f4245', shade: '#141312', seam: '#1b3a3d' };
+    R(hx + 3, base, 38, 1, B.shade); R(hx + 6, base - 11, 32, 1, B.hi); R(hx + 1, base - 9, 42, 4, B.rim); R(hx + 3, base - 10, 38, 1, B.hi);
+    R(hx + 5, base - 6, 34, 3, B.inner); R(hx + 5, base - 6, 34, 1, B.seam); R(hx, base - 4, 44, 3, B.rim); R(hx + 1, base - 4, 42, 1, B.hi); R(hx + 2, base - 1, 40, 1, B.rim);
+    for (let x = hx + 4; x < hx + 42; x += 8) R(x, base - 2, 1, 1, B.seam);
+    return 3;
+  }
+  return 3;
+};
+
+
+/* ---- logos: line (crisp brand marks) or pixel (the same marks snapped to a pixel grid) ---- */
+const LOGO = {
+  x: "M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z", github: "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12", gcloud: "M12.19 2.38a9.344 9.344 0 0 0-9.234 6.893c.053-.02-.055.013 0 0-3.875 2.551-3.922 8.11-.247 10.941l.006-.007-.007.03a6.717 6.717 0 0 0 4.077 1.356h5.173l.03.03h5.192c6.687.053 9.376-8.605 3.835-12.35a9.365 9.365 0 0 0-2.821-4.552l-.043.043.006-.05A9.344 9.344 0 0 0 12.19 2.38zm-.358 4.146c1.244-.04 2.518.368 3.486 1.15a5.186 5.186 0 0 1 1.862 4.078v.518c3.53-.07 3.53 5.262 0 5.193h-5.193l-.008.009v-.04H6.785a2.59 2.59 0 0 1-1.067-.23h.001a2.597 2.597 0 1 1 3.437-3.437l3.013-3.012A6.747 6.747 0 0 0 8.11 8.24c.018-.01.04-.026.054-.023a5.186 5.186 0 0 1 3.67-1.69z", nvidia: "M8.948 8.798v-1.43a6.7 6.7 0 0 1 .424-.018c3.922-.124 6.493 3.374 6.493 3.374s-2.774 3.851-5.75 3.851c-.398 0-.787-.062-1.158-.185v-4.346c1.528.185 1.837.857 2.747 2.385l2.04-1.714s-1.492-1.952-4-1.952a6.016 6.016 0 0 0-.796.035m0-4.735v2.138l.424-.027c5.45-.185 9.01 4.47 9.01 4.47s-4.08 4.964-8.33 4.964c-.37 0-.733-.035-1.095-.097v1.325c.3.035.61.062.91.062 3.957 0 6.82-2.023 9.593-4.408.459.371 2.34 1.263 2.73 1.652-2.633 2.208-8.772 3.984-12.253 3.984-.335 0-.653-.018-.971-.053v1.864H24V4.063zm0 10.326v1.131c-3.657-.654-4.673-4.46-4.673-4.46s1.758-1.944 4.673-2.262v1.237H8.94c-1.528-.186-2.73 1.245-2.73 1.245s.68 2.412 2.739 3.11M2.456 10.9s2.164-3.197 6.5-3.533V6.201C4.153 6.59 0 10.653 0 10.653s2.35 6.802 8.948 7.42v-1.237c-4.84-.6-6.492-5.936-6.492-5.936z",
+  linkedin: 'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z',
+  oracle: 'M7 5h10a7 7 0 0 1 0 14H7A7 7 0 0 1 7 5zm0 3.2a3.8 3.8 0 0 0 0 7.6h10a3.8 3.8 0 0 0 0-7.6z',
+  doc: 'M4 1h11l6 6v16H4zM6.4 3.4v17.2h12.2V8.2h-4.8V3.4zM8.5 11h8v2h-8zM8.5 15h8v2h-8z',
+  mail: 'M1 4h22v16H1zM3.4 6.4v.5l8.6 6 8.6-6v-.5zm0 3.4v7.8h17.2V9.8l-8.6 6z',
+  demo: 'M12 1a11 11 0 1 1 0 22 11 11 0 0 1 0-22zm0 2.6a8.4 8.4 0 1 0 0 16.8 8.4 8.4 0 0 0 0-16.8zM9.5 7.5l7 4.5-7 4.5z'
+};
+function logo(name, G){
+  const s = document.createElement('span'); s.className = 'lg'; s.setAttribute('aria-hidden', 'true'); s.dataset.lg = name;
+  if (name === 'ibm'){ s.classList.add('txt'); s.textContent = 'IBM'; return s; }
+  s.classList.add('svg'); s.innerHTML = `<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${LOGO[name]}"/></svg>`;
+  return s;
+}
+let certSvgs = null;
+function applyLogos(){
+  $$('.lg').forEach(e => e.remove());
+  if (!certSvgs) certSvgs = $$('.cert>svg');
+  certSvgs.forEach(s => s.style.display = S.logos === 'off' ? '' : 'none');
+  if (S.logos === 'off') return;
+  const add = (el, name, G = 12) => el.prepend(logo(name, G));
+  $$('a[href*="x.com/"]').forEach(a => add(a, 'x'));
+  $$('a[href*="linkedin.com"]').forEach(a => add(a, 'linkedin'));
+  $$('a[href*="github.com"]').forEach(a => add(a, 'github', 14));
+  $$('a[href*="drive.google.com"]').forEach(a => add(a, 'doc'));
+  $$('button[data-copy]').forEach(b => { if (!b.classList.contains('cico')) add(b, 'mail'); });
+  $$('a.go').forEach(a => { if (/live demo/.test(a.textContent)) add(a, 'demo'); });
+  const ISS = { 'Google Cloud': 'gcloud', 'Oracle': 'oracle', 'NVIDIA': 'nvidia', 'IBM': 'ibm' };
+  $$('.cert').forEach(c => { const t = c.querySelector('.iss')?.textContent || ''; const k = Object.keys(ISS).find(n => t.includes(n)); if (k) c.prepend(logo(ISS[k], 16)); });
+}
+/* ---- the jar refills when you win a game (up to 5) ---- */
+const J = () => window.__jar, hint = () => $('#dhint');
+function setHint(){
+  const j = J(); if (!j) return; const n = j.n();
+  hint().textContent = n ? `${n} treat${n > 1 ? 's' : ''}. win a game for more` : 'empty. win a game for a treat';
+  if (n && innerWidth >= 700) hint().textContent += '. drop one on a cloud';
+}
+function clink(){ const el = J().el; el.classList.remove('clink'); void el.offsetWidth; el.classList.add('clink'); }
+window.__onWin = g => { if (g === 'treat') return; const j = J(); j.set(Math.min(5, j.n() + 1)); clink(); setHint(); };
+window.__onJar = () => setTimeout(setHint);
+function apply(){
+  doc.dataset.desk = S.desk; doc.dataset.align = S.align; placeDesk();
+  requestAnimationFrame(() => { placeClouds(); dispatchEvent(new Event('resize')); setTimeout(() => dispatchEvent(new Event('scroll')), 200); });
+  setHint(); applyLogos();
+}
+new MutationObserver(() => clouds.forEach(c => paintCloud(c.el, c.el.id ? 4 : 2))).observe(doc, { attributes: true, attributeFilter: ['data-theme'] });
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(window.__wr); window.__wr = setTimeout(placeClouds, 200); });
+apply();
+}
+</script></body>
 </html>
