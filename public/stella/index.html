@@ -33,7 +33,6 @@ canvas{image-rendering:pixelated}
 /* ---------- shared pieces ---------- */
 .btn{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:var(--r);font:500 14px var(--mono);cursor:pointer;transition:border-color var(--fast),background var(--fast),color var(--fast)}
 .btn:hover{border-color:var(--mute)}
-.btn:active{transform:translateY(1px)}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.pri:hover{background:var(--fg);border-color:var(--fg)}
@@ -82,6 +81,83 @@ section{position:relative;display:flex;flex-direction:column;justify-content:cen
 #hero{min-height:min(100svh,880px);padding-bottom:64px}
 /* one quiet grid behind the whole page, the same in every section */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--pat) 2px,transparent 2px),linear-gradient(90deg,var(--pat) 2px,transparent 2px);background-size:40px 40px}
+/* one connected sky behind the page: stars at night, clouds by day, ending in a glow behind the patio */
+#sky{position:fixed;inset:0;width:100vw;height:100vh;z-index:-2;pointer-events:none;image-rendering:pixelated}
+html{background:var(--bg)}
+body{background:transparent}
+:root{--pat:rgba(236,231,218,.018);--ground:#1b1916;--groundink:#a9a28c}
+:root[data-theme=light]{--pat:rgba(29,27,22,.022);--ground:#e7dcc6;--groundink:#5a5346}
+.top{background:color-mix(in srgb,var(--bg) 78%,transparent)}
+html .patio{border-top:0;border-bottom:0}
+html .foot{max-width:none;background:var(--ground);color:var(--groundink);padding-left:max(24px,calc((100vw - var(--wrap))/2 + 24px));padding-right:max(24px,calc((100vw - var(--wrap))/2 + 24px))}
+/* one card style everywhere: same fill, 1px line border, 8px corners, no offset shadows */
+html .ccard{border:1px solid var(--line);box-shadow:none}
+html .play,html .job.latest,html .xp .job.latest:hover{border-color:var(--line)}
+html .more{background:var(--bg2);border-style:solid}
+.cmrow{display:flex;align-items:center;gap:8px}.cmrow .cmail{min-width:0}
+@media(max-width:600px){.cmrow .cmail{font-size:min(17px,3.9vw)}}
+@media(min-width:341px) and (max-width:600px){.cmrow .cmail{overflow-wrap:normal}}
+.cico{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r);color:var(--mute);cursor:pointer;transition:color var(--fast),border-color var(--fast)}
+.cico:hover{color:var(--accent);border-color:var(--mute)}
+.cico:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* scrollbars hidden; pages still scroll with wheel, touch and keys */
+html,*{scrollbar-width:none}
+html::-webkit-scrollbar,*::-webkit-scrollbar{display:none}
+/* buttons always carry a fill; hover changes it, nothing moves */
+html .btn,html .gbtn,html .tbtn,html .cico{background:color-mix(in srgb,var(--fg) 7%,var(--bg2));position:relative}
+html .btn:hover,html .gbtn:hover,html .tbtn:hover,html .cico:hover{background:color-mix(in srgb,var(--accent) 20%,var(--bg2));border-color:var(--accent)}
+html .btn.pri,html .btn.pri[data-alt]{background:var(--accent);border-color:var(--accent)}
+html .btn.pri:hover,html .btn.pri[data-alt]:hover{background:color-mix(in srgb,var(--accent) 78%,var(--fg));border-color:color-mix(in srgb,var(--accent) 78%,var(--fg))}
+/* pixel corners on hover and keyboard focus, like a game selection box */
+.btn::after,.gbtn::after,.tbtn::after,.cico::after{--cc:var(--accent);content:"";position:absolute;inset:3px;z-index:3;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:linear-gradient(var(--cc),var(--cc)) 0 0/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 0/2px 6px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) 100% 0/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 0/2px 6px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) 0 100%/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 100%/2px 6px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) 100% 100%/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 100%/2px 6px no-repeat}
+.btn.pri::after{--cc:var(--accent-ink)}
+.btn:hover::after,.btn:focus-visible::after,.gbtn:hover::after,.gbtn:focus-visible::after,.tbtn:hover::after,.tbtn:focus-visible::after,.cico:hover::after,.cico:focus-visible::after{opacity:1}
+.cico.done{color:var(--ok);border-color:var(--ok)}
+#pxwipe{position:fixed;inset:0;z-index:100;width:100vw;height:100vh;pointer-events:none;image-rendering:pixelated}
+.tbtn svg.spin{animation:tspin .45s var(--out)}
+@keyframes tspin{from{transform:rotate(-120deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+/* nav highlight: a tinted block with stepped pixel corners */
+html .nav .pill{border-radius:0;background:color-mix(in srgb,var(--accent) 22%,transparent);clip-path:polygon(0 4px,2px 4px,2px 2px,4px 2px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 2px,calc(100% - 2px) 2px,calc(100% - 2px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 2px) calc(100% - 4px),calc(100% - 2px) calc(100% - 2px),calc(100% - 4px) calc(100% - 2px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 2px),2px calc(100% - 2px),2px calc(100% - 4px),0 calc(100% - 4px))}
+html .nav a[aria-current=true]{text-decoration:none}
+/* phone fixes: the menu close button stays pinned top right; certificate links sit under the issuer; the payment demo buttons never wrap */
+html .sm-x{position:absolute}
+@media (max-width:520px){
+  html .cert>div{grid-template-columns:1fr}
+  html .cert>div .go{grid-column:1;grid-row:auto;justify-self:start;margin-top:2px}
+  html .dctl{grid-template-columns:1fr 1fr}
+  html .dctl [data-act=crash]{grid-column:1/-1;order:3}
+  html .dctl .btn{white-space:nowrap}
+}
+/* one line wherever it fits: headings use the full width on phones */
+@media (max-width:520px){
+  html h2{max-width:none}
+  html .job h3{font-size:18px}
+  /* learning now: even 20px side padding, the next card peeks in, and it swipes itself */
+  html .facts{gap:12px;padding:0 20px 4px;scroll-padding-inline:20px}
+  html .facts>.fact{flex:0 0 calc(100% - 36px);scroll-snap-align:start}
+  .fdots{display:flex;gap:6px;margin-top:12px}
+  .fdots i{width:6px;height:6px;background:var(--line);transition:background .2s,width .2s}
+  .fdots i.on{width:14px;background:var(--accent)}
+}
+@media (min-width:521px){.fdots{display:none}}
+/* sleep screen: one compact card, left aligned, nothing wasted */
+html #sleep{background:color-mix(in srgb,#07070a 82%,transparent);padding:16px}
+html .slbox{position:relative;width:min(400px,100%);text-align:left;background:#141311;border:1px solid #2e2c27;border-radius:8px;padding:20px}
+html .zz{position:absolute;top:12px;right:18px;height:auto;margin:0;font-size:18px}
+html #slh{font-size:24px;margin:0 0 4px;max-width:none}
+html .slsub{margin:0;font-size:13.5px}
+html .clue{margin:14px 0 12px;font-size:13.5px;color:#ece7da}
+html .slots{justify-content:flex-start;gap:6px;margin-bottom:12px}
+html .slots span{width:38px;height:30px;font-size:20px}
+html .slact .btn{background:#24221e;color:#ece7da;border-color:#4a4840}
+html .slact .btn:hover{background:#3a3226}
+html .tiles{justify-content:flex-start;gap:6px}
+html .slmsg{margin:6px 0;min-height:1.5em}
+html .slact{justify-content:flex-start;gap:16px}
 h1,h2{font-family:var(--pix);font-weight:600;letter-spacing:.01em}
 h2{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 8px}
 .sub{color:var(--mute);max-width:620px;margin-bottom:28px}
@@ -163,7 +239,7 @@ h1 .dot{color:var(--accent)}
 .edu>svg{width:28px;height:28px;color:var(--accent);margin-bottom:10px}
 .edu h3{font:600 20px/1.25 var(--pix);margin-bottom:6px;padding-right:36px}
 .certs{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cert{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;padding:16px;border:1px solid var(--line);border-radius:8px}
+.cert{display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:start;padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
 .cert>svg{width:24px;height:24px;color:var(--accent);margin-top:2px}
 .cert b{display:block;font-weight:500;font-size:14.5px;line-height:1.4}
 .cert .iss{display:block;font-size:13px;color:var(--mute)}
@@ -208,7 +284,7 @@ h1 .dot{color:var(--accent)}
 .mem button.up svg,.mem button.got svg{display:block}
 .mem button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.fact{position:relative;padding:16px;border:1px solid var(--line);border-radius:8px}
+.fact{position:relative;padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
 .fact h3{font:600 18px var(--pix);display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .fact h3 svg{width:20px;height:20px;color:var(--accent)}
 .fact p{font-size:13.5px;color:var(--mute)}
@@ -613,10 +689,10 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
     <h2 class="rv" style="--i:1">Pull up a chair</h2>
     <p class="sub rv" style="--i:2">Have an idea, a hard problem or a role? I reply within a day.</p>
     <div class="ccard rv" style="--i:3">
-      <p class="cmail">omkarjawalikar04@gmail.com</p>
+      <div class="cmrow"><p class="cmail">omkarjawalikar04@gmail.com</p><button class="cico" type="button" data-copy="omkarjawalikar04@gmail.com" aria-label="Copy email address" title="Copy email address"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
       <p class="cnote">The quickest way to reach me.</p>
       <div class="cact">
-        <button class="btn pri" type="button" data-copy="omkarjawalikar04@gmail.com" data-alt="hold to copy" data-hold="copy the email" aria-describedby="holdhint">copy email</button>
+        <a class="btn pri" href="https://x.com/_OmkaRJ" target="_blank" rel="noopener">twitter <span aria-hidden="true">↗</span></a>
         <a class="btn" href="https://www.linkedin.com/in/omkar-jawalikar" target="_blank" rel="noopener" data-alt="connect ↗">linkedin <span aria-hidden="true">↗</span></a>
         <a class="btn" href="https://github.com/Falcon-J" target="_blank" rel="noopener" data-alt="see code ↗">github <span aria-hidden="true">↗</span></a>
       </div>
@@ -637,7 +713,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
   <div class="slbox">
     <p class="zz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></p>
     <h2 id="slh">Stella is asleep</h2>
-    <p class="slsub">The site naps with her. Unscramble the word to wake her up.</p>
+    <p class="slsub">Unscramble the word to wake her.</p>
     <p class="clue" id="clue"></p>
     <div class="slots" id="slots" aria-hidden="true"></div>
     <div class="tiles" id="tiles" role="group" aria-label="Letters"></div>
@@ -836,6 +912,7 @@ for (const [name, fns] of Object.entries(DEFS)){
 
 
 </script>
+<canvas id="sky" aria-hidden="true"></canvas>
 <script>
 (() => {
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
@@ -1330,11 +1407,10 @@ function paintPatio(){
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const deckTop = H - PDECK, fenceTop = deckTop - PFENCE;
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  R(0, 0, W, H, C.sky);
+  /* the page sky shows through behind the patio */
   for (let x = 0; x < W; ){ const w = 9 + Math.floor(rnd() * 12), h = 4 + Math.floor(rnd() * (fenceTop - 14)); R(x, fenceTop - h, w, h, C.bldg);
     for (let wy = fenceTop - h + 2; wy < fenceTop - 2; wy += 4) for (let wx = x + 2; wx < x + w - 2; wx += 4) if (rnd() < .3) R(wx, wy, 1, 2, C.win);
     x += w + Math.floor(rnd() * 3); }
-  if (C.star) for (let i = 0; i < 30; i++) R(Math.floor(rnd() * W), Math.floor(rnd() * (fenceTop - 16)), 1, 1, C.star);
   const mx = Math.round(W * .62), my = 5; R(mx, my, 6, 6, C.sun); R(mx + 1, my - 1, 4, 8, C.sun); R(mx - 1, my + 1, 8, 4, C.sun);
   for (let x = 0; x < W; x += 6){ R(x, fenceTop, 5, PFENCE, ((x / 6) | 0) % 2 ? C.fence : C.fence2); R(x + 5, fenceTop, 1, PFENCE, C.joint); }
   R(0, fenceTop, W, 2, C.rail); R(0, fenceTop + 8, W, 1, C.rail);
@@ -1609,18 +1685,6 @@ let sraf = 0;
 const settle = () => { if (sraf || busy || !mark.classList.contains('on')) return; sraf = requestAnimationFrame(() => { sraf = 0; if (!xp.matches(':hover')) markTo(rest()); }); };
 addEventListener('scroll', settle, { passive: true }); addEventListener('resize', settle);
 
-/* Magnet: the main buttons lean toward the pointer */
-if (FINE && !REDUCED) $$('.btn.pri:not(.sm)').forEach(b => {
-  b.classList.add('mag');
-  const PAD = 60, STR = 4;
-  addEventListener('pointermove', e => {
-    const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    const near = Math.abs(e.clientX - cx) < r.width / 2 + PAD && Math.abs(e.clientY - cy) < r.height / 2 + PAD;
-    b.classList.toggle('pull', near);
-    b.style.transform = near ? `translate(${(e.clientX - cx) / STR}px,${(e.clientY - cy) / STR}px)` : '';
-  }, { passive: true });
-});
-
 /* SpotlightCard: project cards light up under the pointer */
 $$('.proj').forEach(c => c.addEventListener('pointermove', e => {
   const r = c.getBoundingClientRect();
@@ -1690,35 +1754,6 @@ $$('.play').forEach(card => {
   card.addEventListener('focusin', start); card.addEventListener('focusout', e => { if (!card.contains(e.relatedTarget)) stop(); });
 });
 
-/* PixelSwap: on hover, pixels fill the button in a wave from the entry point and a new label appears */
-if (FINE) $$('.btn[data-alt]').forEach(b => {
-  const lbl = mk('span', 'lbl'); lbl.append(...b.childNodes); b.append(lbl);
-  const alt = mk('span', 'alt', b.dataset.alt); alt.setAttribute('aria-hidden', 'true'); b.append(alt);
-  const c = mk('canvas', 'pxs'); c.setAttribute('aria-hidden', 'true'); b.prepend(c); const g = c.getContext('2d');
-  const P = 5; let cells = [], raf = 0, dir = 0, t = 0, W = 0, H = 0, maxD = 1;
-  function setup(ox, oy){
-    W = c.width = Math.ceil(b.offsetWidth / P); H = c.height = Math.ceil(b.offsetHeight / P); cells = []; maxD = 1;
-    for (let x = 0; x < W; x++) for (let y = 0; y < H; y++){ const d = Math.hypot(x - ox / P, y - oy / P) + Math.random() * 2.5; cells.push({ x, y, d }); if (d > maxD) maxD = d; }
-  }
-  function frame(){
-    t = Math.min(1, Math.max(0, t + dir * .05));
-    g.clearRect(0, 0, W, H);
-    g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(b.classList.contains('pri') ? '--fg' : '--accent');
-    const front = t * (maxD + 4); for (const p of cells) if (p.d < front) g.fillRect(p.x, p.y, 1, 1);
-    b.classList.toggle('swap', t > .75);
-    raf = (dir > 0 && t < 1) || (dir < 0 && t > 0) ? requestAnimationFrame(frame) : 0;
-  }
-  function go(e, d){
-    const r = b.getBoundingClientRect();
-    if (d > 0 || !cells.length) setup(e ? e.clientX - r.left : r.width / 2, e ? e.clientY - r.top : r.height / 2);
-    dir = d; if (REDUCED){ t = d > 0 ? 1 : 0; frame(); return; }
-    if (!raf) raf = requestAnimationFrame(frame);
-  }
-  b.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') go(e, 1); });
-  b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') go(e, -1); });
-  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) go(null, 1); });
-  b.addEventListener('blur', () => go(null, -1));
-});
 
 /* HoldButton: the action runs only after a press and hold; a quick tap explains */
 $$('.btn[data-hold]').forEach(b => {
@@ -1749,6 +1784,132 @@ $$('.btn[data-hold]').forEach(b => {
 });
 })();
 
+/* ---------- connected sky ----------
+   One low-res canvas fixed behind the page. Night: stars. Day: drifting clouds.
+   The colour deepens slightly with scroll, and a glow (night) or cloud bank (day)
+   rises with the patio so the sky meets its fence line. Reduced motion: no drift,
+   twinkle or parallax. Ticks at 10 fps only while visible. */
+{
+const cv = document.getElementById('sky'), g = cv.getContext('2d');
+const PAL = {
+  night: { top: '#07080f', low: '#0d0f19', glow: '#2e1c14', glow2: '#46281a' },
+  day:   { top: '#d9e7ec', low: '#f3efe6', glow: '#f8e0c4', glow2: '#f7d6b2' }
+};
+const FENCE = 64 - 9 - 17;   // fence line in patio pixels, matches PDECK and PFENCE
+let W = 0, H = 0, sc = 3, stars = [], clouds = [], t = 0, seed = 11;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+const cl = (v, a, b) => Math.max(a, Math.min(b, v));
+function build(){
+  sc = SC(); W = Math.ceil(innerWidth / sc); H = Math.ceil(innerHeight / sc);
+  cv.width = W; cv.height = H; seed = 11;
+  stars = []; const n = Math.round(W * H / (innerWidth < 700 ? 1100 : 900));
+  for (let i = 0; i < n; i++) stars.push({ x: rnd() * W | 0, y: rnd() * H * 2, b: rnd(), big: rnd() < .06, tw: rnd() < .12 });
+  clouds = []; const nc = innerWidth < 700 ? 4 : 7;
+  for (let i = 0; i < nc; i++){
+    const w = 22 + rnd() * 26 | 0, puffs = [];
+    for (let bx = 3; bx < w - 6; ){ const pw = 7 + rnd() * 6 | 0, mid = 1 - Math.abs((bx + pw / 2) / w - .5) * 2, ph = 3 + Math.round(mid * 5 + rnd() * 2); puffs.push([bx, -3 - ph, pw, ph + 1]); bx += pw - 2; }
+    puffs.push([0, -4, w, 4]);
+    clouds.push({ x: rnd() * W, y: rnd() * H * 1.6, w, puffs, v: .04 + rnd() * .07 });
+  }
+}
+function puff(x, y, w, h, a){
+  x |= 0; y |= 0;
+  g.fillStyle = `rgba(255,253,248,${a})`; g.fillRect(x + 1, y, w - 2, h); g.fillRect(x, y + 1, w, h - 1);
+  g.fillStyle = `rgba(226,214,196,${a * .7})`; g.fillRect(x + 1, y + h - 1, w - 2, 1);
+}
+function drawSky(){
+  const night = !isLight(), P = night ? PAL.night : PAL.day;
+  const sp = REDUCED ? 0 : scrollY / sc;
+  const prog = scrollY / Math.max(1, root.scrollHeight - innerHeight);
+  const pr = patio.getBoundingClientRect(), hy = (pr.top + FENCE * pr.height / 64) / sc;
+  const top = hex(P.top), low = hex(P.low), gl = hex(P.glow), gl2 = hex(P.glow2);
+  for (let y = 0; y < H; y++){
+    let c = mix(top, low, cl(y / H * .7 + prog * .3, 0, 1));
+    const dh = hy - y;
+    if (dh < H * .55){ const k = cl(1 - dh / (H * .55), 0, 1); c = mix(c, dh < H * .12 ? mix(gl, gl2, cl(1 - dh / (H * .12), 0, 1)) : gl, k * k * .9); }
+    g.fillStyle = `rgb(${c})`; g.fillRect(0, y, W, 1);
+  }
+  if (night){
+    stars.forEach((s, i) => {
+      const y = ((s.y - sp * .06) % (H * 2) + H * 2) % (H * 2); if (y >= H) return;
+      const fade = cl((hy - y) / (H * .35), 0, 1); if (fade <= 0) return;
+      let a = (.25 + s.b * .6) * fade;
+      if (s.tw && !REDUCED) a *= .55 + .45 * Math.sin(t * .35 + i);
+      const X = s.x, Y = y | 0;
+      g.fillStyle = `rgba(236,231,218,${a.toFixed(2)})`; g.fillRect(X, Y, 1, 1);
+      if (s.big){ g.fillStyle = `rgba(255,217,138,${(a * .5).toFixed(2)})`; g.fillRect(X - 1, Y, 3, 1); g.fillRect(X, Y - 1, 1, 3); }
+    });
+  } else {
+    for (const c of clouds){
+      const x = Math.round(((c.x + (REDUCED ? 0 : t * c.v)) % (W + c.w + 20)) - c.w - 10);
+      const y = Math.round(((c.y - sp * .12) % (H * 1.6) + H * 1.6) % (H * 1.6));
+      if (y > H + 10 || y > hy - 6) continue;
+      for (const [dx, dy, w, h] of c.puffs) puff(x + dx, y + dy, w, h, .85);
+    }
+    if (hy < H + 30){ seed = 5; for (let x = -6; x < W; ){ const w = 12 + rnd() * 18 | 0, h = 4 + rnd() * 8 | 0; puff(x, hy - 10 - h, w, h + 12, .9); x += w - 4; } }
+  }
+}
+let raf = 0; const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawSky(); }); };
+addEventListener('scroll', req, { passive: true });
+addEventListener('resize', () => { build(); req(); });
+repaints.push(req);
+if (!REDUCED) setInterval(() => { if (!document.hidden){ t++; req(); } }, 100);
+build(); drawSky();
+}
+
+/* ---------- learning now: auto swipe on phones ---------- */
+{
+const strip = $('.facts'), cards = strip ? [...strip.children] : [];
+if (strip && cards.length > 1){
+  const dots = document.createElement('div'); dots.className = 'fdots'; dots.setAttribute('aria-hidden', 'true');
+  cards.forEach(() => dots.append(document.createElement('i'))); strip.after(dots);
+  const cur = () => { const x = strip.scrollLeft; let k = 0, d = 1e9; cards.forEach((c, i) => { const dd = Math.abs(c.offsetLeft - strip.offsetLeft - 20 - x); if (dd < d){ d = dd; k = i; } }); return k; };
+  const mark = () => { const k = cur(); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === k)); };
+  strip.addEventListener('scroll', mark, { passive: true }); mark();
+  let hold = 0, seen = false;
+  const pause = () => { hold = Date.now() + 8000; };
+  ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(ev => strip.addEventListener(ev, pause, { passive: true }));
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .6 }).observe(strip);
+  if (!REDUCED) setInterval(() => {
+    if (!seen || document.hidden || Date.now() < hold || innerWidth > 520) return;
+    const n = (cur() + 1) % cards.length;
+    strip.scrollTo({ left: cards[n].offsetLeft - strip.offsetLeft - 20, behavior: 'smooth' });
+  }, 4500);
+}
+}
+
+/* ---------- theme switch: pixels flood out from the switch, then clear ---------- */
+let passing = false;
+$$('#tbtn, #tbtn2').forEach(tb => tb.addEventListener('click', e => {
+  if (passing) return;
+  e.stopImmediatePropagation();
+  const flip = () => { passing = true; tb.click(); passing = false; tb.querySelectorAll('svg').forEach(s => { s.classList.remove('spin'); void s.offsetWidth; s.classList.add('spin'); }); };
+  if (REDUCED){ flip(); return; }
+  const P = innerWidth < 700 ? 20 : 28, cv = document.createElement('canvas'); cv.id = 'pxwipe'; cv.setAttribute('aria-hidden', 'true');
+  const W = Math.ceil(innerWidth / P), H = Math.ceil(innerHeight / P); cv.width = W; cv.height = H; document.body.append(cv);
+  const g = cv.getContext('2d'), r = tb.getBoundingClientRect(), ox = (r.left + r.width / 2) / P, oy = (r.top + r.height / 2) / P;
+  const cells = []; let max = 0;
+  for (let x = 0; x < W; x++) for (let y = 0; y < H; y++){ const d = Math.hypot(x - ox, y - oy) + Math.random() * 4; cells.push([x, y, d]); if (d > max) max = d; }
+  g.fillStyle = isLight() ? '#0d0d0c' : '#f6f1e7';
+  const T = 260; let t0 = performance.now(), phase = 0;
+  (function f(now){
+    const k = Math.min(1, (now - t0) / T);
+    g.clearRect(0, 0, W, H);
+    for (const [x, y, d] of cells) if (phase ? d > k * max : d <= k * max) g.fillRect(x, y, 1, 1);
+    if (k < 1) return requestAnimationFrame(f);
+    if (!phase){ flip(); phase = 1; t0 = performance.now(); requestAnimationFrame(f); } else cv.remove();
+  })(t0);
+}, true));
+
+/* ---------- copy icon: a tick for a moment after copying ---------- */
+$$('.cico').forEach(b => b.addEventListener('click', () => {
+  if (b.classList.contains('done')) return;
+  const old = b.innerHTML; b.classList.add('done');
+  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  setTimeout(() => { b.innerHTML = old; b.classList.remove('done'); }, 1600);
+}));
 })();
 </script>
 </body>
