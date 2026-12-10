@@ -249,7 +249,7 @@ h1 .dot{color:var(--accent)}
 .bowl{transition:opacity .5s,visibility .5s}
 .bowl.taken{pointer-events:none}
 .bowl.gone{opacity:0;visibility:hidden}
-.bowl-p{right:12px;top:12px}
+.bowl-p{right:12px;bottom:12px}
 .bowl-w{right:8px;top:8px}
 .bowl-b{right:8px;top:8px}
 
@@ -642,7 +642,6 @@ html[data-align=left] .pbar{justify-content:flex-start}
 /* ---------- details drawer: info button on project and job cards ---------- */
 .dinfo{all:unset;box-sizing:border-box;position:absolute;top:9.5px;right:9px;z-index:3;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--accent);cursor:pointer;transition:background var(--fast),transform var(--fast)}
 .dinfo svg{width:22px;height:22px}
-.proj:has(.bowl-p)>.dinfo{right:58px}
 .dinfo:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .dinfo:active{background:color-mix(in srgb,var(--accent) 24%,transparent);transform:scale(.94)}
 .dinfo:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -734,21 +733,21 @@ dialog.dd::backdrop{background:color-mix(in srgb,var(--shade) 45%,transparent)}
       <article class="proj" data-d="saathi" aria-labelledby="p-saathi">
         <span class="tag">AI agents</span>
         <h3 id="p-saathi">Saathi</h3>
-        <p>A shared workspace where people and AI agents split tasks without overwriting each other.</p>
+        <p>A task manager for people and AI agents. Agents pick up work over MCP, ask when stuck and submit proof for sign-off.</p>
         <div class="demo" id="stale">
           <p class="goal"><b>Try it:</b> make Agent A overwrite Agent B's work.</p>
           <div class="lane"><div class="node" data-n="a">Agent A<small>working</small></div><div class="node" data-n="t">Task<small>A · token 1</small></div><div class="node" data-n="b">Agent B<small>waiting</small></div></div>
           <div class="dctl"><button class="btn sm" type="button" data-act="write">A writes</button><button class="btn sm" type="button" data-act="stall" aria-pressed="false">stall A</button><button class="btn sm" type="button" data-act="reset">reset</button></div>
           <p class="dlog" aria-live="polite">A holds the task's lease with token 1.</p>
         </div>
-        <div class="chips"><span class="chip">Next.js</span><span class="chip">Supabase</span><span class="chip">MCP</span></div>
+        <div class="chips"><span class="chip">Next.js</span><span class="chip">PostgreSQL</span><span class="chip">MCP</span></div>
         <p class="golinks"><a class="go" href="https://saathi-ten.vercel.app" target="_blank" rel="noopener">live demo</a><a class="go" href="https://github.com/Falcon-J/saathi" target="_blank" rel="noopener">view code</a></p>
       </article>
       <article class="proj" data-d="atlas" aria-labelledby="p-atlas">
         <button class="bowl bowl-p" type="button" data-b="0" aria-label="A hidden bowl of cat food. Give it to Stella"><canvas width="12" height="7" aria-hidden="true"></canvas></button>
         <span class="tag">Payments</span>
         <h3 id="p-atlas">AtlasPay</h3>
-        <p>A checkout that survives retries and crashes without charging anyone twice.</p>
+        <p>A distributed checkout that never charges anyone twice, even through crashes and Kafka outages.</p>
         <div class="demo" id="charge">
           <p class="goal"><b>Try it:</b> get charged twice. Spam pay, crash the payment service.</p>
           <div class="lane"><div class="node" data-n="c">You</div><div class="node" data-n="g">Gate<small>checks key</small></div><div class="node" data-n="p">Payments<small>up</small></div><div class="node" data-n="l">Ledger<small>no charge</small></div></div>
@@ -765,8 +764,8 @@ dialog.dd::backdrop{background:color-mix(in srgb,var(--shade) 45%,transparent)}
   <section id="work" data-sec="work">
     <h2 class="rv" style="--i:1">Where I've worked</h2>
     <ol class="xp rv" style="--i:3">
-      <li data-d="sde" class="job latest"><p class="when">Jul 2026 to Present<span class="sr">, current role</span></p><h3>Software Development Engineer I</h3><p class="org">Anarock, Bengaluru</p><p class="what">Built an AI resident assistant whose actions are checked by backend rules, and AI-assisted floor plan entry that an admin reviews before anything is saved.</p><p class="chips"><span class="chip">LangGraph</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">React</span></p></li>
-      <li data-d="intern" class="job"><p class="when">Dec 2025 to Jun 2026</p><h3>Software Engineering Intern</h3><p class="org">Anarock, Bengaluru</p><p class="what">Chat-based facility booking that remembers context across turns, so residents can book, cancel and rebook in plain language.</p><p class="chips"><span class="chip">LangChain</span><span class="chip">Redis</span><span class="chip">FastAPI</span></p></li>
+      <li data-d="sde" class="job latest"><p class="when">Jul 2026 to Present<span class="sr">, current role</span></p><h3>Software Engineer</h3><p class="org">Anarock, Bengaluru</p><p class="what">Builds backend services for multi-step AI agents on AWS, where the AI asks before it changes any data.</p><p class="chips"><span class="chip">FastAPI</span><span class="chip">LangGraph</span><span class="chip">AWS</span><span class="chip">Node.js</span></p></li>
+      <li data-d="intern" class="job"><p class="when">Dec 2025 to Jun 2026</p><h3>Software Engineering Intern</h3><p class="org">Anarock, Bengaluru</p><p class="what">Four facility agents that remember context across turns, so residents can book, cancel and rebook in plain language.</p><p class="chips"><span class="chip">LangGraph</span><span class="chip">FastAPI</span><span class="chip">Redis</span></p></li>
       <li data-d="forge" class="job"><p class="when">Jun to Sep 2025</p><h3>AI/ML Intern</h3><p class="org">ForgeAhead</p><p class="what">Built an agent pipeline that parses job posts and matches them to candidates.</p><p class="chips"><span class="chip">OpenRouter</span><span class="chip">S-BERT</span><span class="chip">OCR</span></p></li>
     </ol>
   </section>
