@@ -693,6 +693,17 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
 .dd.ctr .pnl{width:min(640px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--line-ctl);border-radius:8px;box-shadow:0 30px 80px -30px color-mix(in srgb,var(--shade) 70%,transparent);transform-origin:0 0}
 .dd.ctr .hd{position:sticky;top:0;z-index:1;background:var(--bg2);padding:28px 28px 20px}
 .dd.ctr .bd{padding:26px 28px 36px}
+.dd.ctr .bd{padding:24px 32px 32px;gap:26px}
+/* wide panel: key points in two columns, stack on one line, so a job fits without scrolling */
+.dd.ctr .pnl{width:min(1040px,100%)}
+.dd.ctr .hd{padding:26px 32px 18px}
+.dd.ctr p.l{max-width:64ch}
+.dd.ctr .pts{grid-template-columns:1fr 1fr;column-gap:40px}
+.dd.ctr .pts li:nth-child(2){border-top:0;padding-top:0}
+.dd.ctr .pts li:only-child{grid-column:1/-1}
+.dd .stack>div{display:contents}
+.dd.ctr .stack{display:flex;flex-wrap:wrap;gap:10px 32px}
+.dd.ctr .stack>div{display:flex;gap:10px;align-items:baseline}
 @media (max-width:600px){dialog.dd{width:100vw;border:0}.dd .hd{padding:20px 20px 16px}.dd .bd{padding:24px 20px 40px}.dd .hd{padding-right:76px}.dd .x{position:fixed;top:16px;right:16px;z-index:2}}
 </style>
 </head>
@@ -2302,7 +2313,7 @@ const INFO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="
 const dlg=document.getElementById('dd');let opener=null;
 const open=(d,b)=>{opener=b;
   document.getElementById('dd-k').textContent=d.kick;document.getElementById('dd-t').textContent=d.title;document.getElementById('dd-l').textContent=d.lead;
-  document.getElementById('dd-b').innerHTML=`<div class="dsec"><p class="dlab">Key points</p><ol class="pts">${d.pts.map(p=>`<li><span>${p}</span></li>`).join('')}</ol></div><div class="dsec"><p class="dlab">Stack</p><dl class="stack">${d.stack.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v.map(esc).join(' · ')}</dd>`).join('')}</dl></div>`+(d.links.length?`<p class="dlinks">${d.links.map(([t,u])=>`<a class="dlink" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</p>`:'');
+  document.getElementById('dd-b').innerHTML=`<div class="dsec"><p class="dlab">Key points</p><ol class="pts">${d.pts.map(p=>`<li><span>${p}</span></li>`).join('')}</ol></div><div class="dsec"><p class="dlab">Stack</p><dl class="stack">${d.stack.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v.map(esc).join(' · ')}</dd></div>`).join('')}</dl></div>`+(d.links.length?`<p class="dlinks">${d.links.map(([t,u])=>`<a class="dlink" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</p>`:'');
   const card=b.closest('.xp .job');ctr=desk.matches&&card?card:null;dlg.classList.toggle('ctr',!!ctr);dlg.classList.remove('shut');
   dlg.showModal();document.getElementById('dd-x').focus({preventScroll:true});pnl.scrollTop=0;
   if(ctr)grow();};
