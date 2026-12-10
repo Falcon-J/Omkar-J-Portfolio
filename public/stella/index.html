@@ -670,6 +670,40 @@ dialog.dd::backdrop{background:color-mix(in srgb,var(--shade) 45%,transparent)}
 .dd .dlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:no-preference){dialog.dd[open]{animation:ddin .3s var(--out)}}
 @keyframes ddin{from{transform:translateX(48px);opacity:0}}
+/* desktop: the whole job card opens its details, grown from the card into a centred panel (phones keep the info button and side drawer) */
+@media (min-width:861px){
+  html .xp .job{cursor:pointer;transition:opacity .5s var(--out),transform .8s cubic-bezier(.34,1.45,.64,1),border-color var(--fast),box-shadow var(--fast),background-color var(--fast)}
+  html .xp .job>.dinfo{inset:0;width:auto;height:auto;border-radius:inherit;background:none;transform:none;z-index:2}
+  html .xp .job>.dinfo svg{display:none}
+  html .xp .job>.when{padding-right:84px}
+  html .xp .job>.dinfo::after{content:"details \203A";position:absolute;top:21px;right:20px;font:500 12.5px/21.4px var(--mono);color:var(--accent);opacity:0;transition:opacity var(--fast)}
+  html .xp .job>.dinfo:hover,html .xp .job>.dinfo:active{background:none;transform:none}
+  html .xp .job>.dinfo:focus-visible{outline:none}
+  html .xp .job.job:hover,html .xp .job.job:has(>.dinfo:focus-visible){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--bg2));box-shadow:0 16px 36px -18px color-mix(in srgb,var(--shade) 60%,transparent)}
+  html .xp .job.job:has(>.dinfo:active){background:color-mix(in srgb,var(--accent) 10%,var(--bg2))}
+  html .xp .job:has(>.dinfo:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+  html .xp .job:hover>.dinfo::after,html .xp .job>.dinfo:focus-visible::after{opacity:1}
+  html .xp .job.lent{opacity:0;transition:none}
+}
+dialog.dd.ctr[open]{display:grid;place-items:center;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:32px;border:0;background:transparent;box-shadow:none;overflow:hidden;animation:none}
+dialog.dd.ctr::backdrop{background:color-mix(in srgb,var(--shade) 60%,transparent);transition:opacity .3s var(--out)}
+dialog.dd.ctr.shut::backdrop{opacity:0}
+@media (prefers-reduced-motion:no-preference){dialog.dd.ctr[open]::backdrop{animation:bdin .42s var(--out)}}
+@keyframes bdin{from{opacity:0}}
+.dd.ctr .pnl{width:min(640px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--line-ctl);border-radius:8px;box-shadow:0 30px 80px -30px color-mix(in srgb,var(--shade) 70%,transparent);transform-origin:0 0}
+.dd.ctr .hd{position:sticky;top:0;z-index:1;background:var(--bg2);padding:28px 28px 20px}
+.dd.ctr .bd{padding:26px 28px 36px}
+.dd.ctr .bd{padding:24px 32px 32px;gap:26px}
+/* wide panel: key points in two columns, stack on one line, so a job fits without scrolling */
+.dd.ctr .pnl{width:min(1040px,100%)}
+.dd.ctr .hd{padding:26px 32px 18px}
+.dd.ctr p.l{max-width:64ch}
+.dd.ctr .pts{grid-template-columns:1fr 1fr;column-gap:40px}
+.dd.ctr .pts li:nth-child(2){border-top:0;padding-top:0}
+.dd.ctr .pts li:only-child{grid-column:1/-1}
+.dd .stack>div{display:contents}
+.dd.ctr .stack{display:flex;flex-wrap:wrap;gap:10px 32px}
+.dd.ctr .stack>div{display:flex;gap:10px;align-items:baseline}
 @media (max-width:600px){dialog.dd{width:100vw;border:0}.dd .hd{padding:20px 20px 16px}.dd .bd{padding:24px 20px 40px}.dd .hd{padding-right:76px}.dd .x{position:fixed;top:16px;right:16px;z-index:2}}
 </style>
 </head>
@@ -2269,7 +2303,7 @@ addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = inn
 apply();
 }
 </script>
-<dialog class="dd" id="dd" aria-labelledby="dd-t"><div class="hd"><div><p class="k" id="dd-k"></p><h3 id="dd-t"></h3><p class="l" id="dd-l"></p></div><button class="x" type="button" aria-label="Close details" id="dd-x">×</button></div><div class="bd" id="dd-b"></div></dialog>
+<dialog class="dd" id="dd" aria-labelledby="dd-t"><div class="pnl" id="dd-p"><div class="hd"><div><p class="k" id="dd-k"></p><h3 id="dd-t"></h3><p class="l" id="dd-l"></p></div><button class="x" type="button" aria-label="Close details" id="dd-x">×</button></div><div class="bd" id="dd-b"></div></div></dialog>
 <script>
 {
 /* details drawer: one info button per project and job card */
@@ -2279,14 +2313,36 @@ const INFO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="
 const dlg=document.getElementById('dd');let opener=null;
 const open=(d,b)=>{opener=b;
   document.getElementById('dd-k').textContent=d.kick;document.getElementById('dd-t').textContent=d.title;document.getElementById('dd-l').textContent=d.lead;
-  document.getElementById('dd-b').innerHTML=`<div class="dsec"><p class="dlab">Key points</p><ol class="pts">${d.pts.map(p=>`<li><span>${p}</span></li>`).join('')}</ol></div><div class="dsec"><p class="dlab">Stack</p><dl class="stack">${d.stack.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v.map(esc).join(' · ')}</dd>`).join('')}</dl></div>`+(d.links.length?`<p class="dlinks">${d.links.map(([t,u])=>`<a class="dlink" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</p>`:'');
-  dlg.showModal();document.getElementById('dd-x').focus();};
+  document.getElementById('dd-b').innerHTML=`<div class="dsec"><p class="dlab">Key points</p><ol class="pts">${d.pts.map(p=>`<li><span>${p}</span></li>`).join('')}</ol></div><div class="dsec"><p class="dlab">Stack</p><dl class="stack">${d.stack.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${v.map(esc).join(' · ')}</dd></div>`).join('')}</dl></div>`+(d.links.length?`<p class="dlinks">${d.links.map(([t,u])=>`<a class="dlink" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</p>`:'');
+  const card=b.closest('.xp .job');ctr=desk.matches&&card?card:null;dlg.classList.toggle('ctr',!!ctr);dlg.classList.remove('shut');
+  dlg.showModal();document.getElementById('dd-x').focus({preventScroll:true});pnl.scrollTop=0;
+  if(ctr)grow();};
+/* desktop job cards: the panel grows out of the card it came from, and shrinks back into it on close */
+const desk=matchMedia('(min-width:861px)'),still=matchMedia('(prefers-reduced-motion: reduce)'),pnl=document.getElementById('dd-p');
+const EASE='cubic-bezier(.22,1,.36,1)';let ctr=null,closing=false;
+const parts=()=>[...pnl.children];
+const fromCard=()=>{const D=pnl.getBoundingClientRect(),C=ctr.getBoundingClientRect();
+  return `translate(${C.left-D.left}px,${C.top-D.top}px) scale(${C.width/D.width},${C.height/D.height})`;};
+function grow(){
+  if(still.matches){pnl.animate([{opacity:0},{opacity:1}],{duration:160});return;}
+  const f=fromCard();ctr.classList.add('lent');
+  pnl.animate([{transform:f},{transform:'none'}],{duration:440,easing:EASE});
+  parts().forEach(e=>e.animate([{opacity:0},{opacity:0,offset:.4},{opacity:1}],{duration:440,easing:'ease-out'}));}
+function shut(){
+  if(!dlg.open||closing)return;
+  if(!ctr||still.matches){dlg.close();return;}
+  closing=true;dlg.classList.add('shut');pnl.scrollTop=0;
+  parts().forEach(e=>e.animate([{opacity:1},{opacity:0}],{duration:120,fill:'forwards'}));
+  const a=pnl.animate([{transform:'none'},{transform:fromCard()}],{duration:340,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  a.onfinish=a.oncancel=()=>dlg.close();}
+dlg.addEventListener('cancel',e=>{if(ctr&&!still.matches){e.preventDefault();shut();}});
 document.querySelectorAll('[data-d]').forEach(c=>{const d=D[c.dataset.d];if(!d)return;
   const b=document.createElement('button');b.type='button';b.className='dinfo';b.setAttribute('aria-haspopup','dialog');
-  b.setAttribute('aria-label','Details for '+d.title);b.title='Details';b.innerHTML=INFO;b.addEventListener('click',()=>open(d,b));c.appendChild(b);});
-document.getElementById('dd-x').addEventListener('click',()=>dlg.close());
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
-dlg.addEventListener('close',()=>opener&&opener.focus({preventScroll:true}));
+  b.setAttribute('aria-label','Details for '+d.title);if(!c.matches('.xp .job'))b.title='Details';b.innerHTML=INFO;b.addEventListener('click',()=>open(d,b));c.appendChild(b);});
+document.getElementById('dd-x').addEventListener('click',shut);
+dlg.addEventListener('click',e=>{if(e.target===dlg)shut();});
+dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  if(ctr){ctr.classList.remove('lent');ctr=null;}dlg.classList.remove('ctr','shut');opener&&opener.focus({preventScroll:true});});
 }
 </script>
 </body>
