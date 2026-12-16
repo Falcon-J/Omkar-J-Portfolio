@@ -6,7 +6,7 @@ let windowStart = 0;
 let tries = 0;
 
 export async function POST(req: Request) {
-  const pass = process.env.ME_PASSCODE;
+  const pass = (process.env.ME_PASSCODE || "").trim();
   if (!pass) return Response.json({ result: "not-configured" }, { status: 503 });
 
   const now = Date.now();
