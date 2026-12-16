@@ -629,7 +629,7 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
 /* learning now: a daily deck of flip cards, new cards every day */
 .dhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
 .dhead .bl{margin:0}
-.dmeta{flex-basis:100%;order:3;margin:0;font-size:14px;color:var(--mute)}
+.dmeta{flex-basis:100%;order:3;margin:0;font-size:15px;color:var(--mute)}
 .dnav{margin-left:auto;display:flex;align-items:center;gap:8px}
 .dcount{display:flex;align-items:center;gap:8px;font:500 12.5px var(--mono);color:var(--mute);margin-right:4px}
 .dpips{display:flex;gap:3px}
@@ -638,7 +638,7 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
 .dnav .btn{position:relative;width:44px;padding:0;font-size:16px}
 .deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px}
 .deck::-webkit-scrollbar{display:none}
-.dcard{position:relative;flex:0 0 300px;scroll-snap-align:start;display:flex;flex-direction:column;min-height:288px;padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:border-color var(--fast)}
+.dcard{position:relative;flex:0 0 300px;scroll-snap-align:start;display:flex;flex-direction:column;min-height:264px;padding:18px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:border-color var(--fast)}
 .dcard:hover,.dcard:focus-within{border-color:var(--line-ctl)}
 .dcard::after{--cc:var(--fg);content:"";position:absolute;inset:4px;pointer-events:none;opacity:0;transition:opacity .12s;
   background:linear-gradient(var(--cc),var(--cc)) 0 0/8px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 0/2px 8px no-repeat,
@@ -646,33 +646,37 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
   linear-gradient(var(--cc),var(--cc)) 0 100%/8px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 100%/2px 8px no-repeat,
   linear-gradient(var(--cc),var(--cc)) 100% 100%/8px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 100%/2px 8px no-repeat}
 .dcard:hover::after{opacity:.5}
-.dtop{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.dtop svg{width:18px;height:18px;color:var(--fg);shape-rendering:crispEdges;flex:none}
+.dtop{display:flex;align-items:center;gap:8px;font:500 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.dtop svg{width:20px;height:20px;color:var(--fg);shape-rendering:crispEdges;flex:none}
 .dtop .no{margin-left:auto;letter-spacing:0}
-.dcard h3{font:600 19px/1.3 var(--pix);margin:14px 0 0;text-wrap:balance}
-.dcard .ans{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}
+.dcard h3{font:600 25px/1.25 var(--pix);margin:18px 0 0;text-wrap:balance}
+.dcard .ans{margin:12px 0 0;font-size:15.5px;line-height:1.55;color:var(--fg)}
 .dcard .ans[hidden]{display:none}
 .dcard .ans a{color:var(--accent);text-underline-offset:3px;white-space:nowrap}
 .dcard .ans:focus{outline:none}
 .dfresh .dtop svg{color:var(--accent)}
 .dfresh h3{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .dcard .rev{margin-top:auto;align-self:flex-start}
-.dcard .got{margin-top:auto;display:none;align-items:center;gap:6px;font:500 12.5px var(--mono);color:var(--ok)}
+.dcard .got{margin-top:auto;padding-top:14px;display:none;align-items:center;gap:6px;font:500 12.5px var(--mono);color:var(--ok)}
 .dcard .got svg{width:14px;height:14px;shape-rendering:crispEdges}
 .dcard.on .rev{display:none}
 .dcard.on .got{display:flex}
-.dcard.on h3{font-size:16px}
+.dcard.on h3{font-size:18px;margin-top:14px}
 .dcard canvas.dz{position:absolute;inset:0;z-index:4;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 .dend{justify-content:center;gap:8px;background:var(--surface-2);border-style:dashed;border-color:var(--line-ctl)}
 .dend h3{margin:0}
-.dend p{margin:0;font-size:14px;color:var(--mute)}
-.dend .big{font:600 30px var(--pix);color:var(--fg);letter-spacing:.02em}
+.dend p{margin:0;font-size:15.5px;color:var(--mute)}
+.dend .big{font:600 44px var(--pix);color:var(--fg);letter-spacing:.02em}
 .dend .bowl-b{right:10px;top:10px}
 @media (max-width:520px){
   .dpips{display:none}
   .dcard .rev,.dnav .btn{min-height:44px}
   html .deck{gap:12px;margin:0 -20px;padding:2px 20px 6px;scroll-padding-inline:20px}
-  html .dcard{flex:0 0 calc(100% - 52px);min-height:280px}
+  html .dcard{flex:0 0 calc(100% - 52px);min-height:0}
+  .dcard h3{font-size:28px}
+  .dcard.on h3{font-size:20px}
+  .dcard .ans{font-size:17px}
+  .dmeta{font-size:15px}
 }
 </style>
 <style id="w-css">
@@ -2814,7 +2818,7 @@ function count(fresh){
   if (all && fresh) dissolve(end, paint); else paint();
 }
 function clock(){
-  $('#dmeta').textContent = `What I'm studying to be a sharper AI engineer in 2027. New deck in ${left()}.`;
+  $('#dmeta').textContent = `A new deck of eight every day. Next one in ${left()}.`;
   $('#dleft').textContent = `New cards in ${left()}.`;
 }
 function card(i, k, label, q, a, link){
