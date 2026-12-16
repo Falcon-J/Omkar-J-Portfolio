@@ -132,14 +132,7 @@ html .sm-x{position:absolute}
 @media (max-width:520px){
   html h2{max-width:none}
   html .job h3{font-size:18px}
-  /* learning now: even 20px side padding, the next card peeks in, and it swipes itself */
-  html .facts{gap:12px;padding:0 20px 4px;scroll-padding-inline:20px}
-  html .facts>.fact{flex:0 0 calc(100% - 36px);scroll-snap-align:start}
-  .fdots{display:flex;gap:6px;margin-top:12px}
-  .fdots i{width:6px;height:6px;background:var(--line-ctl);transition:background .2s,width .2s}
-  .fdots i.on{width:14px;background:var(--accent)}
 }
-@media (min-width:521px){.fdots{display:none}}
 /* sleep screen: one compact card, left aligned, nothing wasted */
 html #sleep{background:color-mix(in srgb,var(--ink-950) 82%,transparent);padding:16px}
 html .slbox{position:relative;width:min(400px,100%);text-align:left;background:#141311;border:1px solid #2e2c27;border-radius:8px;padding:20px}
@@ -310,11 +303,6 @@ h1 .dot{color:var(--accent)}
 .mem button svg{display:none;width:24px;height:24px}
 .mem button.up svg,.mem button.got svg{display:block}
 .mem button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.fact{position:relative;padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
-.fact h3{font:600 18px var(--pix);display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.fact h3 svg{width:20px;height:20px;color:var(--accent)}
-.fact p{font-size:13.5px;color:var(--mute)}
 
 /* contact + patio */
 .ccard{max-width:560px;padding:22px;background:var(--bg2);border:2px solid var(--fg);border-radius:8px;box-shadow:6px 6px 0 var(--accent);margin-bottom:28px}
@@ -400,7 +388,6 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
   .xp::before{left:6px;right:auto;top:8px;bottom:8px;border-top:0;border-left:2px dashed var(--line)}
   .job::before{left:-26px;top:22px}
   .lgrid{grid-template-columns:1fr}
-  .facts{grid-template-columns:1fr}
 }
 @media (max-width:520px){
   section{padding:80px 20px 28px}
@@ -431,9 +418,6 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
   .play{justify-items:center;text-align:center}
   .play h3{justify-content:center}
   .face,.mem{justify-self:center}
-  .facts{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -20px;padding:0 20px 8px;scrollbar-width:none}
-  .facts::-webkit-scrollbar{display:none}
-  .facts>.fact{flex:0 0 80%;scroll-snap-align:start}
   .cact{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .cact>:first-child{grid-column:1/-1}
   .lane::before{left:16px;right:16px}
@@ -619,12 +603,12 @@ h1 .dot{display:inline-block;width:.16em;height:.16em;margin-left:.06em;backgrou
 .tag,.org{color:var(--mute)}
 .goal b,.ghead b,.dec .c.on b{color:var(--fg)}
 .node.hot{border-color:var(--fg)}
-.pkt,.bl i,.xmark,.fdots i.on{background:var(--fg)}
+.pkt,.bl i,.xmark{background:var(--fg)}
 .job.latest,.play{border-color:var(--line-ctl)}
 .job.latest::before{border-color:var(--fg)}
 .job.latest::after{display:none}
 .xp .job.latest:hover{border-color:var(--mute)}
-.edu>svg,.cert>svg,.play h3 svg,.fact h3 svg{color:var(--mute)}
+.edu>svg,.cert>svg,.play h3 svg{color:var(--mute)}
 .glist li.done .ck{background:var(--fg);border-color:var(--fg)}
 .glist li.done a{border-color:var(--line-ctl)}
 .glist li.done b{text-decoration-color:var(--mute)}
@@ -642,6 +626,54 @@ html .btn.pri:active{background:var(--accent-press);border-color:var(--accent-pr
 html .btn:disabled,html .btn.pri:disabled{opacity:1;background:transparent;color:var(--mute);border-color:var(--line);border-style:dashed;cursor:not-allowed}
 /* pressed toggles: weight and a thicker edge, not colour alone */
 html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weight:600;box-shadow:inset 0 0 0 1px var(--bad)}
+/* learning now: a daily deck of flip cards, new cards every day */
+.dhead{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px}
+.dhead .bl{margin:0}
+.dmeta{flex-basis:100%;order:3;margin:0;font-size:14px;color:var(--mute)}
+.dnav{margin-left:auto;display:flex;align-items:center;gap:8px}
+.dcount{display:flex;align-items:center;gap:8px;font:500 12.5px var(--mono);color:var(--mute);margin-right:4px}
+.dpips{display:flex;gap:3px}
+.dpips i{width:6px;height:10px;background:var(--line)}
+.dpips i.on{background:var(--fg)}
+.dnav .btn{position:relative;width:44px;padding:0;font-size:16px}
+.deck{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px}
+.deck::-webkit-scrollbar{display:none}
+.dcard{position:relative;flex:0 0 300px;scroll-snap-align:start;display:flex;flex-direction:column;min-height:288px;padding:16px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;overflow:hidden;transition:border-color var(--fast)}
+.dcard:hover,.dcard:focus-within{border-color:var(--line-ctl)}
+.dcard::after{--cc:var(--fg);content:"";position:absolute;inset:4px;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:linear-gradient(var(--cc),var(--cc)) 0 0/8px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 0/2px 8px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) 100% 0/8px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 0/2px 8px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) 0 100%/8px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 100%/2px 8px no-repeat,
+  linear-gradient(var(--cc),var(--cc)) 100% 100%/8px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 100%/2px 8px no-repeat}
+.dcard:hover::after{opacity:.5}
+.dtop{display:flex;align-items:center;gap:8px;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.dtop svg{width:18px;height:18px;color:var(--fg);shape-rendering:crispEdges;flex:none}
+.dtop .no{margin-left:auto;letter-spacing:0}
+.dcard h3{font:600 19px/1.3 var(--pix);margin:14px 0 0;text-wrap:balance}
+.dcard .ans{margin:10px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}
+.dcard .ans[hidden]{display:none}
+.dcard .ans a{color:var(--accent);text-underline-offset:3px;white-space:nowrap}
+.dcard .ans:focus{outline:none}
+.dfresh .dtop svg{color:var(--accent)}
+.dfresh h3{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.dcard .rev{margin-top:auto;align-self:flex-start}
+.dcard .got{margin-top:auto;display:none;align-items:center;gap:6px;font:500 12.5px var(--mono);color:var(--ok)}
+.dcard .got svg{width:14px;height:14px;shape-rendering:crispEdges}
+.dcard.on .rev{display:none}
+.dcard.on .got{display:flex}
+.dcard.on h3{font-size:16px}
+.dcard canvas.dz{position:absolute;inset:0;z-index:4;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.dend{justify-content:center;gap:8px;background:var(--surface-2);border-style:dashed;border-color:var(--line-ctl)}
+.dend h3{margin:0}
+.dend p{margin:0;font-size:14px;color:var(--mute)}
+.dend .big{font:600 30px var(--pix);color:var(--fg);letter-spacing:.02em}
+.dend .bowl-b{right:10px;top:10px}
+@media (max-width:520px){
+  .dpips{display:none}
+  .dcard .rev,.dnav .btn{min-height:44px}
+  html .deck{gap:12px;margin:0 -20px;padding:2px 20px 6px;scroll-padding-inline:20px}
+  html .dcard{flex:0 0 calc(100% - 52px);min-height:280px}
+}
 </style>
 <style id="w-css">
 .pcloud{position:absolute;z-index:2;pointer-events:none;image-rendering:pixelated}
@@ -974,11 +1006,13 @@ html .cico:hover::after{opacity:0}html .cico:focus-visible::after{opacity:1}
         <div class="f1"><div class="gantry" id="gantry" aria-hidden="true"><span class="col"><i></i><i></i></span><span class="col"><i></i><i></i></span><span class="col"><i></i><i></i></span><span class="col"><i></i><i></i></span><span class="col"><i></i><i></i></span></div><button class="btn pri f1tap" type="button" id="f1tap">start</button><p class="f1ms" id="f1ms" aria-hidden="true"><b>---</b> ms</p></div>
       </article>
     </div>
-    <p class="bl rv" style="--i:4"><span class="kick">Learning now</span></p>
-    <div class="facts rvp" style="--i:5">
-      <article class="fact"><h3><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M10.07 11.483 2.341 9.412" /> <path d="M12 22v-8" /> <path d="m13.933 11.483 7.728-2.071" /> <circle cx="12" cy="12" r="10" /> <circle cx="12" cy="12" r="2" /> </svg>Car tech</h3><p>An F1 car makes so much downforce that, in theory, it could drive upside down.</p></article>
-      <article class="fact"><h3><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M12 20v2" /> <path d="M12 2v2" /> <path d="M17 20v2" /> <path d="M17 2v2" /> <path d="M2 12h2" /> <path d="M2 17h2" /> <path d="M2 7h2" /> <path d="M20 12h2" /> <path d="M20 17h2" /> <path d="M20 7h2" /> <path d="M7 20v2" /> <path d="M7 2v2" /> <rect x="4" y="4" width="16" height="16" rx="2" /> <rect x="8" y="8" width="8" height="8" rx="1" /> </svg>AI</h3><p>The T in GPT is the Transformer, an architecture Google researchers introduced in 2017.</p></article>
-      <article class="fact"><button class="bowl bowl-b" type="button" data-b="2" aria-label="A hidden bowl of cat food. Give it to Stella"><canvas width="12" height="7" aria-hidden="true"></canvas></button><h3><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M9 5v4" /> <rect width="4" height="6" x="7" y="9" rx="1" /> <path d="M9 15v2" /> <path d="M17 3v2" /> <rect width="4" height="8" x="15" y="5" rx="1" /> <path d="M17 13v3" /> <path d="M3 3v16a2 2 0 0 0 2 2h16" /> </svg>Finance</h3><p>The Rule of 72: divide 72 by the yearly return to estimate how many years money takes to double.</p></article>
+    <div class="dhead rv" style="--i:4">
+      <p class="bl"><span class="kick">Learning now</span></p>
+      <p class="dmeta" id="dmeta">Today's deck</p>
+      <div class="dnav"><span class="dcount"><span class="dpips" aria-hidden="true"></span><span id="dctxt" aria-live="polite">0/8 learned</span></span><button class="btn sm" type="button" id="dprev" aria-label="Previous card" aria-controls="deck"><span aria-hidden="true">‹</span></button><button class="btn sm" type="button" id="dnxt" aria-label="Next card" aria-controls="deck"><span aria-hidden="true">›</span></button></div>
+    </div>
+    <div class="deck rv" style="--i:5" id="deck" role="region" aria-label="Today's learning cards">
+      <article class="dcard dend" id="dend" aria-labelledby="dendh"><button class="bowl bowl-b" type="button" data-b="2" aria-label="A hidden bowl of cat food. Give it to Stella"><canvas width="12" height="7" aria-hidden="true"></canvas></button><h3 class="kick" id="dendh">That's today's deck</h3><p class="big" id="dendbig">0/8</p><p id="dendtxt">Flip all eight to max out your ball knowledge.</p><p id="dstreak"></p><p id="dleft"></p></article>
     </div>
   </section>
 
@@ -1223,6 +1257,33 @@ for (const [name, fns] of Object.entries(DEFS)){
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
 const root = document.documentElement;
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- pixel icons: 9x9 bitmaps, one per topic, shared by the learning deck and the memory game ---------- */
+function pxIcon(k, el){
+  const B = {
+    prompt: ['.........', '#########', '#.......#', '#.#.#.#.#', '#.......#', '#########', '.##......', '.#.......', '.........'],
+    rag:    ['.####....', '#....#...', '#....#...', '#....#...', '#....#...', '.####....', '.....##..', '......##.', '.......##'],
+    evals:  ['#########', '#.......#', '#......##', '#.....#.#', '#.#..#..#', '#..##...#', '#...#...#', '#.......#', '#########'],
+    agents: ['....#....', '.#######.', '.#.....#.', '.#.#.#.#.', '.#.....#.', '.#######.', '...###...', '.#######.', '.#.###.#.'],
+    infer:  ['.....##..', '....##...', '...##....', '..######.', '.....##..', '....##...', '...##....', '..##.....', '.#.......'],
+    train:  ['..#......', '#########', '..#......', '......#..', '#########', '......#..', '....#....', '#########', '....#....'],
+    safety: ['.#######.', '#########', '#########', '###...###', '.##...##.', '.###.###.', '..#####..', '...###...', '....#....'],
+    models: ['##.....##', '##.....##', '..#...#..', '...###...', '...###...', '...###...', '..#...#..', '##.....##', '##.....##'],
+    fresh:  ['....#....', '....#....', '...###...', '#########', '...###...', '....#....', '....#....', '.#.......', '###......'],
+    car:   ['.........', '.........', '.....##..', '..######.', '.########', '#########', '.##...##.', '.##...##.', '.........'],
+    ai:    ['..#.#.#..', '.#######.', '##.....##', '.#.###.#.', '##.###.##', '.#.###.#.', '##.....##', '.#######.', '..#.#.#..'],
+    fin:   ['.......##', '.......##', '....##.##', '....##.##', '.##.##.##', '.##.##.##', '.##.##.##', '.........', '#########'],
+    sys:   ['#########', '#.#.....#', '#########', '.........', '#########', '#.#.....#', '#########', '.........', '..#####..'],
+    space: ['....#....', '...###...', '...#.#...', '...###...', '...###...', '..#####..', '.##.#.##.', '.#..#..#.', '....#....'],
+    cat:   ['#.......#', '##.....##', '#########', '#########', '##.###.##', '#########', '###.#.###', '.#######.', '..#####..'],
+    retro: ['########.', '#.#####.#', '#.##.##.#', '#.#####.#', '#########', '##.....##', '##.....##', '##.....##', '#########'],
+    cube:  ['##.##.##.', '##.##.##.', '.........', '##.##.##.', '##.##.##.', '.........', '##.##.##.', '##.##.##.', '.........'],
+    body:  ['.........', '.#.....#.', '##.....##', '##.....##', '#########', '##.....##', '##.....##', '.#.....#.', '.........']
+  }[k];
+  let d = ''; B.forEach((r, y) => [...r].forEach((c, x) => { if (c === '#') d += `M${x} ${y}h1v1h-1z`; }));
+  const s = `<svg viewBox="0 0 9 9" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}"/></svg>`;
+  if (!el) return s;
+  const t = document.createElement('template'); t.innerHTML = s; return t.content.firstChild;
+}
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SC = () => innerWidth < 700 ? 2 : 3;
@@ -1851,7 +1912,7 @@ $$('.bowl').forEach(b => b.addEventListener('click', () => {
 /* ---------- game 6: agent memory (match the pairs) ---------- */
 (() => {
   const grid = $('#mem'), log = $('#memlog');
-  const ICONS = { car: ['Car tech', $('.fact:nth-child(1) svg')], ai: ['AI', $('.fact:nth-child(2) svg')], fin: ['Finance', $('.fact:nth-child(3) svg')] };
+  const ICONS = { car: ['Car tech', pxIcon('car', 1)], ai: ['AI', pxIcon('ai', 1)], fin: ['Finance', pxIcon('fin', 1)] };
   let up = [], lock = false;
   function deal(){
     grid.textContent = ''; up = []; lock = false; log.className = 'dlog'; log.textContent = '';
@@ -2508,24 +2569,316 @@ if (!REDUCED) setInterval(() => { if (!document.hidden){ t++; req(); } }, 100);
 build(); drawSky();
 }
 
-/* ---------- learning now: auto swipe on phones ---------- */
+/* ---------- learning now: a daily deck, eight new cards every day, no network needed ---------- */
 {
-const strip = $('.facts'), cards = strip ? [...strip.children] : [];
-if (strip && cards.length > 1){
-  const dots = document.createElement('div'); dots.className = 'fdots'; dots.setAttribute('aria-hidden', 'true');
-  cards.forEach(() => dots.append(document.createElement('i'))); strip.after(dots);
-  const cur = () => { const x = strip.scrollLeft; let k = 0, d = 1e9; cards.forEach((c, i) => { const dd = Math.abs(c.offsetLeft - strip.offsetLeft - 20 - x); if (dd < d){ d = dd; k = i; } }); return k; };
-  const mark = () => { const k = cur(); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === k)); };
-  strip.addEventListener('scroll', mark, { passive: true }); mark();
-  let hold = 0, seen = false;
-  const pause = () => { hold = Date.now() + 8000; };
-  ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(ev => strip.addEventListener(ev, pause, { passive: true }));
-  new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .6 }).observe(strip);
-  if (!REDUCED) setInterval(() => {
-    if (!seen || document.hidden || Date.now() < hold || innerWidth > 520) return;
-    const n = (cur() + 1) % cards.length;
-    strip.scrollTo({ left: cards[n].offsetLeft - strip.offsetLeft - 20, behavior: 'smooth' });
-  }, 4500);
+const deck = $('#deck');
+if (deck){
+const AI = {
+  prompt: ['Prompting', [
+    ["Where should the question go in a long prompt?", "After the material. With long documents, models follow a question at the end better than one buried at the top."],
+    ["What is few-shot prompting?", "Showing a few worked examples in the prompt. Often the fastest way to fix format and tone."],
+    ["Why ask for structured output?", "A JSON schema or tool call turns free text into data your code can validate, instead of regex over prose."],
+    ["What is prompt caching?", "Reusing the processed prefix of a long prompt across calls. Cached tokens cost a fraction and come back faster."],
+    ["What is “lost in the middle”?", "A 2023 study found models recall facts at the start and end of a long context better than in the middle."],
+    ["Why let a model think before it answers?", "Reasoning steps before the final answer lift multi-step work like maths and code. Reasoning models do it by default."],
+    ["What is a system prompt for?", "Standing rules and a role for the whole conversation, kept apart from what the user types."],
+    ["What is context engineering?", "Choosing what goes in the window at each step: instructions, retrieved docs, tool results, memory. Most agent bugs live here."]
+  ]],
+  rag: ['Retrieval', [
+    ["Why chunk documents before embedding?", "Embeddings work best on focused passages. A few hundred tokens per chunk, with a little overlap, is a common start."],
+    ["What is hybrid search?", "Keyword search (BM25) plus vector search, so exact terms like error codes and fuzzy meaning both match."],
+    ["What does a reranker do?", "A second model scores the top results against the query more carefully. A cheap way to lift answer quality."],
+    ["Why use cosine similarity?", "It compares the direction of two embedding vectors and ignores their length, so meaning counts more than text size."],
+    ["What is HNSW?", "A layered graph index that finds approximate nearest neighbours fast. Most vector databases use it."],
+    ["What is contextual retrieval?", "Adding a short note about the whole document to each chunk before embedding, so chunks keep their meaning."],
+    ["When does long context beat RAG?", "When the whole corpus fits in the window and can be cached. Retrieval wins when data is large or changes often."],
+    ["How do you know retrieval is the problem?", "Measure it alone: is the right chunk in the top k? Check that before blaming the model."]
+  ]],
+  evals: ['Evals', [
+    ["Why write evals before prompts?", "Without a test set you can't tell if a prompt change helped or just felt better."],
+    ["What is LLM-as-judge?", "A model grading outputs against a rubric. Check it against human labels before you trust it."],
+    ["How many eval cases do you need to start?", "Even 20 to 50 real cases catch most regressions. Grow the set from production failures."],
+    ["What is pass@k?", "The chance that at least one of k samples solves the task. Common for code benchmarks."],
+    ["Why aren't public benchmarks enough?", "They leak into training data and rarely look like your users. Your own eval set is the one that counts."],
+    ["What is a golden dataset?", "Inputs with known good outputs, frozen so every model and prompt version is scored on the same ground."],
+    ["Why trace every LLM call?", "Logged prompts, tool calls and outputs let you replay a failure and turn it into a new eval case."],
+    ["What is SWE-bench?", "Real GitHub issues as a benchmark: the model must write a patch that makes the repo's tests pass."]
+  ]],
+  agents: ['Agents', [
+    ["What makes something an agent?", "A model in a loop: it picks a tool, reads the result and decides the next step until the task is done."],
+    ["Why do tool descriptions matter so much?", "The model only knows a tool by its name, description and schema. Vague docs mean wrong calls."],
+    ["What is the ReAct pattern?", "Reason, act, observe, repeat: thinking steps interleaved with tool calls. From a 2022 paper."],
+    ["Why should agent tools be idempotent?", "Agents retry. A tool that is safe to call twice can't double book or double charge."],
+    ["Workflow or agent?", "If you can draw the steps in advance, a fixed workflow is cheaper and more reliable. Use an agent when you can't."],
+    ["How do agents remember across sessions?", "They write notes to files or a database and read them back, because the context window starts empty."],
+    ["What is a subagent?", "A helper with a fresh context for one sub-task. It returns a summary so the main context stays clean."],
+    ["What is human in the loop?", "Pausing before an action that can't be undone, like sending money or email, for a person to approve."]
+  ]],
+  infer: ['Inference', [
+    ["What is the KV cache?", "Stored attention keys and values for earlier tokens, so each new token doesn't recompute the whole prompt."],
+    ["Why is output slower than input?", "Input tokens are processed in parallel. Output tokens come one at a time, each waiting on the last."],
+    ["What is speculative decoding?", "A small model drafts a few tokens and the big model checks them in one pass, with the big model's quality."],
+    ["What is time to first token?", "The wait before text starts streaming. Users feel it more than total time, so stream when you can."],
+    ["What is continuous batching?", "Running many requests through the GPU together, swapping finished ones out mid-flight."],
+    ["Why route between models?", "Send easy requests to a small, cheap model and hard ones to a big one. Most traffic is usually easy."],
+    ["What is PagedAttention?", "vLLM's trick: store the KV cache in small pages like virtual memory, so far less GPU memory is wasted."],
+    ["Is token generation compute or memory bound?", "Usually memory bandwidth: the weights are read again for every token generated."]
+  ]],
+  train: ['Fine-tuning', [
+    ["When should you fine-tune?", "After prompting and retrieval stall. Fine-tuning shines at style, format and narrow tasks, less at adding facts."],
+    ["What is LoRA?", "Training small low-rank matrices beside frozen weights, so only a tiny fraction of parameters change."],
+    ["What is QLoRA?", "LoRA on a 4-bit quantized base model. It put fine-tuning big models within reach of a single GPU."],
+    ["What is RLHF?", "People rank answers, a reward model learns their taste, and the LLM is tuned toward it."],
+    ["What is DPO?", "Direct Preference Optimization: learn from better and worse answer pairs without a separate reward model."],
+    ["What is distillation?", "Training a small model on a big model's outputs, keeping much of the quality at a fraction of the cost."],
+    ["What is catastrophic forgetting?", "Tuning hard on new data can wipe skills the model had. Mixing in general data helps."],
+    ["How much data does a fine-tune need?", "Often a few hundred to a few thousand clean examples. Quality beats volume."]
+  ]],
+  safety: ['Guardrails', [
+    ["What is prompt injection?", "Text in a web page, email or file that tries to give the model new orders. Treat fetched content as data."],
+    ["Why least privilege for agents?", "An agent with only the tools and scopes it needs can do less damage when it is tricked."],
+    ["What is a hallucination?", "A fluent answer that isn't grounded in fact. Retrieval and citations make them easier to catch."],
+    ["Why validate model output?", "Treat it like user input: parse and check it before it touches SQL, a shell or HTML."],
+    ["What is the lethal trifecta?", "Private data, untrusted content and a way to send data out. An agent with all three can be tricked into leaking."],
+    ["What is a jailbreak?", "A prompt built to get around a model's safety training, through role play, encoding and similar tricks."],
+    ["Why rate limit LLM endpoints?", "Every call costs money. Abuse can run up a bill fast, so cap usage per user."],
+    ["What is PII redaction?", "Masking names, emails and numbers before text reaches the model or your logs."]
+  ]],
+  models: ['Model internals', [
+    ["What does attention do?", "Lets each token weigh every other token in the context when building its meaning."],
+    ["Why do context windows have limits?", "Standard attention cost grows with the square of the sequence length."],
+    ["What is a Mixture of Experts?", "Each token goes through only a few expert sub-networks, so the model runs faster than its total size suggests."],
+    ["What is a scaling law?", "Loss falls predictably as parameters, data and compute grow together. Chinchilla showed many models were short on data."],
+    ["What are logits?", "Raw scores for every token in the vocabulary, before softmax turns them into probabilities."],
+    ["Why do models struggle to count letters?", "They see tokens, not letters. “strawberry” is only a few tokens to them."],
+    ["What is a reasoning model?", "A model trained, often with RL, to think at length before answering, trading time for accuracy."],
+    ["What does multimodal mean?", "One model that takes images, audio or video alongside text, all mapped into the same token space."]
+  ]]
+};
+const T = { car: 'Car tech', ai: 'AI', fin: 'Finance', sys: 'Backend', space: 'Space', cat: 'Cats', retro: 'Retro tech', cube: 'Cubing', body: 'Training' };
+const F = {
+  car: [
+    ["Could an F1 car drive upside down?", "In theory, yes. At high speed its wings press down with more force than the car weighs."],
+    ["Why are F1 dry tyres completely smooth?", "Slicks put the most rubber on the road. Grooves only help when there is water to push away."],
+    ["How fast does a turbocharger spin?", "A road car's turbo can pass 200,000 rpm, spun by exhaust gas the engine would otherwise throw away."],
+    ["How do hybrids charge while braking?", "Regenerative braking runs the electric motor as a generator, turning speed back into battery charge."],
+    ["What is ABS doing when the pedal buzzes?", "Releasing and reapplying the brakes many times a second, so the wheels never lock and you can still steer."],
+    ["Why do F1 cars throw sparks?", "Titanium skid blocks under the floor scrape the track when the car bottoms out at speed."],
+    ["How hot do F1 brakes get?", "Carbon discs can pass 1,000°C in one heavy stop. That orange glow is the brakes doing their job."],
+    ["What replaced DRS in 2026?", "Active aero. Every car's front and rear wings now flatten on straights, and an electric boost helps with overtakes."]
+  ],
+  ai: [
+    ["What does the T in GPT stand for?", "Transformer, the architecture Google researchers introduced in 2017 in “Attention Is All You Need”."],
+    ["How do language models read text?", "In tokens, small chunks of characters. In English one token is about four characters on average."],
+    ["What does temperature change in an LLM?", "How random the next word pick is. Near 0 the model plays it safe, higher values get more varied."],
+    ["What is RAG?", "Retrieval augmented generation: fetch the relevant documents first, then have the model answer with them in front of it."],
+    ["What are embeddings?", "Lists of numbers where similar meanings sit close together, so search can work by meaning, not exact words."],
+    ["What is MCP?", "The Model Context Protocol, an open standard Anthropic released in 2024 for plugging AI apps into tools and data."],
+    ["When did AI beat a Go master?", "In 2016 DeepMind's AlphaGo beat Lee Sedol 4 to 1, years before many experts expected."],
+    ["What is quantization?", "Storing model weights in fewer bits, say 4 instead of 16, so big models fit on smaller hardware."]
+  ],
+  fin: [
+    ["How long does money take to double?", "Use the Rule of 72: divide 72 by the yearly return. At 8% it takes about 9 years."],
+    ["What does SIP stand for?", "Systematic Investment Plan: a fixed amount every month, so you buy more units when prices dip."],
+    ["What does 6% inflation do to cash?", "Halves its buying power in about 12 years. The Rule of 72, working against you."],
+    ["Do most fund managers beat the index?", "Rarely. S&P's SPIVA reports find most active US large-cap funds trail the S&P 500 over 10 to 15 years."],
+    ["Where was the first stock exchange?", "Amsterdam, around 1602, so people could trade shares of the Dutch East India Company."],
+    ["How big is UPI?", "India's UPI, launched in 2016, now carries well over ten billion payments a month."],
+    ["What is an emergency fund?", "Three to six months of expenses kept in cash, so a surprise bill never forces you to sell investments."],
+    ["Why does compounding feel slow, then fast?", "Growth builds on growth. At 10% a year money doubles in about 7 years, and is up about 17x in 30."]
+  ],
+  sys: [
+    ["Why do distributed locks need fence tokens?", "A paused client can wake up holding an expired lease. A rising token lets storage reject its stale write."],
+    ["What does the CAP theorem say?", "When the network splits, a distributed system has to choose: stay consistent or stay available."],
+    ["What is an idempotency key?", "A unique id sent with a request, so a retried payment is charged once, not twice."],
+    ["Why add jitter to retries?", "Random delays stop thousands of clients retrying in lockstep and knocking a recovering server over again."],
+    ["How slow is the network next to RAM?", "Reading memory takes about 100 ns. A California to Europe round trip, about 150 ms, is over a million times longer."],
+    ["Why can one slow Redis command hurt everyone?", "Redis runs commands one at a time on a single thread, so a big KEYS scan blocks every other client."],
+    ["What is a Bloom filter?", "A tiny bit array that answers “definitely not here” or “probably here”. It never gives a false no."],
+    ["What is back pressure?", "A slow consumer telling producers to ease off, instead of letting a queue grow until memory runs out."]
+  ],
+  space: [
+    ["Which is longer on Venus, a day or a year?", "The day. Venus spins once every 243 Earth days but goes round the Sun in 225."],
+    ["How old is the sunlight you see?", "About 8 minutes 20 seconds. That is how long light takes to cross 150 million km."],
+    ["Why does GPS need relativity?", "Satellite clocks drift about 38 microseconds a day. Left alone, positions would be kilometres off within a day."],
+    ["How heavy is a neutron star?", "A teaspoon of one would weigh about a billion tonnes on Earth."],
+    ["Is there sound in space?", "No air, so no sound. Astronauts on a spacewalk talk to each other by radio."],
+    ["How long is a drive to the Moon?", "At 100 km/h, nonstop, about 160 days for the 384,000 km."],
+    ["How many Earths fit inside the Sun?", "About 1.3 million."],
+    ["How fast does the ISS move?", "About 28,000 km/h. It laps Earth every 90 minutes or so, so the crew sees about 16 sunrises a day."]
+  ],
+  cat: [
+    ["How much do cats sleep?", "12 to 16 hours a day. Stella treats that as a minimum."],
+    ["Why do cats land on their feet?", "The righting reflex: mid-fall they twist the front half, then the back. Kittens have it by about 7 weeks."],
+    ["What frequency is a purr?", "Roughly 25 to 150 Hz, a range some researchers link to healing bone and tissue."],
+    ["Who are cats meowing at?", "Mostly people. Adult cats rarely meow at each other."],
+    ["What are whiskers for?", "Measuring gaps. They span about the width of the cat's body and feel tiny air movements in the dark."],
+    ["Can cats taste sugar?", "No. Cats lack a working sweet taste receptor, so dessert does nothing for them."],
+    ["Why do cats knock things off desks?", "Curiosity and hunting practice: a bat tests whether something is prey. It also gets your attention."],
+    ["How high can a cat jump?", "Up to about five or six times its own height in a single leap."]
+  ],
+  retro: [
+    ["Where did the word “bug” come from?", "In 1947 the Harvard Mark II team taped a real moth into their log as the “first actual case of bug being found”."],
+    ["How much memory flew Apollo 11 to the Moon?", "Its guidance computer had about 4 KB of RAM and 72 KB of woven rope memory."],
+    ["What breaks in 2038?", "32-bit Unix time, counting seconds since 1 Jan 1970, runs out on 19 Jan 2038."],
+    ["How long did Git take to build?", "Linus Torvalds had a working first version in about 10 days in April 2005."],
+    ["Why is Python called Python?", "Guido van Rossum named it after Monty Python's Flying Circus, not the snake."],
+    ["How long did JavaScript take?", "Brendan Eich wrote the first version in 10 days in May 1995."],
+    ["What was the first web page about?", "The web itself. Tim Berners-Lee's info.cern.ch page explained how to use it."],
+    ["Why is QWERTY laid out so oddly?", "It comes from 1870s typewriters. The usual story: splitting common letter pairs kept the typebars from jamming."]
+  ],
+  cube: [
+    ["How many positions does a 3x3 cube have?", "About 43 quintillion: 43,252,003,274,489,856,000."],
+    ["What is God's number?", "20. In 2010 researchers proved every scramble can be solved in 20 moves or fewer."],
+    ["How fast is the 3x3 world record?", "About 3 seconds, quicker than most people can read the scramble."],
+    ["What is CFOP?", "Cross, F2L, OLL, PLL: the four stages most fast solvers use. Full OLL and PLL is 78 algorithms."],
+    ["Who invented the cube?", "Ernő Rubik, a Hungarian architecture professor, in 1974. His first solve took him about a month."],
+    ["What are finger tricks?", "Turning layers with fingertips instead of wrists. Top solvers pass 10 turns a second."],
+    ["Can you solve one blindfolded?", "Yes. You memorise the whole cube, put the blindfold on, then solve from memory. Records are under 15 seconds."],
+    ["Why lube a cube?", "Silicone lube cuts friction, so layers turn fast and still catch when slightly out of line."]
+  ],
+  body: [
+    ["When do muscles actually grow?", "During recovery. Training is the signal, and sleep and protein do the building."],
+    ["What is the 80/20 rule for running?", "Elite runners do about 80% of their training at an easy, chatty pace and only 20% hard."],
+    ["What is progressive overload?", "Adding a little weight, reps or sets over time. Same workout forever, same body forever."],
+    ["How much protein do lifters need?", "Studies point to about 1.6 g per kg of body weight a day for muscle gain."],
+    ["Why do morning runs feel harder?", "Body temperature is lowest early in the day, so muscles start stiff. A longer warm-up helps."],
+    ["Does stretching before lifting prevent injury?", "Long static stretches don't seem to. A dynamic warm-up and a few lighter sets work better."],
+    ["What is VO2 max?", "The most oxygen your body can use in a minute, and one of the strongest predictors of long-term health."],
+    ["How much does sleep matter for fat loss?", "A lot. In one study, dieters on short sleep lost less fat and more muscle on the same diet."]
+  ]
+};
+const N = 8, end = $('#dend');
+const TICK = '<svg viewBox="0 0 7 7" fill="currentColor" aria-hidden="true"><path d="M6 1h1v1H6zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3zM2 5h1v1H2zM1 4h1v1H1zM0 3h1v1H0z"/></svg>';
+const dayNo = (d = new Date()) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+const hash = s => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261);
+const rng = s => () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const shuf = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* the same deck for everyone on a given day: six AI engineering topics, one wildcard, and one fresh card.
+   Each topic walks its whole list before it repeats. */
+const WILD = Object.keys(F).flatMap(k => F[k].map(f => [k, f]));
+function walk(list, key, day){ const L = list.length, order = shuf([...Array(L).keys()], rng(hash(key) + Math.floor(day / L))); return list[order[day % L]]; }
+function pick(day){
+  const ks = shuf(Object.keys(AI), rng(day * 7919)).slice(0, 7);
+  const ai = ks.map(k => [k, AI[k][0], walk(AI[k][1], k, day)]);
+  const [wk, wf] = walk(WILD, 'wild', day);
+  return [...ai, [wk, T[wk] + ' · wildcard', wf]];
+}
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let day, got;
+
+function dissolve(el, swap){
+  if (REDUCED){ swap(); return; }
+  const P = 10, W = Math.ceil(el.offsetWidth / P), H = Math.ceil(el.offsetHeight / P);
+  const cv = document.createElement('canvas'); cv.className = 'dz'; cv.width = W; cv.height = H; cv.setAttribute('aria-hidden', 'true'); el.append(cv);
+  const g = cv.getContext('2d'), cs = getComputedStyle(el), A = cs.getPropertyValue('--accent').trim(), B = cs.getPropertyValue('--fg').trim();
+  const cells = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) cells.push([x, y, Math.random() < .14 ? B : A, Math.random(), Math.random()]);
+  const inn = [...cells].sort((a, b) => a[3] - b[3]), out = [...cells].sort((a, b) => a[4] - b[4]);
+  const T = 190; let t0 = performance.now(), phase = 0;
+  (function f(now){
+    const k = Math.min(1, (now - t0) / T), list = phase ? out : inn, n = Math.floor(k * list.length);
+    g.clearRect(0, 0, W, H);
+    for (let i = phase ? n : 0; i < (phase ? list.length : n); i++){ const c = list[i]; g.fillStyle = c[2]; g.fillRect(c[0], c[1], 1, 1); }
+    if (k < 1) return requestAnimationFrame(f);
+    if (!phase){ swap(); phase = 1; t0 = performance.now(); requestAnimationFrame(f); } else cv.remove();
+  })(t0);
+}
+function show(c, quiet){
+  c.classList.add('on');
+  const a = c.querySelector('.ans'); a.hidden = false; c.querySelector('.rev').setAttribute('aria-expanded', 'true');
+  if (!quiet){ a.tabIndex = -1; a.focus({ preventScroll: true }); }
+}
+function reveal(c){
+  if (c.classList.contains('on')) return;
+  dissolve(c, () => show(c));
+  got.add(+c.dataset.i); keep('deck', { day, got: [...got] }); count(true);
+}
+function left(){
+  const m = new Date(); m.setHours(24, 0, 0, 0);
+  const s = Math.max(60, Math.round((m - Date.now()) / 1000)), h = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60);
+  return h ? `${h}h ${mm}m` : `${mm}m`;
+}
+function count(fresh){
+  const n = got.size, all = n === N;
+  $('#dctxt').textContent = `${n}/${N} learned`;
+  [...$('.dpips').children].forEach((p, i) => p.classList.toggle('on', i < n));
+  let st = load('deckStreak', { last: 0, n: 0 });
+  if (all && fresh && st.last !== day){ st = { last: day, n: st.last === day - 1 ? st.n + 1 : 1 }; keep('deckStreak', st); }
+  const live = st.last === day || st.last === day - 1 ? st.n : 0;
+  const paint = () => {
+    $('#dendbig').textContent = `${n}/${N}`;
+    $('#dendtxt').textContent = all ? 'Ball knowledge: maxed for today.' : n ? `${N - n} to go. Keep flipping.` : 'Flip all eight to max out your ball knowledge.';
+    $('#dstreak').textContent = live > 1 ? `${live} day streak.` : '';
+  };
+  if (all && fresh) dissolve(end, paint); else paint();
+}
+function clock(){
+  $('#dmeta').textContent = `What I'm studying to be a sharper AI engineer in 2027. New deck in ${left()}.`;
+  $('#dleft').textContent = `New cards in ${left()}.`;
+}
+function card(i, k, label, q, a, link){
+  const c = document.createElement('article'); c.className = 'dcard'; c.dataset.i = i; c.setAttribute('aria-labelledby', `dq${i}`);
+  c.innerHTML = `<p class="dtop">${pxIcon(k)}<span>${label}</span><span class="no">${String(i + 1).padStart(2, '0')}/0${N}</span></p><h3 id="dq${i}"></h3><p class="ans" id="da${i}" hidden></p><button class="btn sm rev" type="button" aria-controls="da${i}" aria-expanded="false">reveal <span aria-hidden="true">›</span></button><p class="got">${TICK}<span>learned</span></p>`;
+  c.querySelector('h3').textContent = q; c.querySelector('.ans').textContent = a;
+  if (link){ const l = document.createElement('a'); l.href = link[0]; l.target = '_blank'; l.rel = 'noopener'; l.textContent = link[1]; c.querySelector('.ans').append(' ', l); }
+  c.querySelector('.rev').addEventListener('click', () => reveal(c));
+  if (got.has(i)) show(c, true);
+  return c;
+}
+function build(){
+  day = dayNo(); const s = load('deck', {}); got = new Set(s.day === day ? s.got : []);
+  deck.querySelectorAll('.dcard:not(#dend)').forEach(c => c.remove());
+  pick(day).forEach(([k, label, [q, a]], i) => deck.insertBefore(card(i, k, label, q, a), end));
+  /* the end card was snapped first, so the strip would open on it: start at card one */
+  deck.style.scrollBehavior = 'auto'; deck.scrollLeft = 0; deck.style.scrollBehavior = '';
+  count(); clock(); fresh();
+}
+/* the fresh card: today's most upvoted paper on Hugging Face (free, no key), Hacker News as a backup.
+   One fetch a day per visitor, cached; if both fail the deck keeps its seventh topic card. */
+const cut = (s, n) => { s = s.replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; s = s.slice(0, n); return s.slice(0, s.lastIndexOf(' ')).replace(/[,;:.]$/, '') + '…'; };
+const get = (u, ms = 5000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(u, { signal: c.signal }).then(r => { clearTimeout(t); if (!r.ok) throw 0; return r.json(); }); };
+async function live(){
+  try {
+    const d = await get('https://huggingface.co/api/daily_papers?limit=20');
+    const p = d.map(x => x.paper || x).filter(x => x && x.id && x.title).sort((a, b) => (b.upvotes || 0) - (a.upvotes || 0))[0];
+    if (p) return { q: cut(p.title, 110), a: cut(p.ai_summary || p.summary || '', 140), u: 'https://huggingface.co/papers/' + p.id, l: 'paper on Hugging Face ↗', src: 'Hugging Face' };
+  } catch {}
+  try {
+    const since = Math.floor(Date.now() / 1000) - 3 * 86400;
+    const d = await get(`https://hn.algolia.com/api/v1/search?query=LLM&tags=story&numericFilters=created_at_i>${since},points>50&hitsPerPage=1`);
+    const h = d.hits && d.hits[0];
+    if (h) return { q: cut(h.title, 110), a: `The AI story most talked about on Hacker News this week, with ${h.points} points.`, u: `https://news.ycombinator.com/item?id=${h.objectID}`, l: 'thread on Hacker News ↗', src: 'Hacker News' };
+  } catch {}
+  return null;
+}
+async function fresh(){
+  const d0 = day; let c = load('deckLive', {});
+  if (c.day !== day){ const x = await live(); if (!x || d0 !== day) return; c = { day, x }; keep('deckLive', c); }
+  const old = deck.querySelector('.dcard[data-i="0"]'); if (!old || old.classList.contains('on')) return;
+  const n = card(0, 'fresh', 'Fresh today', c.x.q, c.x.a, [c.x.u, c.x.l]); n.classList.add('dfresh');
+  old.replaceWith(n);
+}
+$('.dpips').append(...Array.from({ length: N }, () => document.createElement('i')));
+
+/* strip: arrows, and a gentle auto advance while the deck is on screen and nobody is touching it */
+const step = () => { const c = deck.querySelector('.dcard'); return c.offsetWidth + parseFloat(getComputedStyle(deck).columnGap || 16); };
+const go = dir => {
+  const max = deck.scrollWidth - deck.clientWidth;
+  let x = deck.scrollLeft + dir * step();
+  if (x > max + 4) x = 0; else if (x < -4) x = max;
+  deck.scrollTo({ left: x, behavior: REDUCED ? 'auto' : 'smooth' });
+};
+deck.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft'){ e.preventDefault(); hold = Date.now() + 10000; go(e.key === 'ArrowRight' ? 1 : -1); } });
+$('#dprev').addEventListener('click', () => { hold = Date.now() + 10000; go(-1); });
+$('#dnxt').addEventListener('click', () => { hold = Date.now() + 10000; go(1); });
+let hold = 0, seen = false, over = false;
+['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(ev => deck.addEventListener(ev, () => { hold = Date.now() + 10000; }, { passive: true }));
+deck.addEventListener('pointerenter', () => { over = true; }); deck.addEventListener('pointerleave', () => { over = false; });
+new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .5 }).observe(deck);
+if (!REDUCED) setInterval(() => { if (seen && !over && !document.hidden && Date.now() > hold) go(1); }, 5000);
+setInterval(() => { if (dayNo() !== day) build(); else clock(); }, 30000);
+build();
 }
 }
 
