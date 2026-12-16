@@ -12,10 +12,14 @@ const nextConfig = {
     unoptimized: true,
   },
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/stella/index.html" }] };
+    return { beforeFiles: [{ source: "/", destination: "/stella/index.html" }, { source: "/me", destination: "/me/index.html" }] };
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/me/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      { source: "/me", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    ];
   },
 };
 
