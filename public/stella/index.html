@@ -747,6 +747,73 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
   html .proj.wide>.demo{grid-column:2;grid-row:1/-1;align-self:end;margin-top:36px}
   .proj.wide>.golinks{align-self:end}
 }
+
+/* ===== games level-up (micro animations, Lights out, badge) ===== */
+@keyframes popIn{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.25);opacity:1}100%{transform:none}}
+@keyframes logIn{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+@keyframes flipY{0%{transform:perspective(220px) rotateY(0)}50%{transform:perspective(220px) rotateY(90deg) scale(.9)}100%{transform:perspective(220px) rotateY(0)}}
+@keyframes wave{0%,100%{transform:none}40%{transform:translateY(-6px) scale(1.08)}}
+@keyframes ringOk{0%{box-shadow:0 0 0 0 var(--ok)}100%{box-shadow:0 0 0 10px transparent}}
+@keyframes turn{from{transform:perspective(260px) rotateY(-90deg)}to{transform:perspective(260px) rotateY(0)}}
+@keyframes nope{0%,100%{transform:none}20%{transform:translateX(-4px) rotate(-2deg)}40%{transform:translateX(4px) rotate(2deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes got{0%{transform:none}45%{transform:scale(1.14)}100%{transform:none}}
+@keyframes bump{0%,100%{transform:none}35%{transform:scale(1.08)}}
+@keyframes shine{from{background-position:-60px 0}to{background-position:120px 0}}
+.dlog.win{animation:logIn .35s var(--out)}
+.dlog.win::before{display:inline-block;margin-right:.5ch;animation:popIn .4s var(--out) .1s both}
+.face button.fl{animation:flipY .26s var(--out) var(--d,0ms)}
+.face.solved button{animation:wave .5s var(--out) calc(var(--w)*60ms)}
+.face.solved{animation:ringOk .8s var(--out) .3s}
+.mem button.up{animation:turn .22s var(--out)}
+.mem button.dn{animation:turn .22s var(--out)}
+.mem button.no{animation:nope .38s linear}
+.mem button.got{animation:got .42s var(--out)}
+.mem button.got::before{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;background:var(--ok);animation:popIn .3s var(--out) .15s both}
+.mem button{position:relative}
+.gprog i.new{animation:popIn .45s var(--out)}
+.gbtn.bump{animation:bump .4s var(--out)}
+.ftok{position:fixed;left:0;top:0;z-index:70;width:21px;height:15px;pointer-events:none;image-rendering:pixelated}
+/* Lights out */
+.play.wide{grid-column:1/-1;grid-template-columns:1fr auto}
+.f1{display:grid;justify-items:center;gap:10px;padding:14px 16px;background:var(--ink-850);border-radius:8px;min-width:260px}
+.gantry{display:flex;gap:8px;padding:8px 10px;background:#0b0a09;border-radius:6px;box-shadow:inset 0 -3px 0 #000}
+.gantry .col{display:grid;gap:5px;padding:5px;background:#1d1b18;border-radius:4px}
+.gantry i{width:22px;height:22px;border-radius:50%;background:#3a1512;box-shadow:inset 0 -2px 0 rgba(0,0,0,.45);transition:background .06s,box-shadow .06s}
+.gantry .col.on i{background:#ff3b2f;box-shadow:0 0 10px 2px rgba(255,59,47,.65),inset 0 -2px 0 rgba(0,0,0,.25);animation:popIn .22s var(--out)}
+.gantry.jump .col i{background:#ffb347;box-shadow:0 0 10px 2px rgba(255,179,71,.6)}
+.gantry.jump{animation:nope .38s linear}
+.play .f1ms{margin:0;font:500 13px var(--mono);color:#a9a28c}.play .f1ms b{font:600 22px var(--pix);color:#ece7da;display:inline-block;min-width:3.2ch;text-align:right}
+.play .f1ms.fast b{color:var(--amber-300);animation:popIn .4s var(--out)}
+.f1tap{min-width:200px;min-height:48px;justify-content:center}
+.f1best{margin:6px 0 0;font-size:13px;color:var(--mute)}.f1best:empty{display:none}
+@media (max-width:860px){.play.wide{grid-template-columns:1fr}}
+@media (max-width:520px){.f1{min-width:0;width:100%;box-sizing:border-box}.gantry{gap:5px;padding:6px}.gantry i{width:18px;height:18px}.f1tap{width:100%}}
+/* all done: a card under the games button that flies into it and leaves a badge */
+.win7{left:auto;right:var(--w7r,16px);top:var(--w7t,76px);bottom:auto;width:min(380px,calc(100vw - 24px));grid-template-columns:auto 1fr;transform:translateY(-10px) scale(.96);transform-origin:top right;box-shadow:4px 4px 0 var(--accent);overflow:hidden}
+.win7.on{transform:none}
+.win7 h2{font-size:19px}
+@media (max-width:860px){.win7 .btn{min-height:44px}}
+.w7bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--accent);transform-origin:left;transform:scaleX(1)}
+.win7.on .w7bar{transition:transform var(--w7ms,8000ms) linear;transform:scaleX(0)}
+.win7.hold .w7bar{transition:none;transform:scaleX(1)}
+.gbtn.champ{border-color:var(--amber-400);background:linear-gradient(100deg,transparent 30%,color-mix(in srgb,var(--amber-300) 35%,transparent) 50%,transparent 70%) no-repeat,color-mix(in srgb,var(--amber-400) 14%,var(--bg2));background-size:60px 100%,auto}
+.gbtn.champ.shine{animation:shine .9s linear 2}
+.gbtn.champ b{color:var(--fg)}
+.gbtn .tro{display:none;width:19px;height:19px}
+.gbtn.champ .tro{display:block;animation:popIn .5s var(--out)}
+.gbtn.champ #gpaw{display:none}
+.sm-grow .tro{display:none;width:21px;height:21px}
+.sm-grow.champ .tro{display:block}.sm-grow.champ .paw{display:none}.sm-grow.champ{border-color:var(--amber-400)}
+.gwin{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.gwin .tro{grid-row:1/3;width:44px;height:44px}
+.gwin .btn{grid-column:1/-1;justify-self:start}
+.gwin p{margin:0}
+.cchamp{display:flex;align-items:center;gap:10px;margin:12px 0 16px;padding:10px 12px;border:1px dashed var(--amber-400);border-radius:6px;font-size:13.5px;color:var(--fg)}
+.cchamp[hidden]{display:none}
+.cchamp .tro{width:26px;height:26px;flex:none}
+#crown{position:absolute;left:0;top:0;width:21px;height:15px;display:none;pointer-events:none;image-rendering:pixelated}
+html.champ #crown{display:block}
+@media (prefers-reduced-motion:reduce){.dlog.win,.dlog.win::before,.face button.fl,.face.solved button,.face.solved,.mem button.up,.mem button.dn,.mem button.no,.mem button.got,.mem button.got::before,.gprog i.new,.gbtn.bump,.gantry .col.on i,.gantry.jump,.play .f1ms.fast b,.gbtn.champ.shine,.gbtn.champ .tro{animation:none}.win7.on .w7bar{transition:none}}
 </style>
 </head>
 <body>
@@ -755,7 +822,7 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
 <header class="top">
   <a class="brand" href="#hero" aria-label="Omkar Jawalikar, back to top">omkar<i class="fp" aria-hidden="true"></i></a>
   <nav class="nav" aria-label="Sections"><a href="#projects" data-s="projects">projects</a><a href="#work" data-s="work">work</a><a href="#learn" data-s="learn">education</a><a href="#beyond" data-s="beyond">beyond</a><a href="#contact" data-s="contact">contact</a></nav>
-  <button class="gbtn" id="gbtn" type="button" aria-controls="gpop" aria-expanded="false"><canvas id="gpaw" width="7" height="5" aria-hidden="true"></canvas><span>games</span> <b id="gcount">0/8</b><i class="sr"> played, open the list</i></button>
+  <button class="gbtn" id="gbtn" type="button" aria-controls="gpop" aria-expanded="false"><canvas id="gpaw" width="7" height="5" aria-hidden="true"></canvas><canvas class="tro" width="13" height="13" aria-hidden="true"></canvas><span>games</span> <b id="gcount">0/9</b><i class="sr"> played, open the list</i></button>
   <button class="tbtn" id="tbtn" type="button" aria-label="Switch between light and dark"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></button>
   <button class="tbtn mbtn" id="mbtn" type="button" aria-expanded="false" aria-controls="smenu" aria-label="Open menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
@@ -769,7 +836,7 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
     <nav class="sm-pane sm-main" id="smmain" aria-label="Menu">
       <div class="sm-bar"><span></span><button class="tbtn" type="button" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <a href="#projects" style="--k:0">projects</a><a href="#work" style="--k:1">work</a><a href="#learn" style="--k:2">education</a><a href="#beyond" style="--k:3">beyond</a><a href="#contact" style="--k:4">contact</a>
-      <button class="sm-grow" id="smgames" type="button" style="--k:5"><canvas class="paw" width="7" height="5" aria-hidden="true"></canvas><span class="t">Stella's games</span><b class="gcnt">0/8</b><span class="arr" aria-hidden="true">›</span><span class="gprog" aria-hidden="true"></span><i class="sr"> played, open the list</i></button>
+      <button class="sm-grow" id="smgames" type="button" style="--k:5"><canvas class="paw" width="7" height="5" aria-hidden="true"></canvas><canvas class="tro" width="13" height="13" aria-hidden="true"></canvas><span class="t">Stella's games</span><b class="gcnt">0/9</b><span class="arr" aria-hidden="true">›</span><span class="gprog" aria-hidden="true"></span><i class="sr"> played, open the list</i></button>
       <div class="sm-more" style="--k:6"><a href="https://drive.google.com/file/d/1bSWwfai-umu7RCO4fpXjE_EykY1VE2AR/view?usp=drive_link" target="_blank" rel="noopener">resume ↗</a><a href="https://github.com/Falcon-J" target="_blank" rel="noopener">github ↗</a></div>
     </nav>
     <div class="sm-pane sm-gp" id="smgp" role="group" aria-labelledby="smgh">
@@ -894,6 +961,10 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
         <div><h3 id="b-mem"><svg  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M12 12v-2" /> <path d="M12 18v-2" /> <path d="M16 12v-2" /> <path d="M16 18v-2" /> <path d="M2 11h1.5" /> <path d="M20 18v-2" /> <path d="M20.5 11H22" /> <path d="M4 18v-2" /> <path d="M8 12v-2" /> <path d="M8 18v-2" /> <rect x="2" y="6" width="20" height="10" rx="2" /> </svg>Agent memory</h3><p>How AI agents remember across sessions. Agents need a good memory, so test yours: match the pairs.</p><button class="btn sm" type="button" id="memnew">shuffle</button><p class="dlog" id="memlog" aria-live="polite"></p></div>
         <div class="mem" id="mem" role="group" aria-label="Memory cards"></div>
       </article>
+      <article class="play wide" aria-labelledby="b-f1" id="f1card">
+        <div><h3 id="b-f1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="8" rx="2"/><circle cx="7.5" cy="8" r="1.5"/><circle cx="12" cy="8" r="1.5"/><circle cx="16.5" cy="8" r="1.5"/><path d="M12 12v8M8 20h8"/></svg>Lights out</h3><p>An F1 race starts on five red lights. When they go out, you go. Beat 350 ms without a jump start.</p><p class="f1best" id="f1best" aria-live="polite"></p><p class="dlog" id="f1log" aria-live="polite"></p></div>
+        <div class="f1"><div class="gantry" id="gantry" aria-hidden="true"><span class="col"><i></i><i></i></span><span class="col"><i></i><i></i></span><span class="col"><i></i><i></i></span><span class="col"><i></i><i></i></span><span class="col"><i></i><i></i></span></div><button class="btn pri f1tap" type="button" id="f1tap">start</button><p class="f1ms" id="f1ms" aria-hidden="true"><b>---</b> ms</p></div>
+      </article>
     </div>
     <p class="bl rv" style="--i:4"><span class="kick">Learning now</span></p>
     <div class="facts rvp" style="--i:5">
@@ -908,7 +979,7 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
     <p class="sub rv" style="--i:2">Have an idea, a hard problem or a role? I reply within a day.</p>
     <div class="ccard rv" style="--i:3">
       <div class="cmrow"><p class="cmail">omkarjawalikar04@gmail.com</p><button class="cico" type="button" data-copy="omkarjawalikar04@gmail.com" aria-label="Copy email address" title="Copy email address"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
-      <p class="cnote">The quickest way to reach me.</p>
+      <p class="cnote">The quickest way to reach me.</p><p class="cchamp" id="cchamp" hidden><canvas class="tro" width="13" height="13" aria-hidden="true"></canvas><span>You played all nine. When you write, tell me which one you would break first.</span></p>
       <div class="cact">
         <a class="btn pri" href="https://x.com/_OmkaRJ" target="_blank" rel="noopener">twitter <span aria-hidden="true">↗</span></a>
         <a class="btn" href="https://www.linkedin.com/in/omkar-jawalikar" target="_blank" rel="noopener" data-alt="connect ↗">linkedin <span aria-hidden="true">↗</span></a>
@@ -943,8 +1014,9 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
 </div>
 <div class="win7" id="win7" role="status" aria-labelledby="w7h" hidden>
   <canvas id="trophy" width="13" height="13" aria-hidden="true"></canvas>
-  <div class="w7txt"><p class="kick">achievement unlocked</p><h2 id="w7h">8/8. Stella is proud of you.</h2><p>Every game played. She did a little victory dance.</p></div>
-  <div class="w7act"><button class="btn pri sm" type="button" id="again">play again</button><button class="btn sm" type="button" id="w7close">close</button></div>
+  <div class="w7txt"><p class="kick">badge earned</p><h2 id="w7h">9/9. Stella is proud of you.</h2><p id="w7p">Every game played. The badge stays on the games button.</p></div>
+  <div class="w7act"><button class="btn pri sm" type="button" id="again">play again</button><button class="btn sm" type="button" id="w7close">keep exploring</button></div>
+  <i class="w7bar" aria-hidden="true"></i>
 </div>
 <dialog class="pest" id="pest" aria-labelledby="pesth" aria-describedby="pestb">
   <p class="k" id="pestk"></p><h2 id="pesth"></h2><p class="b" id="pestb"></p>
@@ -952,7 +1024,7 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
   <p class="slwake" id="pestwait" hidden><span>The site unlocks in <b id="pestsec">60</b>s</span><i aria-hidden="true"><b id="pestbar"></b></i></p>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
-<div id="stella" aria-hidden="true"><span class="say" id="say"></span><canvas id="cat"></canvas></div>
+<div id="stella" aria-hidden="true"><span class="say" id="say"></span><canvas id="cat"></canvas><canvas id="crown" width="7" height="5"></canvas></div>
 
 
 <script>
@@ -1170,7 +1242,7 @@ $$('[data-copy]').forEach(b => b.addEventListener('click', async () => {
 }));
 
 /* ---------- menu: games panel on desktop, a two-level sheet on phones and tablets ---------- */
-const HINT = { treat: ['desk', 'Drag a treat from the jar on the desk. Stella chases it.'], stale: ['stale', 'Try to make one agent overwrite another in Saathi.'], charge: ['charge', 'Try to pay twice in AtlasPay.'], call: ['call', 'Get a spam call through Suno.'], bowls: ['projects', 'Three food bowls are hidden on the way down.'], cube: ['b-cube', 'Turn every sticker orange.'], memory: ['b-mem', 'Match the pairs.'], wake: ['house', 'Put her to bed, then solve the word to wake her.'] };
+const HINT = { treat: ['desk', 'Drag a treat from the jar on the desk. Stella chases it.'], stale: ['stale', 'Try to make one agent overwrite another in Saathi.'], charge: ['charge', 'Try to pay twice in AtlasPay.'], call: ['call', 'Get a spam call through Suno.'], bowls: ['projects', 'Three food bowls are hidden on the way down.'], cube: ['b-cube', 'Turn every sticker orange.'], memory: ['b-mem', 'Match the pairs.'], f1: ['b-f1', 'Five red lights. Tap the moment they go out.'], wake: ['house', 'Put her to bed, then solve the word to wake her.'] };
 let showPlayed = false;
 function ring(href){   // the chosen game glows for a moment once the page lands on it
   const t = document.querySelector(href); if (!t) return;
@@ -1237,14 +1309,31 @@ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting
 $$('.rvp').forEach(g => [...g.children].forEach((c, k) => { c.classList.add('rv'); if (k % 2) c.classList.add('from-r'); c.style.setProperty('--i', k + 1); }));
 $$('.rv').forEach(n => io.observe(n));
 
-/* ---------- the eight games: progress ---------- */
-const GAMES = ['treat', 'stale', 'charge', 'call', 'bowls', 'cube', 'memory', 'wake'];
-const NAMES = { treat: 'Treat toss', stale: 'Stale write', charge: 'Charge twice', call: 'Spam call', bowls: 'Bowl hunt', cube: 'Cube face', memory: 'Agent memory', wake: 'Wake Stella' };
-let done = new Set();
-try { localStorage.removeItem('stella-games'); } catch (e) {}   // progress is per visit: every new visit starts at 0/8
+/* ---------- a paw token flies from the game you won to the games button ---------- */
+function flyToken(g){
+  const gb = $('#gbtn'); if (!gb) return;
+  const bump = () => { gb.classList.remove('bump'); void gb.offsetWidth; gb.classList.add('bump'); };
+  if (REDUCED) return bump();
+  const src = document.getElementById(HINT[g][0]); let r = src && src.getBoundingClientRect();
+  const box = src && (src.closest('.play, .demo, article') || src); if (box) r = box.getBoundingClientRect();
+  const on = r && r.bottom > 0 && r.top < innerHeight && r.height < innerHeight;
+  const x0 = on ? r.left + r.width / 2 : innerWidth / 2, y0 = on ? r.top + Math.min(r.height / 2, 80) : innerHeight * .6;
+  const t = gb.getBoundingClientRect(), x1 = t.left + 20, y1 = t.top + t.height / 2;
+  const c = document.createElement('canvas'); c.width = 7; c.height = 5; c.className = 'ftok'; c.setAttribute('aria-hidden', 'true');
+  px(c, PAW, { a: getComputedStyle(root).getPropertyValue('--accent').trim() }); document.body.append(c);
+  const mx = x0 + (x1 - x0) * .3 + (x1 > x0 ? -40 : 40), my = Math.max(90, y1 + (y0 - y1) * .3);
+  const at = (x, y, s, o) => ({ transform: `translate(${x - 10}px,${y - 7}px) scale(${s})`, opacity: o });
+  c.animate([at(x0, y0, .4, 0), at(x0, y0 - 10, 2.2, 1), at(mx, my, 1.8, 1), at(x1, y1, 1, .9)], { duration: 820, easing: 'cubic-bezier(.45,0,.3,1)' })
+    .finished.then(() => { c.remove(); bump(); });
+}
+/* ---------- the nine games: progress ---------- */
+const GAMES = ['treat', 'stale', 'charge', 'call', 'bowls', 'cube', 'memory', 'f1', 'wake'];
+const NAMES = { treat: 'Treat toss', stale: 'Stale write', charge: 'Charge twice', call: 'Spam call', bowls: 'Bowl hunt', cube: 'Cube face', memory: 'Agent memory', f1: 'Lights out', wake: 'Wake Stella' };
+let done = new Set(), lastN = 0; const T0 = Date.now(); let doneAt = 0;
+try { localStorage.removeItem('stella-games'); } catch (e) {}   // progress is per visit: every new visit starts at 0/9
 function renderGames(){
   const n = done.size, left = GAMES.filter(g => !done.has(g)), played = GAMES.filter(g => done.has(g));
-  const prog = GAMES.map((_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('');
+  const prog = GAMES.map((_, i) => `<i${i < n ? ` class="on${i === n - 1 && n > lastN ? ' new' : ''}"` : ''}></i>`).join('');
   const row = (g, ok) => `<li${ok ? ' class="done"' : ''}><a href="#${HINT[g][0]}" data-g="${g}"><span class="ck" aria-hidden="true"></span><span><b>${NAMES[g]}</b>${ok ? '<i class="sr">, played</i>' : `<small>${HINT[g][1]}</small>`}</span><span class="gr" aria-hidden="true">${ok ? 'again' : 'go'}</span></a></li>`;
   $$('.gcnt').forEach(c => c.textContent = n + '/' + GAMES.length);
   $$('.sm-grow .gprog').forEach(p => p.innerHTML = prog);
@@ -1253,8 +1342,9 @@ function renderGames(){
     const hadFocus = box.contains(document.activeElement) ? document.activeElement.getAttribute('href') || (document.activeElement.classList.contains('gfold') ? 'fold' : null) : null;
     box.innerHTML = `<p class="gsum"><span class="gprog" aria-hidden="true">${prog}</span><span>${n} of ${GAMES.length} played</span></p>` +
       (left.length ? `<p class="ggrp">left to play</p><ul class="gl">${left.map(g => row(g, false)).join('')}</ul>`
-        : `<div class="gwin"><p class="gwh">All eight played.</p><p>Stella is proud of you. She did a little victory dance.</p><button class="btn pri sm" type="button" data-again>play again</button></div>`) +
+        : `<div class="gwin"><canvas class="tro" width="13" height="13" aria-hidden="true"></canvas><p class="gwh">All nine played.</p><p>${took()}. Stella wears her crown for the rest of your visit.</p><button class="btn pri sm" type="button" data-again>play again</button></div>`) +
       (played.length ? `<button class="gfold" type="button" aria-expanded="${showPlayed}">played (${played.length})</button><ul class="gl"${showPlayed ? '' : ' hidden'}>${played.map(g => row(g, true)).join('')}</ul>` : '');
+    box.querySelectorAll('.tro').forEach(c => paintTro(c));
     if (hadFocus){ const f = hadFocus === 'fold' ? box.querySelector('.gfold') : box.querySelector(`a[href="${hadFocus}"]`); (f || box.querySelector('.gl a') || box.querySelector('[data-again]'))?.focus({ preventScroll: true }); }
   });
 }
@@ -1262,13 +1352,14 @@ document.addEventListener('click', e => {
   if (e.target.closest('.gfold')){ showPlayed = !showPlayed; renderGames(); }
   else if (e.target.closest('[data-again]')) $('#again').click();
 });
+function took(){ const s = Math.max(1, Math.round(((doneAt || Date.now()) - T0) / 1000)), m = s / 60 | 0; return `Took you ${m ? m + ' min ' : ''}${s % 60} s`; }
 function showGames(){
   if (window.rollCount) rollCount(done.size); else $('#gcount').textContent = done.size + '/' + GAMES.length;
-  renderGames();
+  renderGames(); lastN = done.size;
 }
 function win(g){
   const first = !done.has(g);
-  if (first){ done.add(g); showGames(); }
+  if (first){ done.add(g); if (done.size === GAMES.length) doneAt = Date.now(); showGames(); flyToken(g); }
   try { window.__onWin && window.__onWin(g); } catch (e) { console.warn('treat jar', e); }
   if (!first) return;
   if (done.size === GAMES.length) setTimeout(celebrate, 1300); else toast(NAMES[g] + ': done.');
@@ -1310,7 +1401,22 @@ function tick(now){
   const blink = st.anim === 'sit' && (now % 4200) < 140;
   const f = (blink ? SPRITES_BLINK : SPRITES)[st.anim][st.frame % frames.length];
   ctx.clearRect(0, 0, FW, FH); ctx.save(); if (st.face < 0){ ctx.translate(FW, 0); ctx.scale(-1, 1); } ctx.drawImage(f, 0, 0); ctx.restore();
+  if (root.classList.contains('champ')) crownOn(f);
   place(); requestAnimationFrame(tick);
+}
+/* the crown sits on the top of her head, wherever the frame puts it */
+const HEADS = new WeakMap(), crown = $('#crown');
+px(crown, ['y..y..y', 'yy.y.yy', 'yhyyyhy', 'yyyyyyy', 'ddddddd'], { y: '#ffb347', h: '#fff3c4', d: '#c77d1a' });
+function head(f){
+  if (HEADS.has(f)) return HEADS.get(f);
+  const d = f.getContext('2d').getImageData(0, 0, FW, FH).data; let hd = { x: FW * .75, y: 0 };
+  outer: for (let y = 0; y < FH; y++){ const xs = []; for (let x = FW / 2; x < FW; x++) if (d[(y * FW + x) * 4 + 3] > 0) xs.push(x); if (xs.length){ hd = { x: (xs[0] + xs[xs.length - 1]) / 2, y }; break outer; } }
+  HEADS.set(f, hd); return hd;
+}
+function crownOn(f){
+  const s = SC(), h = head(f), x = st.face < 0 ? FW - h.x : h.x;
+  crown.style.width = 7 * s + 'px'; crown.style.height = 5 * s + 'px';
+  crown.style.transform = `translate(${Math.round((x - 3.5) * s)}px,${Math.round((h.y - 4) * s)}px)`;
 }
 const moveP = m => new Promise(res => { st.move = { ...m, t0: performance.now(), res }; });
 async function walkTo(x){
@@ -1682,11 +1788,16 @@ $$('.bowl').forEach(b => b.addEventListener('click', () => {
   const face = $('#face'), log = $('#cubelog'), btns = [];
   let on = [];
   for (let i = 0; i < 9; i++){ const b = document.createElement('button'); b.type = 'button'; b.addEventListener('click', () => tap(i, true)); face.appendChild(b); btns.push(b); }
-  const draw = () => btns.forEach((b, i) => { b.classList.toggle('on', on[i]); b.setAttribute('aria-label', `Row ${(i / 3 | 0) + 1}, column ${i % 3 + 1}, ${on[i] ? 'orange' : 'white'}`); });
+  const paint = i => { const b = btns[i]; b.classList.toggle('on', on[i]); b.setAttribute('aria-label', `Row ${(i / 3 | 0) + 1}, column ${i % 3 + 1}, ${on[i] ? 'orange' : 'white'}`); };
+  const draw = () => btns.forEach((b, i) => { paint(i); b.style.setProperty('--w', (i / 3 | 0) + i % 3); });
   function flip(i){ const r = i / 3 | 0, c = i % 3; [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([y, x]) => { if (y >= 0 && y < 3 && x >= 0 && x < 3) on[y * 3 + x] = !on[y * 3 + x]; }); }
   function tap(i, user){
     if (user && face.classList.contains('solved')) return;
-    flip(i); draw();
+    flip(i);
+    if (!user || REDUCED) draw();
+    else { const r = i / 3 | 0, c = i % 3;   // the tapped sticker turns first, its neighbours a beat later
+      [[r, c, 0], [r - 1, c, 1], [r + 1, c, 1], [r, c - 1, 1], [r, c + 1, 1]].forEach(([y, x, d]) => { if (y < 0 || y > 2 || x < 0 || x > 2) return; const k = y * 3 + x, b = btns[k];
+        b.classList.remove('fl'); void b.offsetWidth; b.style.setProperty('--d', d * 70 + 'ms'); b.classList.add('fl'); setTimeout(() => paint(k), d * 70 + 130); }); }
     if (user && on.every(Boolean)){ face.classList.add('solved'); log.className = 'dlog win'; log.textContent = 'Solved.'; win('cube'); }
   }
   function scramble(){
@@ -1696,6 +1807,33 @@ $$('.bowl').forEach(b => b.addEventListener('click', () => {
   }
   $('#cubenew').addEventListener('click', scramble);
   scramble();
+})();
+
+/* ---------- game 8: lights out (F1 start reaction) ---------- */
+(() => {
+  const btn = $('#f1tap'), cols = $$('#gantry .col'), gan = $('#gantry'), ms = $('#f1ms'), log = $('#f1log'), bestEl = $('#f1best');
+  let state = 'idle', t0 = 0, timers = [], best = 0;
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+  const lights = n => cols.forEach((c, i) => c.classList.toggle('on', i < n));
+  function start(){
+    clear(); state = 'arm'; gan.classList.remove('jump'); ms.classList.remove('fast'); ms.querySelector('b').textContent = '---';
+    log.className = 'dlog'; log.textContent = 'Wait for the lights to go out.'; btn.textContent = 'wait for it'; lights(0);
+    const step = REDUCED ? 600 : 700;
+    for (let i = 1; i <= 5; i++) timers.push(setTimeout(() => lights(i), i * step));
+    timers.push(setTimeout(() => { lights(0); state = 'go'; t0 = performance.now(); btn.textContent = 'go!'; log.textContent = 'Lights out. Go!'; }, 5 * step + 500 + Math.random() * 1800));
+  }
+  function press(){
+    if (state === 'idle' || state === 'done') return start();
+    if (state === 'arm'){ clear(); state = 'done'; lights(5); gan.classList.add('jump'); log.className = 'dlog'; log.textContent = 'Jump start. The stewards saw that one.'; btn.textContent = 'try again'; say('too soon'); return; }
+    const t = Math.round(performance.now() - t0); state = 'done'; btn.textContent = 'again';
+    if (t < 100){ lights(5); gan.classList.add('jump'); log.className = 'dlog'; log.textContent = `${t} ms is faster than a human can react. That was a guess, so it counts as a jump start.`; return; }
+    ms.querySelector('b').textContent = t; ms.classList.remove('fast'); void ms.offsetWidth;
+    if (!best || t < best){ best = t; bestEl.textContent = `Your best: ${best} ms`; }
+    if (t <= 350){ ms.classList.add('fast'); log.className = 'dlog win'; log.textContent = `${t} ms. Clean start, you got away first.`; win('f1'); }
+    else { log.className = 'dlog'; log.textContent = `${t} ms. Good, but the pack got away. Beat 350.`; }
+  }
+  btn.addEventListener('pointerdown', e => { if (e.button === 0){ e.preventDefault(); press(); } });
+  btn.addEventListener('click', e => { if (e.detail === 0) press(); });   // keyboard (Enter, Space)
 })();
 
 /* ---------- game 6: agent memory (match the pairs) ---------- */
@@ -1713,7 +1851,7 @@ $$('.bowl').forEach(b => b.addEventListener('click', () => {
   }
   async function flip(b){
     if (lock || b.classList.contains('up') || b.classList.contains('got')) return;
-    b.classList.add('up'); b.setAttribute('aria-label', ICONS[b.dataset.k][0]); up.push(b);
+    b.classList.remove('dn'); b.classList.add('up'); b.setAttribute('aria-label', ICONS[b.dataset.k][0]); up.push(b);
     if (up.length < 2) return;
     const [a, c] = up; up = [];
     if (a.dataset.k === c.dataset.k){
@@ -1721,8 +1859,8 @@ $$('.bowl').forEach(b => b.addEventListener('click', () => {
       if (grid.querySelectorAll('.got').length === 6){ log.className = 'dlog win'; log.textContent = 'All pairs found.'; win('memory'); }
       return;
     }
-    lock = true; await sleep(750);
-    [a, c].forEach(x => { x.classList.remove('up'); x.setAttribute('aria-label', 'Face-down card'); }); lock = false;
+    lock = true; await sleep(420); [a, c].forEach(x => x.classList.add('no')); await sleep(420);
+    [a, c].forEach(x => { x.classList.remove('up', 'no'); x.classList.add('dn'); x.setAttribute('aria-label', 'Face-down card'); }); lock = false;
   }
   $('#memnew').addEventListener('click', deal);
   deal();
@@ -1980,9 +2118,34 @@ timeout();   // a reload does not skip the rest of a time-out
 const TROPHY = ['..yyyyyyyyy..', 'yyyhhyyyyyyyy', 'y.yhyyyyyyy.y', 'y.yhyyyyyyy.y', '.yyhyyyyyyyy.', '...yyyyyyd...', '....yyyyd....', '.....ddd.....', '.....yyy.....', '.....yyy.....', '....ddddd....', '...bbbbbbb...', '...bbbbbbb...'];
 px($('#trophy'), TROPHY, { y: '#ffb347', h: '#fff3c4', d: '#c77d1a', b: '#6b4426' });
 const w7 = $('#win7'); let w7T = 0;
-function hideW7(){ clearTimeout(w7T); w7.classList.remove('on'); setTimeout(() => { w7.hidden = true; }, 350); }
+const paintTro = c => px(c, TROPHY, { y: '#ffb347', h: '#fff3c4', d: '#c77d1a', b: '#6b4426' });
+const W7MS = 8000;
+function placeW7(){   // under the games button, right edges lined up: the badge lands where the card came from
+  const g = $('#gbtn').getBoundingClientRect(), w = Math.min(380, innerWidth - 24); let r = Math.max(12, innerWidth - g.right);
+  if (r + w + 12 > innerWidth) r = 12;   // phones: the card spans the screen, still right under the header
+  w7.style.setProperty('--w7t', (g.bottom + 10) + 'px'); w7.style.setProperty('--w7r', r + 'px');
+}
+function champ(){   // what changes once every game is played
+  root.classList.add('champ'); $$('.sm-grow').forEach(b => b.classList.add('champ'));
+  $$('.tro').forEach(paintTro); $('#cchamp').hidden = false;
+  $('#gbtn .sr').textContent = ' played, all done. Badge earned';
+}
+function hideW7(){
+  clearTimeout(w7T); if (w7.hidden || w7.dataset.going) return; w7.dataset.going = 1;
+  const gb = $('#gbtn'), end = () => { gb.classList.add('champ'); w7.classList.remove('on'); w7.hidden = true; delete w7.dataset.going; w7.style.transform = ''; gb.classList.remove('shine'); void gb.offsetWidth; gb.classList.add('shine'); };
+  if (REDUCED){ end(); return; }
+  const a = w7.getBoundingClientRect(), b = gb.getBoundingClientRect();
+  const dx = (b.left + 20) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+  w7.style.transformOrigin = 'center';
+  w7.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .3}px,${dy * .3 + 8}px) scale(.7)`, opacity: 1, offset: .35 }, { transform: `translate(${dx}px,${dy}px) scale(.06)`, opacity: .4 }],
+    { duration: 560, easing: 'cubic-bezier(.55,0,.75,.2)' }).finished.then(() => { w7.style.transformOrigin = ''; end(); });
+}
+w7.addEventListener('pointerenter', () => { clearTimeout(w7T); w7.classList.add('hold'); });
+w7.addEventListener('focusin', () => { clearTimeout(w7T); w7.classList.add('hold'); });
+w7.addEventListener('pointerleave', () => { if (w7.contains(document.activeElement)) return; w7.classList.remove('hold'); clearTimeout(w7T); w7T = setTimeout(hideW7, W7MS); });
+addEventListener('resize', () => { if (!w7.hidden) placeW7(); });
 $('#w7close').addEventListener('click', hideW7);
-$('#again').addEventListener('click', () => {   // a fresh visit: 0/8, full jar, bowls back
+$('#again').addEventListener('click', () => {   // a fresh visit: 0/9, full jar, bowls back
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   location.replace(location.pathname + location.search);
 });
@@ -2003,19 +2166,19 @@ function celebrate(){
   if (sleeping){ setTimeout(celebrate, 600); return; }
   confetti();
   if (typeof startParty === 'function') startParty();
-  w7.hidden = false; requestAnimationFrame(() => w7.classList.add('on'));
-  clearTimeout(w7T); w7T = setTimeout(hideW7, 14000);
+  champ(); $('#w7p').textContent = `${took()}. The badge stays on the games button.`;
+  placeW7(); w7.style.setProperty('--w7ms', W7MS + 'ms'); w7.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => w7.classList.add('on')));
+  clearTimeout(w7T); w7T = setTimeout(hideW7, W7MS);
   partying = true;
   job(async ok => {
-    const top = w7.getBoundingClientRect().top || innerHeight - 180;
-    await leapTo({ x: scrollX + innerWidth / 2, y: scrollY + Math.max(140, top - 24) });
+    await leapTo({ x: scrollX + innerWidth / 2, y: scrollY + innerHeight - 28 });
     if (!ok()){ partying = false; return; }
     if (!REDUCED) for (let i = 0; i < 4 && ok(); i++){
       setAnim('crouch'); await sleep(90);
       setAnim('jump'); await moveP({ type: 'jump', x0: st.x, y0: st.y, x1: st.x, y1: st.y, h: 46, dur: 380 });
       st.face = -st.face;
     }
-    setAnim('happy'); say('8/8! purrfect', 2400); hearts(6);
+    setAnim('happy'); say('9/9! purrfect', 2400); hearts(6);
     await sleep(2800); partying = false;
     if (ok()){ cur = null; follow(); }
   });
