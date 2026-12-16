@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>
+/* first-party analytics: counts are kept in this tab and sent as one beacon when it is hidden (see /api/analytics) */
+(()=>{let q={views:1,pets:0,games:0,opens:{}},n=1;
+window.__track=(k,id)=>{if(k==='open'){if(id)q.opens[id]=(q.opens[id]||0)+1;}else q[k]=(q[k]||0)+1;n++;};
+const send=()=>{if(!n||!navigator.sendBeacon)return;try{navigator.sendBeacon('/api/analytics',new Blob([JSON.stringify(q)],{type:'text/plain'}));}catch(e){}q={views:0,pets:0,games:0,opens:{}};n=0;};
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send();});addEventListener('pagehide',send);})();
+</script>
 <script>try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
 <title>Omkar Jawalikar · backend and applied AI</title>
 <meta name="description" content="Omkar Jawalikar builds backend systems and AI products that hold up when something breaks. Stella the cat supervises.">
@@ -1498,6 +1505,7 @@ function win(g){
   const first = !done.has(g);
   if (first){ done.add(g); if (done.size === GAMES.length) doneAt = Date.now(); showGames(); flyToken(g); }
   try { window.__onWin && window.__onWin(g); } catch (e) { console.warn('treat jar', e); }
+  try { window.__track('games'); } catch (e) {}
   if (!first) return;
   if (done.size === GAMES.length) setTimeout(celebrate, 1300); else toast(NAMES[g] + ': done.');
 }
@@ -2194,6 +2202,7 @@ const settleDown = async ok => { if (ok()){ setAnim('sit'); idle(ok); } };
 cv.addEventListener('click', () => {
   if (sleeping || st.move || feeding || partying) return;
   tapped = true;
+  try { window.__track('pets'); } catch (e) {}
   const now = performance.now();
   if (now < madUntil){ say('hmph'); return; }
   if (st.anim === 'sleep'){
@@ -3155,7 +3164,7 @@ function shut(){
 dlg.addEventListener('cancel',e=>{if(ctr&&!still.matches){e.preventDefault();shut();}});
 document.querySelectorAll('[data-d]').forEach(c=>{const d=D[c.dataset.d];if(!d)return;
   const b=document.createElement('button');b.type='button';b.className='dinfo';b.setAttribute('aria-haspopup','dialog');
-  b.setAttribute('aria-label','Details for '+d.title);b.innerHTML=INFO;b.addEventListener('click',()=>open(d,b));c.appendChild(b);});
+  b.setAttribute('aria-label','Details for '+d.title);b.innerHTML=INFO;b.addEventListener('click',()=>{open(d,b);try{window.__track('open',c.dataset.d);}catch(e){}});c.appendChild(b);});
 document.getElementById('dd-x').addEventListener('click',shut);
 dlg.addEventListener('click',e=>{if(e.target===dlg)shut();});
 dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}).forEach(a=>a.cancel());
