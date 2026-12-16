@@ -22,15 +22,19 @@ export async function cookieFor(passcode: string): Promise<string> {
   return hmac(passcode, LABEL);
 }
 
+// trimmed, so a stray space or newline pasted into Vercel doesn't break the passcode
+const secret = () => (process.env.ME_PASSCODE || "").trim();
+
 export async function isUnlocked(cookie: string | undefined): Promise<boolean> {
-  const pass = process.env.ME_PASSCODE;
+  const pass = secret();
   if (!pass || !cookie) return false;
   return same(cookie, await cookieFor(pass));
 }
 
 export async function passcodeMatches(given: string): Promise<boolean> {
-  const pass = process.env.ME_PASSCODE;
+  const pass = secret();
   if (!pass || typeof given !== "string") return false;
+  given = given.trim();
   // compare HMACs so the timing doesn't depend on where the strings differ
   return same(await hmac(pass, "check:" + given), await hmac(pass, "check:" + pass));
 }
