@@ -814,6 +814,13 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
 #crown{position:absolute;left:0;top:0;width:21px;height:15px;display:none;pointer-events:none;image-rendering:pixelated}
 html.champ #crown{display:block}
 @media (prefers-reduced-motion:reduce){.dlog.win,.dlog.win::before,.face button.fl,.face.solved button,.face.solved,.mem button.up,.mem button.dn,.mem button.no,.mem button.got,.mem button.got::before,.gprog i.new,.gbtn.bump,.gantry .col.on i,.gantry.jump,.play .f1ms.fast b,.gbtn.champ.shine,.gbtn.champ .tro{animation:none}.win7.on .w7bar{transition:none}}
+/* copy email: a small pixel icon, no box; pixel corners only for keyboard focus */
+html .cico,html .cico:hover{background:none;border:0;box-shadow:none}
+.cico{width:40px;height:44px;color:var(--accent)}
+.cico svg{display:block;image-rendering:pixelated}
+.cico:hover{color:var(--accent-hover)}
+html .cico:hover::after{opacity:0}html .cico:focus-visible::after{opacity:1}
+.cico.done{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -978,7 +985,7 @@ html.champ #crown{display:block}
     <h2 class="rv" style="--i:1">Pull up a chair</h2>
     <p class="sub rv" style="--i:2">Have an idea, a hard problem or a role? I reply within a day.</p>
     <div class="ccard rv" style="--i:3">
-      <div class="cmrow"><p class="cmail">omkarjawalikar04@gmail.com</p><button class="cico" type="button" data-copy="omkarjawalikar04@gmail.com" aria-label="Copy email address" title="Copy email address"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+      <div class="cmrow"><p class="cmail">omkarjawalikar04@gmail.com</p><button class="cico" type="button" data-copy="omkarjawalikar04@gmail.com" aria-label="Copy email address" title="Copy email address"><svg viewBox="0 0 8 8" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h6v1H1v4H0zM5 1h1v1H5zM1 5h1v1H1z"/><path d="M2 2h6v6H2zM3 3v4h4V3z" fill-rule="evenodd"/></svg></button></div>
       <p class="cnote">The quickest way to reach me.</p><p class="cchamp" id="cchamp" hidden><canvas class="tro" width="13" height="13" aria-hidden="true"></canvas><span>You played all nine. When you write, tell me which one you would break first.</span></p>
       <div class="cact">
         <a class="btn pri" href="https://x.com/_OmkaRJ" target="_blank" rel="noopener">twitter <span aria-hidden="true">↗</span></a>
@@ -2544,7 +2551,7 @@ $$('#tbtn, #tbtn2').forEach(tb => tb.addEventListener('click', e => {
 $$('.cico').forEach(b => b.addEventListener('click', () => {
   if (b.classList.contains('done')) return;
   const old = b.innerHTML; b.classList.add('done');
-  b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  b.innerHTML = '<svg viewBox="0 0 8 8" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M7 1h1v2H7v1H6v1H5v1H4v1H3V6H2V5H1V4H0V3h2v1h1v1h1V4h1V3h1V2h1z"/></svg>';
   setTimeout(() => { b.innerHTML = old; b.classList.remove('done'); }, 1600);
 }));
 })();
