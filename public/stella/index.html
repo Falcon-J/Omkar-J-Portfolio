@@ -170,6 +170,21 @@ html #slh{padding-right:96px}
 .slwake i{display:block;height:3px;background:var(--ink-800);border-radius:2px;overflow:hidden}
 .slwake i b{display:block;height:100%;background:#ffb347;transform-origin:left;transition:transform 1s linear}
 @media (prefers-reduced-motion:reduce){.slwake i b{transition:none}}
+/* pester warnings: two warnings, then a 1 minute time-out that locks the page */
+dialog.pest{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line-ctl);border-radius:8px;background:var(--bg2);color:var(--fg);padding:22px;width:min(380px,calc(100vw - 32px));box-shadow:0 30px 80px -30px color-mix(in srgb,var(--shade) 70%,transparent)}
+dialog.pest::backdrop{background:color-mix(in srgb,var(--shade) 55%,transparent)}
+.pest .k{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--bad)}
+.pest h2{font-size:24px;margin:0 0 8px}
+.pest p.b{margin:0 0 18px;font-size:14px;color:var(--mute)}
+.pest .btn{width:100%}
+.pest [hidden]{display:none!important}
+dialog.pest:focus{outline:none}
+.pest .slwake{margin:0;color:var(--mute)}
+.pest .slwake b{color:var(--fg)}
+.pest .slwake i{background:var(--line)}
+.pest .slwake i b{background:var(--accent)}
+@media (prefers-reduced-motion:no-preference){dialog.pest[open]{animation:pestin .28s var(--out)}}
+@keyframes pestin{from{opacity:0;transform:translateY(8px) scale(.98)}}
 h1,h2{font-family:var(--pix);font-weight:600;letter-spacing:.01em}
 h2{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:6px 0 8px}
 .sub{color:var(--mute);max-width:620px;margin-bottom:28px}
@@ -931,6 +946,11 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
   <div class="w7txt"><p class="kick">achievement unlocked</p><h2 id="w7h">8/8. Stella is proud of you.</h2><p>Every game played. She did a little victory dance.</p></div>
   <div class="w7act"><button class="btn pri sm" type="button" id="again">play again</button><button class="btn sm" type="button" id="w7close">close</button></div>
 </div>
+<dialog class="pest" id="pest" aria-labelledby="pesth" aria-describedby="pestb">
+  <p class="k" id="pestk"></p><h2 id="pesth"></h2><p class="b" id="pestb"></p>
+  <button class="btn pri" type="button" id="pestok"></button>
+  <p class="slwake" id="pestwait" hidden><span>The site unlocks in <b id="pestsec">60</b>s</span><i aria-hidden="true"><b id="pestbar"></b></i></p>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <div id="stella" aria-hidden="true"><span class="say" id="say"></span><canvas id="cat"></canvas></div>
 
@@ -1907,6 +1927,7 @@ cv.addEventListener('click', () => {
   const n = taps.length;
   if (n >= 5){
     taps = []; madUntil = now + 4000;
+    strike();
     job(async ok => {
       el.classList.add('mad'); setAnim('bat'); say('HSSS!', 900); await sleep(1300); el.classList.remove('mad'); if (!ok()) return;
       st.face = -st.face; setAnim('loaf'); say('hmph. no more pets', 1600); await sleep(3200); settleDown(ok);
@@ -1918,6 +1939,42 @@ cv.addEventListener('click', () => {
 });
 // phones have no hover, so tell them once that she can be tapped
 if (matchMedia('(hover: none)').matches) setTimeout(() => { if (!tapped && !sleeping && !st.move && cur !== 'contact') say('psst. tap me', 2200); }, 9000);
+
+/* ---------- keep pestering her: warning, last warning, then the whole page takes a 1 minute time-out ---------- */
+const pest = $('#pest'), TIMEOUT = 60e3;
+const pestMsg = [
+  ['warning 1 of 2', "Stella's had enough pets", 'Too many taps in a row make her cross. Give her a little space.', 'okay, sorry Stella'],
+  ['last warning', 'Stella is really cross now', "Pester her once more and she'll lock the whole site for 1 minute.", "I'll be gentle"],
+];
+let strikes = +sessionStorage.getItem('pest') || 0, pestT = 0;
+pest.addEventListener('cancel', e => { if (pest.classList.contains('lock')) e.preventDefault(); });
+$('#pestok').addEventListener('click', () => pest.close());
+function strike(){
+  strikes++; sessionStorage.setItem('pest', strikes);
+  if (strikes >= 3){ strikes = 0; sessionStorage.setItem('pest', 0); localStorage.setItem('pestUntil', Date.now() + TIMEOUT); setTimeout(timeout, 900); return; }
+  const [k, h, b, ok] = pestMsg[strikes - 1];
+  setTimeout(() => {
+    $('#pestk').textContent = k; $('#pesth').textContent = h; $('#pestb').textContent = b; $('#pestok').textContent = ok;
+    $('#pestok').hidden = false; $('#pestwait').hidden = true; pest.classList.remove('lock');
+    if (!pest.open) pest.showModal(); $('#pestok').focus();
+  }, 900);
+}
+function timeout(){
+  const until = +localStorage.getItem('pestUntil') || 0;
+  if (until <= Date.now()) return;
+  $('#pestk').textContent = 'time-out'; $('#pesth').textContent = 'Stella needs a minute';
+  $('#pestb').textContent = 'You were warned twice. The site is locked for a minute, then everything works again.';
+  $('#pestok').hidden = true; $('#pestwait').hidden = false; pest.classList.add('lock');
+  if (!pest.open) pest.showModal(); pest.focus();
+  const tick = () => {
+    const left = Math.max(0, until - Date.now());
+    $('#pestsec').textContent = Math.ceil(left / 1000);
+    $('#pestbar').style.transform = 'scaleX(' + (left / TIMEOUT) + ')';
+    if (left <= 0){ clearInterval(pestT); localStorage.removeItem('pestUntil'); pest.classList.remove('lock'); pest.close(); say('…fine. gentle pets only', 2200); }
+  };
+  clearInterval(pestT); tick(); pestT = setInterval(tick, 250);
+}
+timeout();   // a reload does not skip the rest of a time-out
 
 /* ---------- 7/7: confetti, a little dance and a banner ---------- */
 const TROPHY = ['..yyyyyyyyy..', 'yyyhhyyyyyyyy', 'y.yhyyyyyyy.y', 'y.yhyyyyyyy.y', '.yyhyyyyyyyy.', '...yyyyyyd...', '....yyyyd....', '.....ddd.....', '.....yyy.....', '.....yyy.....', '....ddddd....', '...bbbbbbb...', '...bbbbbbb...'];
