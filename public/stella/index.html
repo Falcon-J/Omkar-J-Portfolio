@@ -811,8 +811,9 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
 .cchamp{display:flex;align-items:center;gap:10px;margin:12px 0 16px;padding:10px 12px;border:1px dashed var(--amber-400);border-radius:6px;font-size:13.5px;color:var(--fg)}
 .cchamp[hidden]{display:none}
 .cchamp .tro{width:26px;height:26px;flex:none}
-#crown{position:absolute;left:0;top:0;width:21px;height:15px;display:none;pointer-events:none;image-rendering:pixelated}
-html.champ #crown{display:block}
+/* the crown: always its own small size, never takes taps, shown only once it has been placed above her head */
+#stella #crown{position:absolute;left:0;top:0;width:calc(7px * var(--s,3));height:calc(5px * var(--s,3));display:none;pointer-events:none;cursor:default;image-rendering:pixelated}
+html.champ #stella #crown.set{display:block}
 @media (prefers-reduced-motion:reduce){.dlog.win,.dlog.win::before,.face button.fl,.face.solved button,.face.solved,.mem button.up,.mem button.dn,.mem button.no,.mem button.got,.mem button.got::before,.gprog i.new,.gbtn.bump,.gantry .col.on i,.gantry.jump,.play .f1ms.fast b,.gbtn.champ.shine,.gbtn.champ .tro{animation:none}.win7.on .w7bar{transition:none}}
 /* copy email: a small pixel icon, no box; pixel corners only for keyboard focus */
 html .cico,html .cico:hover{background:none;border:0;box-shadow:none}
@@ -1408,7 +1409,7 @@ function tick(now){
   const blink = st.anim === 'sit' && (now % 4200) < 140;
   const f = (blink ? SPRITES_BLINK : SPRITES)[st.anim][st.frame % frames.length];
   ctx.clearRect(0, 0, FW, FH); ctx.save(); if (st.face < 0){ ctx.translate(FW, 0); ctx.scale(-1, 1); } ctx.drawImage(f, 0, 0); ctx.restore();
-  if (root.classList.contains('champ')) crownOn(f);
+  if (root.classList.contains('champ')) try { crownOn(f); } catch (e) { crown.classList.remove('set'); }
   place(); requestAnimationFrame(tick);
 }
 /* the crown sits on the top of her head, wherever the frame puts it */
@@ -1417,13 +1418,17 @@ px(crown, ['y..y..y', 'yy.y.yy', 'yhyyyhy', 'yyyyyyy', 'ddddddd'], { y: '#ffb347
 function head(f){
   if (HEADS.has(f)) return HEADS.get(f);
   const d = f.getContext('2d').getImageData(0, 0, FW, FH).data; let hd = { x: FW * .75, y: 0 };
-  outer: for (let y = 0; y < FH; y++){ const xs = []; for (let x = FW / 2; x < FW; x++) if (d[(y * FW + x) * 4 + 3] > 0) xs.push(x); if (xs.length){ hd = { x: (xs[0] + xs[xs.length - 1]) / 2, y }; break outer; } }
+  // top of the head = first row with pixels on her front half; centre it over the ears (the next five rows), not one ear tip
+  for (let y = 0; y < FH; y++){ let lo = FW, hi = -1;
+    for (let yy = y; yy < Math.min(FH, y + 5); yy++) for (let x = FW / 2; x < FW; x++) if (d[(yy * FW + x) * 4 + 3] > 0){ lo = Math.min(lo, x); hi = Math.max(hi, x); }
+    if (hi >= 0 && [...Array(FW / 2)].some((_, i) => d[(y * FW + FW / 2 + i) * 4 + 3] > 0)){ hd = { x: (lo + hi + 1) / 2, y }; break; } }
   HEADS.set(f, hd); return hd;
 }
 function crownOn(f){
   const s = SC(), h = head(f), x = st.face < 0 ? FW - h.x : h.x;
   crown.style.width = 7 * s + 'px'; crown.style.height = 5 * s + 'px';
-  crown.style.transform = `translate(${Math.round((x - 3.5) * s)}px,${Math.round((h.y - 4) * s)}px)`;
+  // it sits fully above the top of her head, so it never covers her
+  crown.style.transform = `translate(${Math.round((x - 3.5) * s)}px,${Math.round((h.y - 5) * s)}px)`; crown.classList.add('set');
 }
 const moveP = m => new Promise(res => { st.move = { ...m, t0: performance.now(), res }; });
 async function walkTo(x){
