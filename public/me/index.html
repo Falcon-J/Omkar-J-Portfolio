@@ -44,6 +44,25 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #setup[hidden]{display:none}
 .msg{font-size:13.5px;margin-top:12px;color:var(--mute)}.msg:empty{display:none}
 summary{font:600 18px var(--pix);cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"›";margin-left:auto;color:var(--mute);transition:transform var(--fast)}details[open] summary::after{transform:rotate(90deg)}summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}details[open] summary{margin-bottom:10px}
+/* thought of the day: reactions and gifts */
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+.tally div{padding:10px;border-radius:8px;background:var(--bg);border-left:4px solid var(--c)}
+.tally b{display:block;font:600 24px/1 var(--pix);color:var(--c)}
+.tally small{font-size:12px;color:var(--mute)}
+.rd{padding:12px 0;border-top:1px solid var(--line)}
+.who{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13.5px;margin-bottom:10px}
+.pill{font-size:12px;padding:1px 9px;border-radius:10px;border:1px solid var(--c);color:var(--c);background:var(--c2)}
+.pill.a{--c:var(--ok);--c2:color-mix(in srgb,var(--ok) 14%,transparent)}.pill.p{--c:var(--push);--c2:color-mix(in srgb,var(--push) 14%,transparent)}
+.when{font-size:12px;color:var(--mute)}
+.sent{font-size:13px;color:var(--gift)}
+.gifts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.g{all:unset;box-sizing:border-box;min-height:52px;padding:8px 12px;border:1px solid var(--line-ctl);border-radius:var(--r);cursor:pointer;display:flex;gap:10px;align-items:center}
+.g:hover{border-color:var(--gift)}.g:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.g svg{flex:none;width:22px;height:22px;color:var(--gift)}
+.g b{display:block;font:600 14px var(--pix)}.g small{display:block;font-size:12px;color:var(--mute);line-height:1.35}
+.g[aria-disabled=true]{opacity:.5;cursor:not-allowed}
+.btn svg{width:16px;height:16px}
+:root{--push:#8fb8d6;--gift:#c9a2ff}:root[data-theme=light]{--ok:#256a40;--push:#2e5f7e;--gift:#6b3fb8}
 </style></head>
 <body><main>
 <a class="brand" href="/">omkar<span>.</span></a>
@@ -52,12 +71,19 @@ summary{font:600 18px var(--pix);cursor:pointer;min-height:44px;display:flex;ali
 
 <section class="card" aria-labelledby="sth">
   <p class="state" id="st"><span class="dot" aria-hidden="true"></span><span id="sth">Checking this phone…</span></p>
-  <p class="note" id="stn">Turn pings on to get a notification whenever someone reads your thought of the day.</p>
+  <p class="note" id="stn">Turn pings on to hear when someone reacts to your thought of the day.</p>
   <div class="acts">
     <button class="btn pri" type="button" id="on">turn on pings</button>
     <button class="btn" type="button" id="test">send a test ping</button>
   </div>
   <p class="msg" id="msg" role="status" aria-live="polite"></p>
+</section>
+
+<section class="card" id="thoughts" aria-labelledby="th">
+  <h2 class="state" id="th">Thought of the day</h2>
+  <p class="note" id="tnote">Reactions from readers. Send one of them a gift and it shows up on their thought of the day card.</p>
+  <div id="tbody" aria-busy="true"><p class="note">Loading…</p></div>
+  <p class="msg" id="tmsg" role="status" aria-live="polite"></p>
 </section>
 
 <details class="card" id="setup" hidden>
@@ -86,7 +112,7 @@ summary{font:600 18px var(--pix);cursor:pointer;min-height:44px;display:flex;ali
     const sub = await reg.pushManager.getSubscription();
     if (Notification.permission === 'denied') { set('bad', 'Notifications are blocked', 'Allow notifications for this site in Chrome\'s site settings, then reload.'); $('on').disabled = true; }
     else if (sub) { set('on', 'Pings are on for this phone', 'Tap "send a test ping" to check. The setup code is below if you need it again.'); $('on').hidden = true; show(sub, false); }
-    else set('', 'Pings are off', 'Turn pings on to get a notification whenever someone reads your thought of the day.');
+    else set('', 'Pings are off', 'Turn pings on to hear when someone reacts to your thought of the day.');
   };
   $('on').addEventListener('click', async () => {
     try {
@@ -109,6 +135,61 @@ summary{font:600 18px var(--pix);cursor:pointer;min-height:44px;display:flex;ali
     try { await navigator.clipboard.writeText($('code').value); msg('Code copied.'); } catch (e) { $('code').select(); msg('Select the code and copy it.'); }
   });
   init().catch(e => set('bad', 'Something went wrong', String(e && e.message || e)));
+}
+</script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const GIFT = I('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>');
+  const G = [
+    { n: "Stella's thanks", s: 'paw print + thank-you', i: I('<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>'), ok: () => true },
+    { n: 'Behind the thought', s: 'your longer note', i: I('<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'), ok: th => !!(th && th.more), need: 'add "more" to this thought in thoughts.json' },
+    { n: 'My pick to read', s: 'one link you chose', i: I('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>'), ok: th => !!(th && th.link && th.link.url), need: 'add "link" to this thought in thoughts.json' },
+  ];
+  const REASONS = ['too obvious', 'I disagree', 'show me an example'];
+  const ago = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+  const nice = s => new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  let data = { readers: [], gifts: {} }, thoughts = [], open = null;
+  const msg = t => { $('tmsg').textContent = t; };
+  const draw = focus => {
+    const box = $('tbody'), rs = data.readers;
+    box.removeAttribute('aria-busy');
+    if (!data.live) { box.innerHTML = '<p class="note">Reactions need the site\'s Blob store. Nothing to show yet.</p>'; return; }
+    const ag = rs.filter(r => r.r === 'agree').length, pb = rs.length - ag, gs = rs.filter(r => data.gifts[r.rid]).length;
+    let h = `<div class="tally"><div style="--c:var(--ok)"><b>${ag}</b><small>agree</small></div><div style="--c:var(--push)"><b>${pb}</b><small>pushed back</small></div><div style="--c:var(--gift)"><b>${gs}</b><small>gifts sent</small></div></div>`;
+    if (!rs.length) h += '<p class="note">No reactions yet. Pings arrive when someone agrees or pushes back.</p>';
+    h += rs.slice(0, 40).map(r => {
+      const th = thoughts.find(x => x.date === r.date), sent = data.gifts[r.rid], k = r.date + r.rid, isOpen = open === k;
+      return `<div class="rd"><div class="who"><b>reader ${r.rid.slice(0, 3)}</b><span class="pill ${r.r === 'agree' ? 'a' : 'p'}">${r.r === 'agree' ? 'agree' : 'pushed back'}${r.reason !== null ? ' · ' + REASONS[r.reason] : ''}</span><span class="when">${nice(r.date)} thought · ${ago(r.at)}</span></div>
+        <div class="acts"><button class="btn" type="button" data-f="pk${k}" data-pick="${k}" aria-expanded="${isOpen}" aria-controls="gp${k}">${GIFT}${sent ? 'send another' : 'send a gift'}</button>${sent ? `<span class="sent">gift sent ${ago(sent)}</span>` : ''}</div>
+        ${isOpen ? `<div class="gifts" id="gp${k}" role="group" aria-label="Choose a gift for reader ${r.rid.slice(0, 3)}">${G.map((g, i) => { const ok = g.ok(th); return `<button class="g" type="button" data-f="g${k}${i}" data-g="${i}" data-rid="${r.rid}" data-date="${r.date}" aria-disabled="${!ok}">${g.i}<span><b>${g.n}</b><small>${ok ? g.s : g.need}</small></span></button>`; }).join('')}</div>` : ''}</div>`;
+    }).join('');
+    box.innerHTML = h;
+    if (focus) { const el = box.querySelector(`[data-f="${focus}"]`); if (el) el.focus({ preventScroll: true }); }
+  };
+  const load = async () => {
+    try {
+      const [a, b] = await Promise.all([fetch('/api/thought-admin', { cache: 'no-store' }), fetch('/stella/thoughts.json', { cache: 'no-cache' })]);
+      data = await a.json(); thoughts = b.ok ? await b.json() : [];
+    } catch (e) { data = { live: false, readers: [], gifts: {} }; }
+    draw();
+  };
+  $('tbody').addEventListener('click', async e => {
+    const pk = e.target.closest('[data-pick]');
+    if (pk) { open = open === pk.dataset.pick ? null : pk.dataset.pick; draw(pk.dataset.f); return; }
+    const g = e.target.closest('[data-g]'); if (!g) return;
+    if (g.getAttribute('aria-disabled') === 'true') { msg('That gift needs content first: ' + G[+g.dataset.g].need + '.'); return; }
+    const k = g.dataset.date + g.dataset.rid; msg('Sending…');
+    try {
+      const r = await fetch('/api/thought-admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rid: g.dataset.rid, g: +g.dataset.g, date: g.dataset.date }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { msg('Could not send the gift (' + r.status + ').'); return; }
+      data.gifts[g.dataset.rid] = j.gift.at; open = null; draw('pk' + k);
+      msg('Sent "' + G[+g.dataset.g].n + '" to reader ' + g.dataset.rid.slice(0, 3) + '. It shows on their card next time their page checks.');
+    } catch (er) { msg('Could not reach the site.'); }
+  });
+  load();
 }
 </script>
 </body></html>

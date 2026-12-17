@@ -707,6 +707,34 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
 .todp .x{all:unset;box-sizing:border-box;position:absolute;top:10px;right:10px;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r);color:var(--mute);cursor:pointer}
 .todp .x:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
 .todp .x:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+/* reactions + gifts. agree green, push back calm blue (not red: disagreeing isn't an error), gifts purple */
+.todp{--push:#8fb8d6;--pushbg:#16232d;--okbg:#14301f;--gift:#c9a2ff;--giftbg:#2a2140;--surpbg:#3a2a12;max-height:calc(100dvh - 24px);overflow:auto}
+:root[data-theme=light] .todp{--ok:#256a40;--push:#2e5f7e;--pushbg:#e1edf5;--okbg:#dff2e5;--gift:#6b3fb8;--giftbg:#ece3fb;--surpbg:var(--amber-100)}
+.tod .gtag{flex:none;display:inline-flex;gap:5px;align-items:center;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#6b3fb8;border-radius:4px;padding:2px 7px}
+.tod .gtag svg{width:12px;height:12px;color:currentColor}
+.tod .gtag[hidden]{display:none}
+.todp .tq{font-size:13px;color:var(--mute);margin:0 0 8px}
+.todp .trow{display:flex;flex-wrap:wrap;gap:8px}
+.todp .trow+.tq{margin-top:12px}
+.todp .tr{flex:1}
+.todp .tr svg{width:16px;height:16px}
+.todp .tr[data-r=agree][aria-pressed=true]{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok);font-weight:500}
+.todp .tr[data-r=push][aria-pressed=true]{background:var(--pushbg);border-color:var(--push);color:var(--push);box-shadow:inset 0 0 0 1px var(--push);font-weight:500}
+.todp .btn svg{flex:none;width:16px;height:16px}
+.todp .acts .btn{white-space:nowrap}
+.todp .tc{all:unset;box-sizing:border-box;min-height:44px;padding:0 14px;border:1px dashed var(--line-ctl);border-radius:22px;font:500 13px var(--mono);cursor:pointer;display:inline-flex;align-items:center}
+.todp .tc:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.todp .tc[aria-pressed=true]{border:1px solid var(--push);background:var(--pushbg);color:var(--push)}
+.todp .tmsg{font-size:13px;color:var(--mute);margin:10px 0 0}
+.todp .tbox{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:var(--r);font-size:14px}
+.todp .tbox>svg{flex:none;width:26px;height:26px}
+.todp .tbox.s{background:var(--surpbg);border:1px solid var(--accent)}.todp .tbox.s>svg{color:var(--accent)}
+.todp .tbox.g{background:var(--giftbg);border:1px solid var(--gift);margin:0 0 14px}.todp .tbox.g>svg{color:var(--gift)}
+.todp .tbox .kk{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gift);margin-bottom:2px}
+.todp .tbox a{color:inherit;text-underline-offset:3px}
+.todp .tbox[hidden],.todp [hidden]{display:none}
+.todp .acts{margin-top:14px}
+.todp .btn.alt{border-color:var(--accent);color:var(--accent)}
 @media (max-width:560px){
   .todp{left:0;right:0;bottom:0;top:auto;width:100%;max-width:none;border-width:2px 0 0;border-radius:14px 14px 0 0;box-shadow:0 -6px 0 var(--accent);padding:24px 20px calc(18px + env(safe-area-inset-bottom))}
   .todp::backdrop{background:color-mix(in srgb,var(--ink-950) 55%,transparent)}
@@ -1091,12 +1119,19 @@ html.cj-on .cjpull{display:block}
         <a class="btn" href="https://www.linkedin.com/in/omkar-jawalikar" target="_blank" rel="noopener" data-alt="connect ↗">linkedin <span aria-hidden="true">↗</span></a>
         <a class="btn" href="https://github.com/Falcon-J" target="_blank" rel="noopener" data-alt="see code ↗">github <span aria-hidden="true">↗</span></a>
       </div>
-      <button class="tod" id="tod" type="button" popovertarget="todp" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 13.9 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 5.9-2.7 7.3"/></svg><span class="tl"><b>Thought of the day</b><small id="todd"></small></span><span class="new" id="todnew">new</span><span class="go2" aria-hidden="true">open ›</span></button>
+      <button class="tod" id="tod" type="button" popovertarget="todp" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 13.9 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 5.9-2.7 7.3"/></svg><span class="tl"><b>Thought of the day</b><small id="todd"></small></span><span class="new" id="todnew">new</span><span class="gtag" id="todgift" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>gift</span><span class="go2" aria-hidden="true">open ›</span></button>
       <div class="todp" id="todp" popover role="dialog" aria-labelledby="todk">
         <button class="x" type="button" popovertarget="todp" popovertargetaction="hide" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         <p class="k" id="todk">Omkar's thought · <span id="todk2"></span></p>
         <blockquote id="todq"></blockquote>
-        <div class="acts"><a class="btn pri" id="todmail" href="mailto:omkarjawalikar04@gmail.com">tell me what you think</a></div>
+        <div class="tbox g" id="tgift" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg><div><p class="kk" id="tgk"></p><p id="tgt"></p></div></div>
+        <p class="tq" id="tql">Does this land?</p>
+        <div class="trow" role="group" aria-labelledby="tql"><button class="btn tr" type="button" data-r="agree" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>agree</button><button class="btn tr" type="button" data-r="push" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg>push back</button></div>
+        <div id="tch" hidden><p class="tq" id="tcl" style="margin-top:12px">What's off? (optional)</p><div class="trow" role="group" aria-labelledby="tcl"><button class="tc" type="button" data-c="0" aria-pressed="false">too obvious</button><button class="tc" type="button" data-c="1" aria-pressed="false">I disagree</button><button class="tc" type="button" data-c="2" aria-pressed="false">show me an example</button></div></div>
+        <p class="tmsg" id="tmsg" hidden></p>
+        <div class="tbox s" id="tsurp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg><p id="tsurpt"></p></div>
+        <div class="acts"><button class="btn alt" type="button" id="tsp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>surprise me</button><a class="btn pri" id="todmail" href="mailto:omkarjawalikar04@gmail.com">tell me what you think</a></div>
+        <p class="sr" aria-live="polite" id="tlive"></p>
       </div>
     </div>
     <div class="pbar"><p id="pmsg" aria-live="polite">Stella's patio.</p><p>Tap her bed to tuck her in.</p></div>
@@ -2221,6 +2256,8 @@ cv.addEventListener('click', () => {
   if (n >= 3){ job(async ok => { setAnim('look'); say(n === 3 ? 'mrr…' : 'hey, easy'); await sleep(1000); settleDown(ok); }); return; }
   job(async ok => { setAnim('happy'); say('purrr'); hearts(); await sleep(1500); settleDown(ok); });
 });
+// thought of the day: 'surprise me' and Stella's thanks ask her for a little happy moment
+window.__stellaTrick = (msg = 'mrrp!') => { if (sleeping) return false; job(async ok => { setAnim('happy'); say(msg, 1800); hearts(5); await sleep(1800); settleDown(ok); }); return true; };
 // phones have no hover, so tell them once that she can be tapped
 if (matchMedia('(hover: none)').matches) setTimeout(() => { if (!tapped && !sleeping && !st.move && cur !== 'contact') say('psst. tap me', 2200); }, 9000);
 
@@ -3164,29 +3201,108 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
 </script>
 
 <script>
-/* thought of the day: list lives in /stella/thoughts.json, newest entry dated today or earlier wins */
+/* thought of the day: list lives in /stella/thoughts.json, newest entry dated today or earlier wins.
+   Readers can agree or push back (with an optional reason). That reaction, with a random id kept on this
+   device, is all that is sent. Omkar gets a ping and may send a gift back, which shows up on the card. */
 (() => {
   const b = document.getElementById('tod'), p = document.getElementById('todp');
   if (!b || !p) return;
+  const $ = id => document.getElementById(id);
   const today = new Date(), iso = d => d.toLocaleDateString('en-CA');
   const nice = s => new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-  let t = null;
+  const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const REASONS = ['too obvious', 'I disagree', 'show me an example'];
+  let t = null, all = [], rx = null, sendT = 0, pollT = 0, pollEnd = 0, surpN = -1;
+  const rid = (() => { let r = ls.get('tod-rid'); if (!/^[a-f0-9]{8}$/.test(r || '')) { r = [...crypto.getRandomValues(new Uint8Array(4))].map(x => x.toString(16).padStart(2, '0')).join(''); ls.set('tod-rid', r); } return r; })();
+  const live = m => { const l = $('tlive'); l.textContent = ''; setTimeout(() => { l.textContent = m; }, 60); };
+
+  /* ---- gifts: shown on the card and at the top of the popover, never as a popup ---- */
+  const giftView = g => {
+    const th = all.find(x => x.date === g.date) || t || {};
+    if (g.g === 1 && th.more) return { k: 'Behind the thought', h: esc(th.more) };
+    if (g.g === 2 && th.link && /^https:\/\//.test(th.link.url)) return { k: 'My pick to read', h: `<a href="${esc(th.link.url)}" target="_blank" rel="noopener">${esc(th.link.title || th.link.url)}</a>` };
+    return { k: "Stella's thanks", h: 'Stella left a paw print on your card. Thanks for reading, and for telling me what you think.' };
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const showGift = (g, fresh) => {
+    if (!g) return;
+    const v = giftView(g);
+    $('tgk').textContent = 'a gift from Omkar · ' + v.k; $('tgt').innerHTML = v.h; $('tgift').hidden = false;
+    const seen = ls.get('tod-gift-seen') === g.at;
+    $('todgift').hidden = seen; if (!seen) $('todnew').hidden = true;
+    if (fresh) { live('Omkar sent you a gift: ' + v.k + '. Open the thought of the day to see it.'); if (g.g === 0 && window.__stellaTrick) window.__stellaTrick('thanks for reading!'); }
+  };
+  const checkGift = async () => {
+    try {
+      const r = await fetch('/api/thought/gift?rid=' + rid, { cache: 'no-store' }); const j = await r.json();
+      const g = j && j.gift, had = ls.get('tod-gift');
+      if (g && (!had || had.at !== g.at)) { ls.set('tod-gift', g); showGift(g, true); stopPoll(); }
+    } catch (e) {}
+  };
+  const stopPoll = () => { clearInterval(pollT); pollT = 0; };
+  const poll = () => { // while the page is open: every 45 s for 10 minutes after a reaction
+    pollEnd = Date.now() + 600_000; if (pollT) return;
+    pollT = setInterval(() => { if (Date.now() > pollEnd) return stopPoll(); if (!document.hidden) checkGift(); }, 45_000);
+  };
+
+  /* ---- reactions ---- */
+  const paint = () => {
+    const r = rx && t && rx.date === t.date ? rx : null;
+    p.querySelectorAll('.tr').forEach(x => x.setAttribute('aria-pressed', !!r && r.r === x.dataset.r));
+    $('tch').hidden = !(r && r.r === 'push');
+    p.querySelectorAll('.tc').forEach(x => x.setAttribute('aria-pressed', !!r && r.reason === +x.dataset.c));
+    $('tmsg').hidden = !r; if (r) $('tmsg').textContent = (r.r === 'agree' ? 'Glad it landed.' : 'Thanks for pushing back.') + ' Omkar sees your reaction, not who you are.';
+    $('tsp').hidden = !r;
+  };
+  const send = () => {
+    clearTimeout(sendT); sendT = 0;
+    if (!rx || rx.sent) return;
+    rx.sent = true; ls.set('tod-react', rx);
+    fetch('/api/thought/react', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: rx.date, rid, r: rx.r, reason: rx.reason }), keepalive: true }).catch(() => {});
+    poll();
+  };
+  p.addEventListener('click', e => {
+    const tr = e.target.closest('.tr'), tc = e.target.closest('.tc');
+    if (!t || (!tr && !tc)) return;
+    if (rx && rx.date === t.date && rx.sent) { live('Thanks, your reaction is already in.'); return; }
+    if (tr) { const first = !rx || rx.date !== t.date; rx = { date: t.date, r: tr.dataset.r, reason: null, sent: false }; paint(); if (first) live((rx.r === 'agree' ? 'Glad it landed.' : 'Thanks for pushing back. You can pick what is off.') + ' Surprise me is now available.'); }
+    else if (rx && rx.r === 'push') { rx.reason = rx.reason === +tc.dataset.c ? null : +tc.dataset.c; paint(); }
+    ls.set('tod-react', rx);
+    clearTimeout(sendT); sendT = setTimeout(send, rx.r === 'push' && rx.reason === null ? 8000 : 2500); // a moment to change your mind
+  });
+
+  /* ---- surprise me: runs here, never waits on Omkar ---- */
+  $('tsp').addEventListener('click', () => {
+    const old = all.filter(x => t && x.date < t.date && x.text);
+    const opts = [];
+    if (window.__stellaTrick) opts.push(() => window.__stellaTrick('ta-da!') ? 'Stella just did a happy little spin for you. Look for her on the page.' : 'Stella is asleep. Wake her with a tap and ask again.');
+    if (old.length) opts.push(() => { const o = old[Math.floor(Math.random() * old.length)]; return 'From the archive, ' + nice(o.date) + ': "' + o.text + '"'; });
+    opts.push(() => "Hint: most project cards hide a small game. The games button at the top keeps count of the ones you've played.");
+    surpN = (surpN + 1) % opts.length;
+    const m = opts[surpN](); $('tsurpt').textContent = m; $('tsurp').hidden = false; live(m);
+  });
+
   const show = th => {
     t = th; if (!t) { b.hidden = true; return; }
     const day = t.date === iso(today) ? 'today' : nice(t.date);
-    const dd = document.getElementById('todd');
+    const dd = $('todd');
     dd.textContent = day === 'today' ? '' : day;
     dd.hidden = day === 'today';
-    document.getElementById('todk2').textContent = nice(t.date);
-    document.getElementById('todq').textContent = t.text;
-    document.getElementById('todmail').href = 'mailto:omkarjawalikar04@gmail.com?subject=' + encodeURIComponent('About your thought: ' + t.text.slice(0, 60));
-    document.getElementById('todnew').hidden = localStorage.getItem('tod-seen') === t.date;
+    $('todk2').textContent = nice(t.date);
+    $('todq').textContent = t.text;
+    $('todmail').href = 'mailto:omkarjawalikar04@gmail.com?subject=' + encodeURIComponent('About your thought: ' + t.text.slice(0, 60));
+    $('todnew').hidden = localStorage.getItem('tod-seen') === t.date;
+    rx = ls.get('tod-react'); if (rx && rx.date === t.date && !rx.sent) send();
+    paint();
+    const g = ls.get('tod-gift'); if (g) showGift(g, false);
+    if (rx && rx.sent && Date.now() - (ls.get('tod-gift-chk') || 0) > 3_600_000 && !(g && rx.date <= g.date)) { ls.set('tod-gift-chk', Date.now()); checkGift(); } // once on a later visit
     b.hidden = false;
   };
   window.__todShow = show;
   fetch('/stella/thoughts.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(list => {
     const now = iso(today);
-    show((Array.isArray(list) ? list : []).filter(x => x && x.date <= now && x.text).sort((a, c) => c.date.localeCompare(a.date))[0] || null);
+    all = (Array.isArray(list) ? list : []).filter(x => x && x.date <= now && x.text).sort((a, c) => c.date.localeCompare(a.date));
+    show(all[0] || null);
   }).catch(() => show(null));
   const place = () => {
     if (matchMedia('(max-width:560px)').matches) { p.style.left = p.style.top = ''; return; }
@@ -3197,17 +3313,14 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     p.style.left = Math.max(16, Math.min(r.left, innerWidth - w - 16)) + 'px'; p.style.top = fit(top) + 'px';
   };
   p.addEventListener('toggle', e => {
-    if (e.newState !== 'open') { b.focus({ preventScroll: true }); return; }
+    if (e.newState !== 'open') { if (sendT) send(); b.focus({ preventScroll: true }); return; }
     place(); p.querySelector('.x').focus({ preventScroll: true });
     if (!t) return;
-    document.getElementById('todnew').hidden = true;
-    const k = 'tod-pinged';
-    if (localStorage.getItem(k) !== t.date) {
-      localStorage.setItem(k, t.date);
-      fetch('/api/thought-ping', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: t.date }), keepalive: true }).catch(() => {});
-    }
+    $('todnew').hidden = true;
+    const g = ls.get('tod-gift'); if (g) { ls.set('tod-gift-seen', g.at); $('todgift').hidden = true; }
     localStorage.setItem('tod-seen', t.date);
   });
+  addEventListener('pagehide', () => { if (sendT) send(); });
   addEventListener('resize', () => { if (p.matches(':popover-open')) place(); });
   addEventListener('scroll', () => { if (p.matches(':popover-open')) place(); }, { passive: true });
 })();
