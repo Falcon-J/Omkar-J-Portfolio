@@ -898,26 +898,11 @@ html .cico:hover::after{opacity:0}html .cico:focus-visible::after{opacity:1}
 <style>
 /* ---------- cloud jump: opt-in bonus game ---------- */
 .cjb{margin-top:6px;border-top:1px solid var(--line);padding-top:2px}
-.cjo{display:grid;grid-template-columns:18px 1fr auto;gap:12px;align-items:center;padding:8px 10px}
+.cjo{display:grid;grid-template-columns:18px 1fr;gap:12px;align-items:center;padding:8px 10px}
 .cjo svg{width:18px;height:14px;color:var(--mute);align-self:start;margin-top:4px}
 .cjo b{display:block;font-weight:500}.cjo small{display:block;font-size:12px;line-height:1.45;color:var(--mute)}
-.cjsw{position:relative;width:52px;height:30px;margin:7px 0;border-radius:6px;border:1px solid var(--line-ctl);background:var(--surface-2);cursor:pointer;flex:none}
-.cjsw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:4px;background:var(--mute);transition:transform .18s var(--out),background .18s}
-.cjsw[aria-checked=true]{background:var(--accent);border-color:var(--accent)}
-.cjsw[aria-checked=true]::after{transform:translateX(22px);background:var(--accent-ink)}
-.cjsw::before{content:"";position:absolute;inset:-8px}
-.cjp.gbtn{gap:6px;margin:4px 0 0 40px;color:var(--accent)}
-html.cj-sky,html.cj-sky body{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='24' shape-rendering='crispEdges'%3E%3Cpath fill='%23fffdf8' stroke='%233b1d0f' stroke-width='2' d='M3 21V15H5V13H9V9H13V7H19V9H23V13H27V15H29V21Z'/%3E%3Cpath fill='%23f7922f' d='M12 12h2v2h-2zM18 12h2v2h-2z'/%3E%3C/svg%3E") 16 12,pointer}
-/* phones: a strip after the footer, in the page flow, so it never sits on top of anything */
-.cjpull{display:none;max-width:var(--wrap);margin:0 auto;padding:18px 24px calc(28px + env(safe-area-inset-bottom));text-align:center;color:var(--mute);font-size:15px}
-html.cj-on .cjpull{display:block}
-@media (pointer:fine){html.cj-on .cjpull{display:none}}
-.cjpull svg{display:block;margin:0 auto 6px;width:48px;height:36px;transition:transform .2s var(--out)}
-.cjpull .bar{display:block;width:120px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--line);overflow:hidden}
-.cjpull .bar i{display:block;height:100%;width:calc(var(--p,0)*100%);background:var(--accent)}
-.cjpull.ready{color:var(--fg)}.cjpull.ready svg{transform:translateY(-6px)}
-.cjpull .gbtn{margin-top:12px;color:var(--accent)}
-@media (prefers-reduced-motion:reduce){.cjsw::after,.cjpull svg{transition:none}}
+.cjp.gbtn{gap:6px;margin:8px 0 6px 40px;color:var(--accent)}
+.cjp.gbtn>span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
 </style>
 </head>
 <body>
@@ -3212,48 +3197,15 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
 })();
 </script>
 
-<div class="cjpull" id="cjpull"><svg viewBox="0 0 32 24" shape-rendering="crispEdges" aria-hidden="true"><path fill="var(--bg2)" stroke="var(--line-ctl)" d="M3.5 21.5v-6h2v-2h4v-4h4v-2h6v2h4v4h4v2h2v6z"/><path fill="#f7922f" d="M12 12h2v2h-2zM18 12h2v2h-2z"/></svg><span id="cjpt">Keep scrolling to jump into the clouds</span><span class="bar" aria-hidden="true"><i></i></span><button class="gbtn" type="button" data-cj-play>or tap to play cloud jump</button></div>
 <script>
-/* ---------- cloud jump: opt-in. Off by default; the game file loads only when someone wants it ---------- */
+/* ---------- cloud jump: one button in the games list. The game file loads only when someone presses it ---------- */
 {
-const root = document.documentElement, KEY = 'cj-on', fine = matchMedia('(pointer:fine)').matches;
-let on = false; try { on = localStorage.getItem(KEY) === '1'; } catch (e) {}
-const desc = () => on ? (fine ? 'On. Click any empty patch of sky to play.' : 'On. Pull past the end of the page to play.')
-                      : 'Stella hops up the clouds for treats. Turn on, then ' + (fine ? 'click any empty sky.' : 'pull past the end of the page.');
-window.__cjRow = () => `<div class="cjb"><p class="ggrp">bonus</p><div class="cjo"><svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 11V8h1V7h2V5h2V4h4v1h2v2h2v1h1v3z"/></svg><span><b>Cloud jump</b><small class="cjd">${desc()}</small></span><button class="cjsw" type="button" role="switch" aria-checked="${on}" aria-label="Cloud jump" data-cj-sw></button></div><button class="cjp gbtn" type="button" data-cj-play>play now <span aria-hidden="true">›</span></button></div>`;
-const apply = () => {
-  document.querySelectorAll('.gbody').forEach(b => { if (!b.querySelector('.cjb')) b.insertAdjacentHTML('beforeend', window.__cjRow()); });
-  root.classList.toggle('cj-on', on); if (!on) root.classList.remove('cj-sky');
-  document.querySelectorAll('[data-cj-sw]').forEach(b => b.setAttribute('aria-checked', on));
-  document.querySelectorAll('.cjd').forEach(d => d.textContent = desc());
-};
+try { localStorage.removeItem('cj-on'); } catch (e) {}
+window.__cjRow = () => `<div class="cjb"><p class="ggrp">bonus</p><div class="cjo"><svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 11V8h1V7h2V5h2V4h4v1h2v2h2v1h1v3z"/></svg><span><b>Cloud jump</b><small>Stella hops up the clouds for treats. Top 10 board.</small></span></div><button class="cjp gbtn" type="button" data-cj-play>play now <span aria-hidden="true">›</span></button></div>`;
+document.querySelectorAll('.gbody').forEach(b => { if (!b.querySelector('.cjb')) b.insertAdjacentHTML('beforeend', window.__cjRow()); });
 let loading;
 const load = () => loading || (loading = window.CloudJump ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/stella/cloudjump.js'; sc.onload = ok; sc.onerror = () => { loading = null; no(); }; document.head.append(sc); }));
-const play = from => load().then(() => window.CloudJump.open(from)).catch(() => {});
-document.addEventListener('click', e => {
-  const sw = e.target.closest('[data-cj-sw]');
-  if (sw){ on = !on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (er) {} apply(); if (on) load(); return; }
-  const pb = e.target.closest('[data-cj-play]'); if (pb){ play(pb); return; }
-});
-// desktop: a click on empty sky. Anything with content or a control is never a trigger.
-const BUSY = 'a,button,input,select,textarea,label,summary,dialog,[role],[tabindex],h1,h2,h3,h4,p,li,dd,dt,article,figure,img,svg,canvas,table,pre,code,header,footer,nav,small,span,b,em,strong,.ccard,.deskwrap,.patio,.demo,.play,.fact,.edu,.chips,.lane,.node,.gpop,.smenu,.toast,#stella,.cert,.f1,.now,.cact,.cmrow,.cjpull';
-const sky = e => e.target === root || e.target === document.body || !(e.target.closest && e.target.closest(BUSY));
-document.addEventListener('click', e => {
-  if (!on || !fine || e.button !== 0 || e.defaultPrevented || !sky(e)) return;
-  if (String(getSelection()).trim()) return;
-  play(null);
-});
-let mv = 0;
-document.addEventListener('mousemove', e => { if (!on || !fine || mv) return; mv = requestAnimationFrame(() => { mv = 0; root.classList.toggle('cj-sky', sky(e)); }); }, { passive: true });
-// phones: keep pulling past the very end of the page
-const strip = document.getElementById('cjpull'), pt = document.getElementById('cjpt'), NEED = 90;
-let y0 = null, pull = 0;
-const atEnd = () => innerHeight + scrollY >= root.scrollHeight - 4;
-const setP = p => { pull = p; strip.style.setProperty('--p', Math.min(1, p / NEED)); const r = p >= NEED; strip.classList.toggle('ready', r); pt.textContent = r ? 'Let go to jump' : 'Keep scrolling to jump into the clouds'; };
-addEventListener('touchstart', e => { y0 = on && !fine && atEnd() && e.touches.length === 1 ? e.touches[0].clientY : null; }, { passive: true });
-addEventListener('touchmove', e => { if (y0 == null) return; if (!atEnd()){ y0 = null; setP(0); return; } setP(Math.max(0, y0 - e.touches[0].clientY)); }, { passive: true });
-addEventListener('touchend', () => { if (y0 != null && pull >= NEED) play(null); y0 = null; setP(0); }, { passive: true });
-apply(); if (on) load();
+document.addEventListener('click', e => { const pb = e.target.closest('[data-cj-play]'); if (pb) load().then(() => window.CloudJump.open(pb)).catch(() => {}); });
 }
 </script>
 </body>
