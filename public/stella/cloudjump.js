@@ -13,6 +13,8 @@ const light = () => root.dataset.theme === 'light';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer:coarse)').matches;
 const FIELD = 180, GRAV = 520, BOUNCE = 252, SPEED = 150;
+const STEP = 1 / 120;   // physics always ticks at 120 Hz, so every jump is the same height on any screen or frame rate
+const CS = .7;          // Stella's size in the game: about 25 units wide, no wider than a cloud (30-44)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = t => 1 - (1 - t) ** 3;
@@ -158,8 +160,8 @@ function build(){
   addEventListener('keydown', e => {
     if (!dlg.open) return;
     const k = e.key, tag = e.target.tagName;
-    if (k === 'ArrowLeft' || k === 'a') keys.l = 1;
-    if (k === 'ArrowRight' || k === 'd') keys.r = 1;
+    if (k === 'ArrowLeft' || k === 'a'){ keys.l = 1; ptr = null; }
+    if (k === 'ArrowRight' || k === 'd'){ keys.r = 1; ptr = null; }
     if (S.phase === 'play' && (k === ' ' || k === 'ArrowUp' || k === 'ArrowDown')){ e.preventDefault(); return; }   // Stella jumps on her own; Space must not pause or press a button
     if (S.phase === 'play' && (k === 'p' || k === 'P')){ e.preventDefault(); pause(); return; }
     if (tag === 'INPUT' || tag === 'BUTTON' && (k === ' ' || k === 'Enter')) return;
@@ -167,7 +169,7 @@ function build(){
     if ((k === 'ArrowLeft' || k === 'ArrowRight') && S.phase === 'ready' && $('cjtop').hidden) start();
   });
   addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = 0; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = 0; });
-  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') ptr = e.clientX; else if (e.buttons) hold = e.clientX < innerWidth / 2 ? -1 : 1; });
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse'){ if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) ptr = e.clientX; } else if (e.buttons) hold = e.clientX < innerWidth / 2 ? -1 : 1; });
   cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') ptr = e.clientX; else hold = e.clientX < innerWidth / 2 ? -1 : 1; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (S.phase === 'ready' && $('cjtop').hidden) start(); });
   cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') hold = 0; });
   cv.addEventListener('pointercancel', () => { hold = 0; });
@@ -178,7 +180,7 @@ function build(){
 }
 
 /* ---------- state ---------- */
-let hadLock = false, S = { phase: 'off' }, keys = { l: 0, r: 0 }, ptr = null, hold = 0, running = false, last = 0, opener = null;
+let hadLock = false, S = { phase: 'off' }, keys = { l: 0, r: 0 }, ptr = null, hold = 0, acc = 0, running = false, last = 0, opener = null;
 let k = 3, VW = 0, VH = 0, ox = 0, stars = [], far = [], cat = null, fade = 0, fadeTo = 0, onFaded = null;
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -245,7 +247,7 @@ function step(dt){
   let want = 0;
   if (keys.l || keys.r) want = (keys.r - keys.l) * SPEED;
   else if (hold) want = hold * SPEED;
-  else if (ptr != null){ let d = ptr / k - ox - S.x; if (d > FIELD / 2) d -= FIELD; else if (d < -FIELD / 2) d += FIELD; want = Math.abs(d) < 1.5 ? 0 : clamp(d * 9, -SPEED, SPEED); }
+  else if (ptr != null){ const d = clamp(ptr / k - ox, 4, FIELD - 4) - S.x; want = Math.abs(d) < 1 ? 0 : Math.abs(d) > 8 ? Math.sign(d) * SPEED : d / 8 * SPEED; }
   S.vx += (want - S.vx) * Math.min(1, dt * 12);
   if (Math.abs(S.vx) > 8) S.face = S.vx > 0 ? 1 : -1;
   S.x = ((S.x + S.vx * dt) % FIELD + FIELD) % FIELD;
@@ -255,13 +257,13 @@ function step(dt){
     if (c.gone) c.gone += dt * 3.5;
     if (S.vy > 0 && !c.gone && py <= c.y + 1 && S.y >= c.y){
       const dx = Math.abs(((S.x - (c.x + c.w / 2)) + FIELD * 1.5) % FIELD - FIELD / 2);
-      if (dx < c.w / 2 + 7) bounceOn(c);
+      if (dx < c.w / 2 + 5) bounceOn(c);
     }
   }
   for (const i of S.items){
     i.t += dt;
-    const dx = Math.abs(((S.x - i.x) + FIELD * 1.5) % FIELD - FIELD / 2), dy = Math.abs(S.y - 10 - i.y);
-    if (!i.got && dx < 12 && dy < 14){
+    const dx = Math.abs(((S.x - i.x) + FIELD * 1.5) % FIELD - FIELD / 2), dy = Math.abs(S.y - 7 - i.y);
+    if (!i.got && dx < 10 && dy < 11){
       i.got = 1; if (i.gold) S.gold++; else S.treats++;
       popEl(i.x, i.y - S.cam, i.gold ? '+50' : '+10', i.gold);
       burst(i.x, i.y, i.gold ? 14 : 8, i.gold ? ['#ffd23f', '#fff6c8', '#f4b45e'] : ['#f59a4e', '#ffd9a8'], i.gold ? 60 : 44);
@@ -282,10 +284,10 @@ function tickFx(dt){
 }
 function frame(now){
   if (!running) return;
-  const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
   // fade the page into sky (and back out when leaving)
   if (fade !== fadeTo){ fade = REDUCED ? fadeTo : clamp(fade + Math.sign(fadeTo - fade) * dt / .45, 0, 1); if (fade === fadeTo && onFaded){ const f = onFaded; onFaded = null; f(); } }
-  if (S.phase === 'play') step(dt);
+  if (S.phase === 'play'){ acc += dt; while (acc >= STEP && S.phase === 'play'){ step(STEP); acc -= STEP; } }
   else if (S.phase === 'intro'){
     const it = S.intro, t = clamp((now - it.t0) / it.dur, 0, 1), e = ease(t);
     S.x = lerp(it.x0, it.x1, e); S.y = lerp(it.y0, it.y1, t) - it.h * 4 * t * (1 - t); S.face = it.x1 >= it.x0 ? 1 : -1;
@@ -370,9 +372,9 @@ function drawCat(){
   if (!SP || !cat){ g.fillStyle = '#f7922f'; g.fillRect(ox + S.x - 8, fy - 14, 16, 14); return; }
   const img = S.land ? SP.crouch[0] : SP.jump[0];
   const sy = S.land ? .86 : S.vy < -180 ? 1.08 : 1, sx = 2 - sy;   // squash on landing, stretch on take-off
-  const put = x => { g.save(); g.translate(Math.round(x), fy); g.scale(S.face * sx, sy); g.drawImage(img, -Math.round(cat.cx), -cat.foot); g.restore(); };
+  const put = x => { g.save(); g.translate(Math.round(x), fy); g.scale(S.face * sx * CS, sy * CS); g.drawImage(img, -Math.round(cat.cx), -cat.foot); g.restore(); };
   const x = ox + S.x; put(x);
-  if (S.phase !== 'intro'){ if (S.x < 18) put(x + FIELD); else if (S.x > FIELD - 18) put(x - FIELD); }
+  if (S.phase !== 'intro'){ if (S.x < 14) put(x + FIELD); else if (S.x > FIELD - 14) put(x - FIELD); }
 }
 let lastHud = '';
 function hud(){
@@ -415,7 +417,7 @@ function open(from){
 function start(quick){
   if (S.phase === 'intro') return;
   if (quick){ size(); reset(); }
-  S.phase = 'play'; S.vy = -BOUNCE; S.land = .1; S.clouds[0].sq = 1; dlg.classList.add('in');
+  S.phase = 'play'; acc = 0; S.vy = -BOUNCE; S.land = .1; S.clouds[0].sq = 1; dlg.classList.add('in');
   show(null); lastHud = ''; hud(); cv.focus({ preventScroll: true });
   live('Go. Steer Stella up the clouds.');
 }
