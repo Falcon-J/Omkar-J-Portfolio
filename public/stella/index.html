@@ -701,8 +701,6 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
 .todp .k{font:500 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-right:48px}
 .todp blockquote{font:500 clamp(19px,2.4vw,22px)/1.4 var(--pix);margin:10px 0 14px;overflow-wrap:anywhere}
 .todp blockquote::before{content:"\201C";color:var(--accent)}.todp blockquote::after{content:"\201D";color:var(--accent)}
-.todp .ping{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-bottom:12px}
-.todp .ping svg{width:15px;height:15px;vertical-align:-2px;margin-right:6px;color:var(--mute)}
 .todp .acts{display:flex;flex-wrap:wrap;gap:10px}
 .todp .x{all:unset;box-sizing:border-box;position:absolute;top:10px;right:10px;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r);color:var(--mute);cursor:pointer}
 .todp .x:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
@@ -1122,12 +1120,11 @@ dialog.stkd[open]{animation:stkup .32s var(--out)}
         <a class="btn" href="https://www.linkedin.com/in/omkar-jawalikar" target="_blank" rel="noopener" data-alt="connect ↗">linkedin <span aria-hidden="true">↗</span></a>
         <a class="btn" href="https://github.com/Falcon-J" target="_blank" rel="noopener" data-alt="see code ↗">github <span aria-hidden="true">↗</span></a>
       </div>
-      <button class="tod" id="tod" type="button" popovertarget="todp" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/></svg><span class="tl"><b>Thought of the day</b><small id="todd"></small></span><span class="new" id="todnew">new</span><span class="go2" aria-hidden="true">open ›</span></button>
+      <button class="tod" id="tod" type="button" popovertarget="todp" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 13.9 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 5.9-2.7 7.3"/></svg><span class="tl"><b>Thought of the day</b><small id="todd"></small></span><span class="new" id="todnew">new</span><span class="go2" aria-hidden="true">open ›</span></button>
       <div class="todp" id="todp" popover role="dialog" aria-labelledby="todk">
         <button class="x" type="button" popovertarget="todp" popovertargetaction="hide" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         <p class="k" id="todk">Omkar's thought · <span id="todk2"></span></p>
         <blockquote id="todq"></blockquote>
-        <p class="ping"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 13.9 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 5.9-2.7 7.3"/></svg>Omkar gets a ping when someone reads this. No details about you are sent.</p>
         <div class="acts"><a class="btn pri" id="todmail" href="mailto:omkarjawalikar04@gmail.com">tell me what you think</a></div>
       </div>
     </div>
@@ -3293,7 +3290,9 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
   const show = th => {
     t = th; if (!t) { b.hidden = true; return; }
     const day = t.date === iso(today) ? 'today' : nice(t.date);
-    document.getElementById('todd').textContent = day === 'today' ? 'Posted today' : 'Posted ' + day;
+    const dd = document.getElementById('todd');
+    dd.textContent = day === 'today' ? '' : day;
+    dd.hidden = day === 'today';
     document.getElementById('todk2').textContent = nice(t.date);
     document.getElementById('todq').textContent = t.text;
     document.getElementById('todmail').href = 'mailto:omkarjawalikar04@gmail.com?subject=' + encodeURIComponent('About your thought: ' + t.text.slice(0, 60));
