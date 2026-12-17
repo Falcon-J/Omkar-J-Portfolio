@@ -12,7 +12,7 @@ const nextConfig = {
     unoptimized: true,
   },
   async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/stella/index.html" }, { source: "/me", destination: "/me/index.html" }] };
+    return { beforeFiles: [{ source: "/", destination: "/stella/index.html" }, { source: "/me", destination: "/me/index.html" }, { source: "/system", destination: "/system/index.html" }] };
   },
   async headers() {
     return [
