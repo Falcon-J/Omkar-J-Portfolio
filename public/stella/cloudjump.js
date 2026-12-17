@@ -55,7 +55,7 @@ const CSS = `
 .cj::backdrop{background:transparent}
 .cj [hidden]{display:none!important}
 .cj canvas.cjv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
-.cj.playing canvas.cjv{cursor:none}
+.cj canvas.cjv:focus{outline:none}.cj.playing canvas.cjv{cursor:crosshair}
 .cj .ui{transition:opacity .3s}.cj:not(.in) .ui{opacity:0;pointer-events:none}
 .cj .cjhud{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 10px;pointer-events:none}
 .cj .cjhud>*{pointer-events:auto}
@@ -73,7 +73,7 @@ const CSS = `
 .cj .cjti .tap:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){.cj .cjti .tap{animation:cjp 1.6s ease-in-out infinite}}
 .cj .cjti .sub{display:flex;justify-content:center;gap:4px 16px;flex-wrap:wrap;color:var(--fg);font-size:15px;opacity:.85}
-.cj .lk{min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-shadow:0 1px 0 var(--bg)}
+.cj .lk{margin-top:10px;font-size:15px}
 .cj .cjsheet{position:absolute;left:50%;bottom:0;width:min(460px,100%);max-height:min(90dvh,680px);overflow:auto;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.28)}
 @media (min-width:700px){.cj .cjsheet{bottom:50%;transform:translate(-50%,50%);border-bottom:1px solid var(--line);border-radius:14px;padding:26px 26px 24px}}
 @media (prefers-reduced-motion:no-preference){.cj .cjsheet{animation:cjup .42s var(--out,ease-out) both}}
@@ -113,7 +113,7 @@ const CSS = `
 @keyframes cjupd{from{opacity:0;transform:translate(-50%,calc(50% + 24px))}}
 `;
 const HTML = `
-<canvas class="cjv" aria-hidden="true"></canvas>
+<canvas class="cjv" aria-hidden="true" tabindex="-1"></canvas>
 <div class="cjhud ui">
   <p class="cjsc" id="cjsc" hidden aria-hidden="true"><b id="cjs">0</b><span><i id="cjm">0 m</i><i><canvas id="cjti" width="7" height="4"></canvas><i id="cjt">0</i></i></span></p>
   <button class="tbtn" type="button" id="cjpause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
@@ -123,8 +123,8 @@ const HTML = `
   <h2 id="cjh">Cloud jump</h2>
   <p>Steer Stella up the clouds and grab the treats. Grey clouds puff away after one bounce.</p>
   <button class="tap" type="button" id="cjgo">${COARSE ? 'Tap to start' : 'Press Space to start'}</button>
-  <p class="sub"><span>${COARSE ? 'hold left or right to steer' : '← → or the mouse to steer'}</span><span id="cjbest"></span></p>
-  <button class="lk" type="button" id="cjlb1" aria-expanded="false">see the top 10</button>
+  <p class="sub"><span>${COARSE ? 'hold left or right to steer' : '← → or the mouse to steer, P to pause'}</span><span id="cjbest"></span></p>
+  <button class="btn lk" type="button" id="cjlb1" aria-expanded="false">see the top 10</button>
 </div>
 <div class="cjtop ui" id="cjtop" hidden role="group" aria-label="Top 10"><div id="cjlbw1"></div><div class="row"><button class="btn" type="button" id="cjtopx">Close</button></div></div>
 <div class="cjpz ui" id="cjpaused" hidden><h3>Paused</h3><div class="row"><button class="btn pri" type="button" id="cjres">Resume</button><button class="btn" type="button" id="cjquit">Leave</button></div></div>
@@ -160,14 +160,17 @@ function build(){
     const k = e.key, tag = e.target.tagName;
     if (k === 'ArrowLeft' || k === 'a') keys.l = 1;
     if (k === 'ArrowRight' || k === 'd') keys.r = 1;
+    if (S.phase === 'play' && (k === ' ' || k === 'ArrowUp' || k === 'ArrowDown')){ e.preventDefault(); return; }   // Stella jumps on her own; Space must not pause or press a button
+    if (S.phase === 'play' && (k === 'p' || k === 'P')){ e.preventDefault(); pause(); return; }
     if (tag === 'INPUT' || tag === 'BUTTON' && (k === ' ' || k === 'Enter')) return;
-    if (k === ' ' || k === 'Enter' || k === 'ArrowUp'){ if (S.phase === 'ready' && $('cjtop').hidden){ e.preventDefault(); start(); } else if (S.phase === 'play' && k === ' '){ e.preventDefault(); pause(); } else if (S.phase === 'paused' && k === ' '){ e.preventDefault(); resume(); } }
+    if (k === ' ' || k === 'Enter' || k === 'ArrowUp'){ if (S.phase === 'ready' && $('cjtop').hidden){ e.preventDefault(); start(); } else if (S.phase === 'paused' && k === ' '){ e.preventDefault(); resume(); } }
     if ((k === 'ArrowLeft' || k === 'ArrowRight') && S.phase === 'ready' && $('cjtop').hidden) start();
   });
   addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = 0; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = 0; });
-  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) ptr = e.clientX; });
-  cv.addEventListener('pointerdown', e => { ptr = e.clientX; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (S.phase === 'ready' && $('cjtop').hidden) start(); });
-  cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') ptr = null; });
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') ptr = e.clientX; else if (e.buttons) hold = e.clientX < innerWidth / 2 ? -1 : 1; });
+  cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') ptr = e.clientX; else hold = e.clientX < innerWidth / 2 ? -1 : 1; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (S.phase === 'ready' && $('cjtop').hidden) start(); });
+  cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') hold = 0; });
+  cv.addEventListener('pointercancel', () => { hold = 0; });
   cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') ptr = null; });
   addEventListener('resize', () => dlg.open && size());
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
@@ -175,7 +178,7 @@ function build(){
 }
 
 /* ---------- state ---------- */
-let hadLock = false, S = { phase: 'off' }, keys = { l: 0, r: 0 }, ptr = null, running = false, last = 0, opener = null;
+let hadLock = false, S = { phase: 'off' }, keys = { l: 0, r: 0 }, ptr = null, hold = 0, running = false, last = 0, opener = null;
 let k = 3, VW = 0, VH = 0, ox = 0, stars = [], far = [], cat = null, fade = 0, fadeTo = 0, onFaded = null;
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -197,7 +200,7 @@ function catInfo(){
 
 function cloud(y, kind, x){
   const w = kind === 'far' ? 40 + rnd() * 40 | 0 : kind === 'rain' ? 26 + rnd() * 8 | 0 : 30 + rnd() * 14 | 0;
-  const c = { x: x != null ? x : rnd() * (FIELD - w), y, w, kind, vx: kind === 'drift' ? (rnd() < .5 ? -1 : 1) * (14 + rnd() * 16) : 0, gone: 0, sq: 0, puffs: [] };
+  const c = { x: x != null ? x : rnd() * (FIELD - w), y, w, kind, vx: kind === 'drift' ? (rnd() < .5 ? -1 : 1) * (10 + rnd() * 12) : 0, gone: 0, sq: 0, puffs: [] };
   for (let bx = 2; bx < w - 5;){ const pw = 6 + rnd() * 6 | 0, mid = 1 - Math.abs((bx + pw / 2) / w - .5) * 2, ph = 2 + Math.round(mid * (kind === 'far' ? 7 : 4) + rnd() * 2); c.puffs.push([bx, -ph, pw, ph + 1]); bx += pw - 2; }
   return c;
 }
@@ -205,7 +208,7 @@ function grow(){
   // keep the course one screen ahead. Path clouds are always solid; grey ones are extras.
   while (S.top > S.cam - VH * 1.2){
     const h = (S.y0 - S.top) / 10, d = clamp(h / 300, 0, 1);
-    const y = S.top - (lerp(22, 42, d) + rnd() * 8);
+    const y = S.top - (lerp(22, 38, d) + rnd() * 6);
     const c = cloud(y, rnd() < lerp(.08, .4, d) ? 'drift' : 'still'); S.clouds.push(c); S.top = y;
     if (h > 25 && rnd() < lerp(.15, .45, d)) S.clouds.push(cloud(y + 12 + rnd() * 10, 'rain'));
     if (rnd() < .38){ const gold = rnd() < .07; S.items.push({ x: clamp(c.x + c.w / 2 + (rnd() - .5) * 30, 6, FIELD - 6), y: y - 16 - rnd() * 18, gold, t: rnd() * 6 }); }
@@ -241,7 +244,8 @@ function step(dt){
   S.t += dt; S.run += dt;
   let want = 0;
   if (keys.l || keys.r) want = (keys.r - keys.l) * SPEED;
-  else if (ptr != null){ const d = ptr / k - ox - S.x; want = Math.abs(d) < 2 ? 0 : clamp(d * 7, -SPEED, SPEED); }
+  else if (hold) want = hold * SPEED;
+  else if (ptr != null){ let d = ptr / k - ox - S.x; if (d > FIELD / 2) d -= FIELD; else if (d < -FIELD / 2) d += FIELD; want = Math.abs(d) < 1.5 ? 0 : clamp(d * 9, -SPEED, SPEED); }
   S.vx += (want - S.vx) * Math.min(1, dt * 12);
   if (Math.abs(S.vx) > 8) S.face = S.vx > 0 ? 1 : -1;
   S.x = ((S.x + S.vx * dt) % FIELD + FIELD) % FIELD;
@@ -251,7 +255,7 @@ function step(dt){
     if (c.gone) c.gone += dt * 3.5;
     if (S.vy > 0 && !c.gone && py <= c.y + 1 && S.y >= c.y){
       const dx = Math.abs(((S.x - (c.x + c.w / 2)) + FIELD * 1.5) % FIELD - FIELD / 2);
-      if (dx < c.w / 2 + 5) bounceOn(c);
+      if (dx < c.w / 2 + 7) bounceOn(c);
     }
   }
   for (const i of S.items){
@@ -264,10 +268,10 @@ function step(dt){
       bump();
     }
   }
-  const tgt = Math.min(S.cam, S.y - VH * .42); S.cam = lerp(S.cam, tgt, 1 - Math.exp(-dt * 14));
+  const tgt = Math.min(S.cam, S.y - VH * .6); S.cam = lerp(S.cam, tgt, 1 - Math.exp(-dt * 14));
   S.maxH = Math.max(S.maxH, S.y0 - S.y);
   grow();
-  if (S.y > S.cam + VH + 30) over();
+  if (S.y - 14 > S.cam + VH) over();
 }
 function tickFx(dt){
   for (const c of S.clouds) if (c.sq) c.sq = Math.max(0, c.sq - dt * 5);
@@ -412,11 +416,11 @@ function start(quick){
   if (S.phase === 'intro') return;
   if (quick){ size(); reset(); }
   S.phase = 'play'; S.vy = -BOUNCE; S.land = .1; S.clouds[0].sq = 1; dlg.classList.add('in');
-  show(null); lastHud = ''; hud(); $('cjpause').focus({ preventScroll: true });
+  show(null); lastHud = ''; hud(); cv.focus({ preventScroll: true });
   live('Go. Steer Stella up the clouds.');
 }
-function pause(){ if (!dlg || S.phase !== 'play') return; S.phase = 'paused'; keys.l = keys.r = 0; show('cjpaused'); $('cjres').focus(); }
-function resume(){ if (S.phase !== 'paused') return; S.phase = 'play'; show(null); last = performance.now(); $('cjpause').focus({ preventScroll: true }); }
+function pause(){ if (!dlg || S.phase !== 'play') return; S.phase = 'paused'; keys.l = keys.r = 0; hold = 0; show('cjpaused'); $('cjres').focus(); }
+function resume(){ if (S.phase !== 'paused') return; S.phase = 'play'; show(null); last = performance.now(); cv.focus({ preventScroll: true }); }
 function close(){
   if (!dlg.open || fadeTo === 0) return;
   dlg.classList.remove('in'); if (S.phase === 'play') S.phase = 'paused'; fadeTo = 0;
