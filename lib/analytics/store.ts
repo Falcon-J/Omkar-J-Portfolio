@@ -4,6 +4,7 @@ import {
   dayKey, emptySnapshot, hllAdd, hllEncode, hllNew, mergeSegment, monthKey,
   type Segment, type Snapshot,
 } from "./crdt";
+import { dims, source } from "./dims";
 
 // The instance side of the analytics pipeline: count in memory, flush now and then to Vercel Blob
 // as an immutable segment. A daily cron (app/api/analytics/compact) merges segments into one snapshot.
@@ -24,7 +25,11 @@ const inst = randomBytes(4).toString("hex");
 let seq = 0, lastFlush = 0, dirty = false, flushing = false, shedding = false;
 const days: Record<string, { hll: Uint8Array; c: Record<string, number> }> = {};
 
-export type Events = { views?: number; pets?: number; games?: number; opens?: Record<string, number> };
+export type Events = {
+  views?: number; pets?: number; games?: number; opens?: Record<string, number>;
+  src?: string; dur?: number; steps?: string[]; // steps: funnel steps this page view reached (each sent once)
+};
+export const STEPS = ["projects", "open", "game", "all9"] as const;
 const clamp = (n: unknown, max: number) => (typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.min(max, Math.floor(n))) : 0);
 
 export function parseEvents(body: unknown): Events {
@@ -35,18 +40,29 @@ export function parseEvents(body: unknown): Events {
       if (/^[a-z0-9-]{1,24}$/.test(k) && clamp(v, 5)) opens[k] = clamp(v, 5);
     }
   }
-  return { views: clamp(b.views, 1), pets: clamp(b.pets, 50), games: clamp(b.games, 20), opens };
+  const steps = Array.isArray(b.f) ? STEPS.filter(s => (b.f as unknown[]).includes(s)) : [];
+  return {
+    views: clamp(b.views, 1), pets: clamp(b.pets, 50), games: clamp(b.games, 20), opens,
+    src: clamp(b.views, 1) ? source(b.ref) : undefined, dur: clamp(b.dur, 1800), steps,
+  };
 }
 
 const salt = (day: string) => createHash("sha256").update((process.env.ANALYTICS_SALT || process.env.BLOB_READ_WRITE_TOKEN || "stella") + day).digest();
 
-export function record(ip: string, ua: string, ev: Events, now = Date.now()) {
+export function record(ip: string, ua: string, ev: Events, cty: string | null = null, now = Date.now()) {
   const day = dayKey(now);
   const d = (days[day] ??= { hll: hllNew(), c: {} });
   hllAdd(d.hll, createHash("sha256").update(salt(day)).update(ip).update("\0").update(ua).digest());
   const bump = (k: string, n = 0) => { if (n > 0) d.c[k] = (d.c[k] ?? 0) + n; };
   bump("views", ev.views); bump("pets", ev.pets); bump("games", ev.games);
   for (const [k, n] of Object.entries(ev.opens ?? {})) bump("open:" + k, n);
+  if (ev.views) { // dimensions count once per page view; all keys come from small fixed sets
+    const x = dims(ua, cty);
+    bump("dev:" + x.dev, 1); bump("os:" + x.os, 1); bump("br:" + x.br, 1); bump("cty:" + x.cty, 1);
+    bump("src:" + (ev.src ?? "direct"), 1);
+  }
+  bump("dur", ev.dur);
+  for (const st of ev.steps ?? []) bump("f:" + st, 1);
   dirty = true;
 }
 

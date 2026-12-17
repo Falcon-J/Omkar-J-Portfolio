@@ -59,3 +59,24 @@ test("prune drops old days and idle instances", () => {
   assert.deepEqual(Object.keys(p.days), ["2026-12-16"]);
   assert.deepEqual(Object.keys(p.seen), ["b"]);
 });
+
+import { browser, country, device, os, source } from "../lib/analytics/dims.ts";
+
+test("dimensions map user agents to a small fixed set", () => {
+  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile/15E148 Safari/604.1";
+  const pixel = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36";
+  const tab = "Mozilla/5.0 (Linux; Android 13; SM-X200) AppleWebKit/537.36 Chrome/120.0 Safari/537.36";
+  const win = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0 Safari/537.36 Edg/120.0";
+  assert.deepEqual([device(iphone), os(iphone), browser(iphone)], ["phone", "ios", "safari"]);
+  assert.deepEqual([device(pixel), os(pixel), browser(pixel)], ["phone", "android", "chrome"]);
+  assert.deepEqual([device(tab), os(tab)], ["tablet", "android"]);
+  assert.deepEqual([device(win), os(win), browser(win)], ["desktop", "windows", "edge"]);
+  assert.equal(country("IN"), "IN"); assert.equal(country("<script>"), "other"); assert.equal(country(null), "other");
+});
+
+test("sources collapse referrers into named buckets", () => {
+  assert.equal(source(""), "direct"); assert.equal(source(undefined), "direct");
+  assert.equal(source("www.linkedin.com"), "linkedin"); assert.equal(source("lnkd.in"), "linkedin");
+  assert.equal(source("www.google.co.in"), "google"); assert.equal(source("t.co"), "x");
+  assert.equal(source("evil.example"), "other"); assert.equal(source({ a: 1 }), "direct");
+});

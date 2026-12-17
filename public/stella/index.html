@@ -4,11 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script>
-/* first-party analytics: counts are kept in this tab and sent as one beacon when it is hidden (see /api/analytics) */
-(()=>{let q={views:1,pets:0,games:0,opens:{}},n=1;
-window.__track=(k,id)=>{if(k==='open'){if(id)q.opens[id]=(q.opens[id]||0)+1;}else q[k]=(q[k]||0)+1;n++;};
-const send=()=>{if(!n||!navigator.sendBeacon)return;try{navigator.sendBeacon('/api/analytics',new Blob([JSON.stringify(q)],{type:'text/plain'}));}catch(e){}q={views:0,pets:0,games:0,opens:{}};n=0;};
-addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send();});addEventListener('pagehide',send);})();
+/* first-party analytics: counts are kept in this tab and sent as one beacon when it is hidden (see /api/analytics).
+   Also sent: the referring site's host, visible seconds, and which funnel steps this view reached. No ids, no cookies,
+   unless the visitor opted in on /analytics: then the stella_me cookie keeps their own streak and wins (never sent). */
+(()=>{const E=()=>({views:0,pets:0,games:0,opens:{},f:[]});let q=E(),n=1,shown=Date.now();q.views=1;const seen=new Set();
+try{const r=document.referrer&&new URL(document.referrer);if(r&&r.host!==location.host)q.ref=r.hostname;}catch(e){}
+const me=f=>{try{const m=document.cookie.match(/(?:^|; )stella_me=([^;]*)/);if(!m)return;const c=JSON.parse(decodeURIComponent(m[1]));f(c);document.cookie='stella_me='+encodeURIComponent(JSON.stringify(c))+';path=/;max-age=31536000;samesite=lax'+(location.protocol==='https:'?';secure':'');}catch(e){}};
+const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+me(c=>{const t=day(Date.now());if(c.last===t)return;c.streak=c.last===day(Date.now()-864e5)?(c.streak||0)+1:1;c.visits=(c.visits||0)+1;c.last=t;c.days=[...(c.days||[]),t].slice(-14);});
+const step=s=>{if(seen.has(s))return;seen.add(s);q.f.push(s);n++;};
+window.__track=(k,id)=>{if(k==='open'){if(id)q.opens[id]=(q.opens[id]||0)+1;step('open');}else if(k==='all9'){step('all9');me(c=>{c.all9=(c.all9||0)+1});return;}else{q[k]=(q[k]||0)+1;if(k==='games'){step('game');me(c=>{c.wins=(c.wins||0)+1});}}n++;};
+const send=()=>{const d=shown?Math.round((Date.now()-shown)/1000):0;shown=0;if(!n&&!d)return;q.dur=d;if(navigator.sendBeacon)try{navigator.sendBeacon('/api/analytics',new Blob([JSON.stringify(q)],{type:'text/plain'}));}catch(e){}q=E();n=0;};
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send();else shown=Date.now();});addEventListener('pagehide',send);
+addEventListener('DOMContentLoaded',()=>{const p=document.getElementById('projects');if(!p||!window.IntersectionObserver)return;const o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){step('projects');o.disconnect();}},{threshold:.25});o.observe(p);});})();
 </script>
 <script>try{const t=localStorage.getItem('theme');document.documentElement.dataset.theme=t||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
 <title>Omkar Jawalikar · backend and applied AI</title>
@@ -1000,7 +1008,7 @@ dialog.stkd[open]{animation:stkup .32s var(--out)}
       <a href="#projects" style="--k:0">projects</a><a href="#work" style="--k:1">work</a><a href="#learn" style="--k:2">education</a><a href="#beyond" style="--k:3">beyond</a><a href="#contact" style="--k:4">contact</a>
       <button class="sm-grow" id="smgames" type="button" style="--k:5"><canvas class="paw" width="7" height="5" aria-hidden="true"></canvas><canvas class="tro" width="13" height="13" aria-hidden="true"></canvas><span class="t">Stella's games</span><b class="gcnt">0/9</b><span class="arr" aria-hidden="true">›</span><span class="gprog" aria-hidden="true"></span><i class="sr"> played, open the list</i></button>
       <button class="sm-grow sm-stk" id="smstk" type="button" style="--k:5.5" aria-haspopup="dialog" aria-controls="stkd" hidden><svg class="stki" viewBox="0 0 8 8" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h6v1H1v6h4v1H0z"/><path d="M6 1h1v1H6zM7 2h1v3H7zM5 5h3v1H5zM5 6h1v2H5zM6 6h1v1H6z"/><path d="M2 2h2v2H2zM4 3h1v1H4z" opacity=".55"/></svg><span class="t">Sticker pack</span><b class="new-t">new</b><span class="arr" aria-hidden="true">›</span><small>Unlocked for playing all nine</small></button>
-      <div class="sm-more" style="--k:6"><a href="https://drive.google.com/file/d/1bSWwfai-umu7RCO4fpXjE_EykY1VE2AR/view?usp=drive_link" target="_blank" rel="noopener">resume ↗</a><a href="https://github.com/Falcon-J" target="_blank" rel="noopener">github ↗</a></div>
+      <div class="sm-more" style="--k:6"><a href="https://drive.google.com/file/d/1bSWwfai-umu7RCO4fpXjE_EykY1VE2AR/view?usp=drive_link" target="_blank" rel="noopener">resume ↗</a><a href="https://github.com/Falcon-J" target="_blank" rel="noopener">github ↗</a><a href="/analytics">analytics</a></div>
     </nav>
     <div class="sm-pane sm-gp" id="smgp" role="group" aria-labelledby="smgh">
       <div class="sm-bar"><button class="sm-back" id="smback" type="button"><span aria-hidden="true">‹</span> menu</button><button class="tbtn" type="button" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -1575,7 +1583,7 @@ function showGames(){
 }
 function win(g){
   const first = !done.has(g);
-  if (first){ done.add(g); if (done.size === GAMES.length) doneAt = Date.now(); showGames(); flyToken(g); }
+  if (first){ done.add(g); if (done.size === GAMES.length){ doneAt = Date.now(); try { window.__track('all9'); } catch (e) {} } showGames(); flyToken(g); }
   try { window.__onWin && window.__onWin(g); } catch (e) { console.warn('treat jar', e); }
   try { window.__track('games'); } catch (e) {}
   if (!first) return;
