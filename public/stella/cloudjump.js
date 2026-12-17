@@ -73,7 +73,7 @@ const CSS = `
 .cj .cjti .tap:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 @media (prefers-reduced-motion:no-preference){.cj .cjti .tap{animation:cjp 1.6s ease-in-out infinite}}
 .cj .cjti .sub{display:flex;justify-content:center;gap:4px 16px;flex-wrap:wrap;color:var(--fg);font-size:15px;opacity:.85}
-.cj .lk{min-height:44px;padding:0 4px;border:0;background:none;color:var(--accent);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;text-shadow:0 1px 0 var(--bg)}
+.cj .lk{margin-top:10px;font-size:15px}
 .cj .cjsheet{position:absolute;left:50%;bottom:0;width:min(460px,100%);max-height:min(90dvh,680px);overflow:auto;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.28)}
 @media (min-width:700px){.cj .cjsheet{bottom:50%;transform:translate(-50%,50%);border-bottom:1px solid var(--line);border-radius:14px;padding:26px 26px 24px}}
 @media (prefers-reduced-motion:no-preference){.cj .cjsheet{animation:cjup .42s var(--out,ease-out) both}}
@@ -124,7 +124,7 @@ const HTML = `
   <p>Steer Stella up the clouds and grab the treats. Grey clouds puff away after one bounce.</p>
   <button class="tap" type="button" id="cjgo">${COARSE ? 'Tap to start' : 'Press Space to start'}</button>
   <p class="sub"><span>${COARSE ? 'hold left or right to steer' : '← → or the mouse to steer'}</span><span id="cjbest"></span></p>
-  <button class="lk" type="button" id="cjlb1" aria-expanded="false">see the top 10</button>
+  <button class="btn lk" type="button" id="cjlb1" aria-expanded="false">see the top 10</button>
 </div>
 <div class="cjtop ui" id="cjtop" hidden role="group" aria-label="Top 10"><div id="cjlbw1"></div><div class="row"><button class="btn" type="button" id="cjtopx">Close</button></div></div>
 <div class="cjpz ui" id="cjpaused" hidden><h3>Paused</h3><div class="row"><button class="btn pri" type="button" id="cjres">Resume</button><button class="btn" type="button" id="cjquit">Leave</button></div></div>
