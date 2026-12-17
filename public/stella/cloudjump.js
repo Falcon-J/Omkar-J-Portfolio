@@ -14,7 +14,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer:coarse)').matches;
 const FIELD = 180, GRAV = 520, BOUNCE = 252, SPEED = 150;
 const STEP = 1 / 120;   // physics always ticks at 120 Hz, so every jump is the same height on any screen or frame rate
-const CX = 14;          // Stella's body centre in her frames; she is about 23 units wide, under the narrowest cloud (30)
+const CX = 16;          // Stella's body centre in her frames; she is about 34 units wide, close to a cloud (38-52)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = t => 1 - (1 - t) ** 3;
@@ -82,7 +82,7 @@ const CSS = `
 @media (prefers-reduced-motion:no-preference){.cj .cjti .tap{animation:cjp 1.6s ease-in-out infinite}}
 .cj .cjti .sub{display:flex;justify-content:center;gap:4px 16px;flex-wrap:wrap;color:var(--fg);font-size:15px;opacity:.85}
 .cj .lk{margin-top:10px;font-size:15px}
-.cj .cjsheet{position:absolute;left:50%;bottom:0;width:min(460px,100%);max-height:min(90dvh,680px);overflow:auto;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.28)}
+.cj .cjsheet{position:absolute;left:50%;bottom:var(--kb,0px);width:min(460px,100%);max-height:min(calc(90dvh - var(--kb,0px)),680px);overflow:auto;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.28)}
 @media (min-width:700px){.cj .cjsheet{bottom:50%;transform:translate(-50%,50%);border-bottom:1px solid var(--line);border-radius:14px;padding:26px 26px 24px}}
 @media (prefers-reduced-motion:no-preference){.cj .cjsheet{animation:cjup .42s var(--out,ease-out) both}}
 @media (prefers-reduced-motion:no-preference) and (min-width:700px){.cj .cjsheet{animation-name:cjupd}}
@@ -185,6 +185,9 @@ function build(){
     b.addEventListener('contextmenu', e => e.preventDefault());
   });
   addEventListener('resize', () => dlg.open && size());
+  // phones: when the on-screen keyboard opens, lift the score sheet above it
+  const vv = window.visualViewport;
+  if (vv){ const kb = () => { const h = Math.max(0, innerHeight - vv.height - vv.offsetTop); dlg.style.setProperty('--kb', h > 80 ? h + 'px' : '0px'); if (h > 80) document.activeElement?.scrollIntoView?.({ block: 'nearest' }); }; vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   addEventListener('blur', () => pause());
 }
@@ -202,58 +205,59 @@ function size(){
   far = []; for (let i = 0; i < Math.max(4, VW / 60 | 0); i++) far.push(cloud(Math.random() * VH * 2, 'far', Math.random() * VW));
 }
 // Stella: measure the jump frame once so the bounce lands on her paws, not her canvas box
-/* Stella at game size: a real jump cycle, drawn 1:1 so her pixels stay square.
-   crouch (gather and land), up (push off: hind legs straight, front paws reaching),
-   top (tucked at the peak, tail curling), down (front paws reaching for the cloud).
-   Built with the page's Cat helpers, so outline and shading match the Stella on the page. */
+/* Stella's jump cycle, page-sized (36x26) and drawn 1:1 so her pixels stay square, with the page's own face.
+   Four legs in every frame: near legs in the main orange, far legs a shade darker.
+   crouch: everything folded, ready to spring (also the landing).  up: hind legs drive back, front legs reach forward.
+   top: all four tucked under, tail curling up.  down: front paws reach for the cloud, tail up for balance.
+   Poses follow the usual feline leap breakdown: compressed crouch, full stretch on take-off, tuck at the peak. */
 function catInfo(){
   if (typeof Cat === 'undefined') return null;
-  const H = (c, x, y, eyes) => c.stamp(x, y, [
-    'K.....K',
-    'KP...PK',
-    'KKKSKKK',
-    eyes === 'shut' ? 'KKKKKKK' : 'KOKKKOK',
-    'KKKWKKK',
-    '.KWWWK.'
-  ]);
-  const stripes = (c, pts) => pts.forEach(([x, y]) => c.rect(x, y, 1, 2, 'S'));
-  const paw = (c, x, y) => c.rect(x, y, 2, 1, 'W');
+  const tilt = (c, x0, y0, x1, y1) => {          // a sloped boxy body with stripes and a white chest
+    c.line(x0, y0, x1, y1, 7, 'K');
+    const n = 4; for (let i = 1; i < n; i++){ const t = i / (n + 1.5), x = Math.round(x0 + (x1 - x0) * t), y = Math.round(y0 + (y1 - y0) * t); c.rect(x, y - 3, 1, 3, 'S'); }
+    c.line(x1 - 1, y1 + 1, x1 - 3, y1 + 2, 3, 'W');
+  };
+  const near = (c, a, b, px, py) => { c.line(a[0], a[1], b[0], b[1], 2, 'K'); c.rect(px, py, 2, 2, 'W'); };
+  const far  = (c, a, b, px, py) => { c.line(a[0], a[1], b[0], b[1], 2, 'D'); c.rect(px, py, 2, 2, 'G'); };
   const F = {
+    // gather: everything folded, head up at the target
     crouch(){ const c = new Cat();
-      c.line(9, 19, 5, 20, 2, 'K'); c.line(5, 20, 3, 18, 2, 'K'); c.rect(2, 16, 2, 2, 'W');      // tail low
-      c.box(7, 18, 14, 5, 2, 'K'); stripes(c, [[10, 18], [13, 18]]); c.rect(16, 20, 4, 2, 'W');
-      c.rect(8, 22, 3, 2, 'K'); paw(c, 8, 23); c.rect(17, 22, 2, 2, 'K'); paw(c, 17, 23);
-      H(c, 18, 14); return c; },
-    up(){ const c = new Cat();     // push-off: hind legs straight down-back, front paws reaching up
-      c.line(9, 18, 5, 21, 2, 'K'); c.line(5, 21, 2, 22, 2, 'K'); c.rect(1, 22, 2, 1, 'W');
-      c.line(9, 19, 17, 13, 5, 'K'); stripes(c, [[11, 15], [14, 13]]);
-      c.line(9, 20, 6, 24, 2, 'K'); paw(c, 5, 24);
-      c.line(18, 14, 22, 10, 2, 'K'); paw(c, 22, 9);
-      H(c, 16, 6); return c; },
-    top(){ const c = new Cat();    // apex: body level, legs tucked, tail curling up
-      c.line(8, 15, 5, 13, 2, 'K'); c.line(5, 13, 5, 10, 2, 'K'); c.rect(5, 9, 2, 2, 'W');
-      c.box(7, 14, 14, 6, 2, 'K'); stripes(c, [[10, 14], [13, 14]]); c.rect(16, 17, 4, 2, 'W');
-      c.rect(9, 20, 3, 1, 'K'); paw(c, 9, 21); c.rect(17, 20, 3, 1, 'K'); paw(c, 18, 21);
-      H(c, 18, 10); return c; },
-    down(){ const c = new Cat();   // falling: front paws reach for the cloud, hind legs trail, tail up for balance
-      c.line(9, 13, 6, 10, 2, 'K'); c.line(6, 10, 4, 7, 2, 'K'); c.rect(3, 6, 2, 2, 'W');
-      c.line(9, 13, 17, 17, 5, 'K'); stripes(c, [[11, 13], [14, 15]]);
-      c.line(9, 15, 7, 19, 2, 'K'); paw(c, 6, 19);
-      c.line(18, 18, 21, 23, 2, 'K'); paw(c, 21, 24);
-      H(c, 17, 12); return c; }
+      far(c, [12, 19], [14, 22], 14, 22); far(c, [24, 19], [25, 22], 25, 22);
+      tail(c, [[7, 17], [4, 19], [2, 21], [1, 23]]);
+      body(c, 5, 13, 21, 8);
+      near(c, [8, 19], [10, 22], 10, 22); near(c, [20, 19], [21, 22], 21, 22);
+      head(c, 19, 4, {}); return c; },
+    up(){ const c = new Cat();
+      far(c, [11, 19], [6, 23], 5, 23); far(c, [21, 15], [28, 18], 28, 18);
+      tail(c, [[9, 16], [5, 16], [2, 15], [1, 13]]);
+      tilt(c, 9, 17, 20, 12);
+      near(c, [9, 19], [3, 23], 2, 23); near(c, [21, 14], [29, 15], 29, 15);
+      head(c, 19, 1, {}); return c; },
+    top(){ const c = new Cat();
+      far(c, [11, 15], [15, 19], 15, 19); far(c, [24, 15], [21, 19], 20, 19);
+      tail(c, [[7, 11], [4, 9], [3, 6], [5, 3]]);
+      body(c, 5, 9, 21, 7);
+      near(c, [8, 15], [12, 19], 12, 19); near(c, [21, 15], [18, 19], 17, 19);
+      head(c, 19, 1, {}); return c; },
+    down(){ const c = new Cat();
+      far(c, [11, 16], [10, 20], 10, 20); far(c, [23, 17], [27, 22], 27, 22);
+      tail(c, [[8, 11], [5, 8], [4, 5], [6, 3]]);
+      tilt(c, 8, 11, 19, 15);
+      near(c, [8, 16], [6, 20], 6, 20); near(c, [20, 17], [23, 22], 23, 22);
+      head(c, 19, 5, {}); return c; }
   };
   const out = {};
   for (const [n, fn] of Object.entries(F)){
     const full = document.createElement('canvas'); full.width = FW; full.height = FH; fn().draw(full);
-    const d = full.getContext('2d').getImageData(0, 0, FW, FH).data; let x0 = FW, y0 = FH, x1 = 0, y1 = 0;
-    for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) if (d[(y * FW + x) * 4 + 3]){ x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-    out[n] = { img: full, foot: y1 + 1, w: x1 - x0 + 1, h: y1 - y0 + 1, x0, y0 };
+    const d = full.getContext('2d').getImageData(0, 0, FW, FH).data; let y1 = 0, x0 = FW, x1 = 0;
+    for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) if (d[(y * FW + x) * 4 + 3]){ y1 = Math.max(y1, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+    out[n] = { img: full, foot: y1 + 1, w: x1 - x0 + 1 };
   }
   return out;
 }
 
 function cloud(y, kind, x){
-  const w = kind === 'far' ? 40 + rnd() * 40 | 0 : kind === 'rain' ? 26 + rnd() * 8 | 0 : 30 + rnd() * 14 | 0;
+  const w = kind === 'far' ? 40 + rnd() * 40 | 0 : kind === 'rain' ? 32 + rnd() * 8 | 0 : 38 + rnd() * 14 | 0;
   const c = { x: x != null ? x : rnd() * (FIELD - w), y, w, kind, vx: kind === 'drift' ? (rnd() < .5 ? -1 : 1) * (10 + rnd() * 12) : 0, gone: 0, sq: 0, puffs: [] };
   for (let bx = 2; bx < w - 5;){ const pw = 6 + rnd() * 6 | 0, mid = 1 - Math.abs((bx + pw / 2) / w - .5) * 2, ph = 2 + Math.round(mid * (kind === 'far' ? 7 : 4) + rnd() * 2); c.puffs.push([bx, -ph, pw, ph + 1]); bx += pw - 2; }
   return c;
@@ -275,8 +279,8 @@ function reset(){
   cat = cat || catInfo();
   const y0 = VH - Math.max(40, VH * .18);
   S = { phase: 'ready', x: FIELD / 2, y: y0, vy: 0, vx: 0, face: 1, cam: 0, y0, maxH: 0, treats: 0, gold: 0, clouds: [], items: [], fx: [], top: y0, t: 0, run: 0, land: 0, shake: 0, intro: null };
-  const base = cloud(y0, 'still'); base.w = 46; base.x = FIELD / 2 - 23; base.puffs = [];
-  for (let bx = 2; bx < 41; bx += 6){ const mid = bx > 8 && bx < 34 ? 3 : 0; base.puffs.push([bx, -(3 + mid), 8, 4 + mid]); }
+  const base = cloud(y0, 'still'); base.w = 54; base.x = FIELD / 2 - 27; base.puffs = [];
+  for (let bx = 2; bx < 49; bx += 6){ const mid = bx > 8 && bx < 42 ? 3 : 0; base.puffs.push([bx, -(3 + mid), 8, 4 + mid]); }
   S.clouds.push(base);
   grow();
 }
@@ -313,8 +317,8 @@ function step(dt){
   }
   for (const i of S.items){
     i.t += dt;
-    const dx = Math.abs(((S.x - i.x) + FIELD * 1.5) % FIELD - FIELD / 2), dy = Math.abs(S.y - 8 - i.y);
-    if (!i.got && dx < 10 && dy < 11){
+    const dx = Math.abs(((S.x - i.x) + FIELD * 1.5) % FIELD - FIELD / 2), dy = Math.abs(S.y - 11 - i.y);
+    if (!i.got && dx < 14 && dy < 13){
       i.got = 1; if (i.gold) S.gold++; else S.treats++;
       popEl(i.x, i.y - S.cam, i.gold ? '+50' : '+10', i.gold);
       burst(i.x, i.y, i.gold ? 14 : 8, i.gold ? ['#ffd23f', '#fff6c8', '#f4b45e'] : ['#f59a4e', '#ffd9a8'], i.gold ? 60 : 44);
@@ -424,7 +428,7 @@ function drawCat(){
   const f = S.land || S.phase === 'ready' && S.vy > 60 ? cat.crouch : S.vy < -130 ? cat.up : S.vy < 70 ? cat.top : cat.down;
   const put = x => { g.save(); g.translate(Math.round(x), fy); g.scale(S.face, 1); g.drawImage(f.img, -CX, -f.foot); g.restore(); };
   const x = ox + S.x; put(x);
-  if (S.phase !== 'intro'){ if (S.x < 14) put(x + FIELD); else if (S.x > FIELD - 14) put(x - FIELD); }
+  if (S.phase !== 'intro'){ if (S.x < 20) put(x + FIELD); else if (S.x > FIELD - 20) put(x - FIELD); }
 }
 let lastHud = '';
 function hud(){
@@ -499,7 +503,7 @@ function showOver(){
   $('cjlbw2').innerHTML = board(fits ? s : null);
   show('cjover');
   countUp($('cjfs'), s);
-  if (fits){ $('cjin').value = store.get(INITKEY) || ''; $('cjin').focus({ preventScroll: true }); } else $('cjagain').focus({ preventScroll: true });
+  if (fits){ $('cjin').value = store.get(INITKEY) || ''; if (!COARSE) $('cjin').focus({ preventScroll: true }); }   // phones: no surprise keyboard over the score else $('cjagain').focus({ preventScroll: true });
   live(`Run over. Score ${s}.${fits ? ' You made the top 10. Type your initials to save it.' : ''}`);
 }
 function countUp(el, to){
