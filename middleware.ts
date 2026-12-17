@@ -2,10 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ME_COOKIE, isUnlocked } from "@/lib/me-auth";
 
 // Private area: /me (and future pages under it), the test ping and the thought gift panel API need the passcode cookie.
-// /me/sw.js stays open so the phone's push worker can update; it holds no private data.
+// The push worker, the app manifest and the app icons stay open: the browser fetches them without
+// the cookie (manifests load with credentials omitted), and they hold no private data.
+const PUBLIC = new Set(["/me/sw.js", "/me/manifest.webmanifest", "/me/icon-192.png", "/me/icon-512.png", "/me/icon-maskable-512.png", "/me/apple-touch-icon.png"]);
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
-  if (pathname === "/me/sw.js") return NextResponse.next();
+  if (PUBLIC.has(pathname)) return NextResponse.next();
   if (await isUnlocked(req.cookies.get(ME_COOKIE)?.value)) return NextResponse.next();
 
   if (pathname.startsWith("/api/")) return NextResponse.json({ result: "locked" }, { status: 401 });

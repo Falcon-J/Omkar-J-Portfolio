@@ -39,7 +39,7 @@ export async function POST(req: Request) {
     const t = pingText(pending);
     pending = emptyPending();
     lastPing = now;
-    pinged = (await pingOwner({ ...t, tag: "thought", url: "/me#thoughts" })) === "sent";
+    pinged = (await pingOwner({ ...t, tag: "thought", url: "/me#inbox" })) === "sent";
   }
   return Response.json({ ok: true, saved, pinged });
 }
