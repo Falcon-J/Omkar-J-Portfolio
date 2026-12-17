@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ME_COOKIE, isUnlocked } from "@/lib/me-auth";
 
-// Private area: /me (and future pages under it) plus the test ping need the passcode cookie.
+// Private area: /me (and future pages under it), the test ping and the thought gift panel API need the passcode cookie.
 // /me/sw.js stays open so the phone's push worker can update; it holds no private data.
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -17,4 +17,4 @@ export async function middleware(req: NextRequest) {
   return res;
 }
 
-export const config = { matcher: ["/me", "/me/:path*", "/api/push/test"] };
+export const config = { matcher: ["/me", "/me/:path*", "/api/push/test", "/api/thought-admin"] };

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test:analytics": "node --experimental-strip-types --no-warnings --test scripts/analytics.test.mjs"
+    "test:analytics": "node --experimental-strip-types --no-warnings --test scripts/analytics.test.mjs",
+    "test:thought": "node --experimental-strip-types --no-warnings --test scripts/thought.test.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dropdown-menu": "^2.1.4",
