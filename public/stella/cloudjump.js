@@ -14,7 +14,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer:coarse)').matches;
 const FIELD = 180, GRAV = 520, BOUNCE = 252, SPEED = 150;
 const STEP = 1 / 120;   // physics always ticks at 120 Hz, so every jump is the same height on any screen or frame rate
-const CS = .7;          // Stella's size in the game: about 25 units wide, no wider than a cloud (30-44)
+const CX = 14;          // Stella's body centre in her frames; she is about 23 units wide, under the narrowest cloud (30)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = t => 1 - (1 - t) ** 3;
@@ -57,7 +57,13 @@ const CSS = `
 .cj::backdrop{background:transparent}
 .cj [hidden]{display:none!important}
 .cj canvas.cjv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
-.cj canvas.cjv:focus{outline:none}.cj.playing canvas.cjv{cursor:crosshair}
+.cj canvas.cjv:focus{outline:none}
+.cj .cjpad{position:absolute;left:0;right:0;bottom:0;display:none;gap:12px;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+.cj.playing .cjpad{display:flex}
+.cj .cjpad button{flex:1;display:grid;place-items:center;height:72px;border:1px solid var(--line-ctl);border-radius:14px;background:color-mix(in srgb,var(--bg2) 78%,transparent);color:var(--fg);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cj .cjpad button.on{background:color-mix(in srgb,var(--accent) 28%,var(--bg2));border-color:var(--accent)}
+.cj .cjpad svg{width:28px;height:28px}
+@media (pointer:fine){.cj .cjpad{display:none!important}}
 .cj .ui{transition:opacity .3s}.cj:not(.in) .ui{opacity:0;pointer-events:none}
 .cj .cjhud{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 10px;pointer-events:none}
 .cj .cjhud>*{pointer-events:auto}
@@ -116,6 +122,7 @@ const CSS = `
 `;
 const HTML = `
 <canvas class="cjv" aria-hidden="true" tabindex="-1"></canvas>
+<div class="cjpad" aria-hidden="true"><button type="button" data-dir="-1" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 5v14L6 12z"/></svg></button><button type="button" data-dir="1" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l9-7z"/></svg></button></div>
 <div class="cjhud ui">
   <p class="cjsc" id="cjsc" hidden aria-hidden="true"><b id="cjs">0</b><span><i id="cjm">0 m</i><i><canvas id="cjti" width="7" height="4"></canvas><i id="cjt">0</i></i></span></p>
   <button class="tbtn" type="button" id="cjpause" aria-label="Pause" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
@@ -125,7 +132,7 @@ const HTML = `
   <h2 id="cjh">Cloud jump</h2>
   <p>Steer Stella up the clouds and grab the treats. Grey clouds puff away after one bounce.</p>
   <button class="tap" type="button" id="cjgo">${COARSE ? 'Tap to start' : 'Press Space to start'}</button>
-  <p class="sub"><span>${COARSE ? 'hold left or right to steer' : '← → or the mouse to steer, P to pause'}</span><span id="cjbest"></span></p>
+  <p class="sub"><span>${COARSE ? 'steer with the buttons at the bottom' : '← → (or A D) to steer, P to pause'}</span><span id="cjbest"></span></p>
   <button class="btn lk" type="button" id="cjlb1" aria-expanded="false">see the top 10</button>
 </div>
 <div class="cjtop ui" id="cjtop" hidden role="group" aria-label="Top 10"><div id="cjlbw1"></div><div class="row"><button class="btn" type="button" id="cjtopx">Close</button></div></div>
@@ -160,8 +167,8 @@ function build(){
   addEventListener('keydown', e => {
     if (!dlg.open) return;
     const k = e.key, tag = e.target.tagName;
-    if (k === 'ArrowLeft' || k === 'a'){ keys.l = 1; ptr = null; }
-    if (k === 'ArrowRight' || k === 'd'){ keys.r = 1; ptr = null; }
+    if (k === 'ArrowLeft' || k === 'a') keys.l = 1;
+    if (k === 'ArrowRight' || k === 'd') keys.r = 1;
     if (S.phase === 'play' && (k === ' ' || k === 'ArrowUp' || k === 'ArrowDown')){ e.preventDefault(); return; }   // Stella jumps on her own; Space must not pause or press a button
     if (S.phase === 'play' && (k === 'p' || k === 'P')){ e.preventDefault(); pause(); return; }
     if (tag === 'INPUT' || tag === 'BUTTON' && (k === ' ' || k === 'Enter')) return;
@@ -169,18 +176,21 @@ function build(){
     if ((k === 'ArrowLeft' || k === 'ArrowRight') && S.phase === 'ready' && $('cjtop').hidden) start();
   });
   addEventListener('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'a') keys.l = 0; if (e.key === 'ArrowRight' || e.key === 'd') keys.r = 0; });
-  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse'){ if (Math.abs(e.movementX) + Math.abs(e.movementY) > 1) ptr = e.clientX; } else if (e.buttons) hold = e.clientX < innerWidth / 2 ? -1 : 1; });
-  cv.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') ptr = e.clientX; else hold = e.clientX < innerWidth / 2 ? -1 : 1; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (S.phase === 'ready' && $('cjtop').hidden) start(); });
-  cv.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') hold = 0; });
-  cv.addEventListener('pointercancel', () => { hold = 0; });
-  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') ptr = null; });
+  cv.addEventListener('pointerdown', () => { if (S.phase === 'ready' && $('cjtop').hidden) start(); });
+  // phones: two big buttons at the bottom. Hold one to steer; let go and she stops.
+  dlg.querySelectorAll('[data-dir]').forEach(b => {
+    const d = +b.dataset.dir, off = () => { if (hold === d) hold = 0; b.classList.remove('on'); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); hold = d; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (er) {} });
+    b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
   addEventListener('resize', () => dlg.open && size());
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   addEventListener('blur', () => pause());
 }
 
 /* ---------- state ---------- */
-let hadLock = false, S = { phase: 'off' }, keys = { l: 0, r: 0 }, ptr = null, hold = 0, acc = 0, running = false, last = 0, opener = null;
+let hadLock = false, S = { phase: 'off' }, keys = { l: 0, r: 0 }, hold = 0, acc = 0, running = false, last = 0, opener = null;
 let k = 3, VW = 0, VH = 0, ox = 0, stars = [], far = [], cat = null, fade = 0, fadeTo = 0, onFaded = null;
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
@@ -192,12 +202,54 @@ function size(){
   far = []; for (let i = 0; i < Math.max(4, VW / 60 | 0); i++) far.push(cloud(Math.random() * VH * 2, 'far', Math.random() * VW));
 }
 // Stella: measure the jump frame once so the bounce lands on her paws, not her canvas box
+/* Stella at game size: a real jump cycle, drawn 1:1 so her pixels stay square.
+   crouch (gather and land), up (push off: hind legs straight, front paws reaching),
+   top (tucked at the peak, tail curling), down (front paws reaching for the cloud).
+   Built with the page's Cat helpers, so outline and shading match the Stella on the page. */
 function catInfo(){
-  const SP = sprites(); if (!SP) return null;
-  const f = SP.jump[0], w = f.width, h = f.height, d = f.getContext('2d').getImageData(0, 0, w, h).data;
-  let x0 = w, x1 = 0, y1 = 0;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-  return { cx: (x0 + x1) / 2, foot: y1 + 1 };
+  if (typeof Cat === 'undefined') return null;
+  const H = (c, x, y, eyes) => c.stamp(x, y, [
+    'K.....K',
+    'KP...PK',
+    'KKKSKKK',
+    eyes === 'shut' ? 'KKKKKKK' : 'KOKKKOK',
+    'KKKWKKK',
+    '.KWWWK.'
+  ]);
+  const stripes = (c, pts) => pts.forEach(([x, y]) => c.rect(x, y, 1, 2, 'S'));
+  const paw = (c, x, y) => c.rect(x, y, 2, 1, 'W');
+  const F = {
+    crouch(){ const c = new Cat();
+      c.line(9, 19, 5, 20, 2, 'K'); c.line(5, 20, 3, 18, 2, 'K'); c.rect(2, 16, 2, 2, 'W');      // tail low
+      c.box(7, 18, 14, 5, 2, 'K'); stripes(c, [[10, 18], [13, 18]]); c.rect(16, 20, 4, 2, 'W');
+      c.rect(8, 22, 3, 2, 'K'); paw(c, 8, 23); c.rect(17, 22, 2, 2, 'K'); paw(c, 17, 23);
+      H(c, 18, 14); return c; },
+    up(){ const c = new Cat();     // push-off: hind legs straight down-back, front paws reaching up
+      c.line(9, 18, 5, 21, 2, 'K'); c.line(5, 21, 2, 22, 2, 'K'); c.rect(1, 22, 2, 1, 'W');
+      c.line(9, 19, 17, 13, 5, 'K'); stripes(c, [[11, 15], [14, 13]]);
+      c.line(9, 20, 6, 24, 2, 'K'); paw(c, 5, 24);
+      c.line(18, 14, 22, 10, 2, 'K'); paw(c, 22, 9);
+      H(c, 16, 6); return c; },
+    top(){ const c = new Cat();    // apex: body level, legs tucked, tail curling up
+      c.line(8, 15, 5, 13, 2, 'K'); c.line(5, 13, 5, 10, 2, 'K'); c.rect(5, 9, 2, 2, 'W');
+      c.box(7, 14, 14, 6, 2, 'K'); stripes(c, [[10, 14], [13, 14]]); c.rect(16, 17, 4, 2, 'W');
+      c.rect(9, 20, 3, 1, 'K'); paw(c, 9, 21); c.rect(17, 20, 3, 1, 'K'); paw(c, 18, 21);
+      H(c, 18, 10); return c; },
+    down(){ const c = new Cat();   // falling: front paws reach for the cloud, hind legs trail, tail up for balance
+      c.line(9, 13, 6, 10, 2, 'K'); c.line(6, 10, 4, 7, 2, 'K'); c.rect(3, 6, 2, 2, 'W');
+      c.line(9, 13, 17, 17, 5, 'K'); stripes(c, [[11, 13], [14, 15]]);
+      c.line(9, 15, 7, 19, 2, 'K'); paw(c, 6, 19);
+      c.line(18, 18, 21, 23, 2, 'K'); paw(c, 21, 24);
+      H(c, 17, 12); return c; }
+  };
+  const out = {};
+  for (const [n, fn] of Object.entries(F)){
+    const full = document.createElement('canvas'); full.width = FW; full.height = FH; fn().draw(full);
+    const d = full.getContext('2d').getImageData(0, 0, FW, FH).data; let x0 = FW, y0 = FH, x1 = 0, y1 = 0;
+    for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) if (d[(y * FW + x) * 4 + 3]){ x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+    out[n] = { img: full, foot: y1 + 1, w: x1 - x0 + 1, h: y1 - y0 + 1, x0, y0 };
+  }
+  return out;
 }
 
 function cloud(y, kind, x){
@@ -247,8 +299,7 @@ function step(dt){
   let want = 0;
   if (keys.l || keys.r) want = (keys.r - keys.l) * SPEED;
   else if (hold) want = hold * SPEED;
-  else if (ptr != null){ const d = clamp(ptr / k - ox, 4, FIELD - 4) - S.x; want = Math.abs(d) < 1 ? 0 : Math.abs(d) > 8 ? Math.sign(d) * SPEED : d / 8 * SPEED; }
-  S.vx += (want - S.vx) * Math.min(1, dt * 12);
+  S.vx += (want - S.vx) * Math.min(1, dt * 20);
   if (Math.abs(S.vx) > 8) S.face = S.vx > 0 ? 1 : -1;
   S.x = ((S.x + S.vx * dt) % FIELD + FIELD) % FIELD;
   const py = S.y; S.vy += GRAV * dt; S.y += S.vy * dt;
@@ -262,7 +313,7 @@ function step(dt){
   }
   for (const i of S.items){
     i.t += dt;
-    const dx = Math.abs(((S.x - i.x) + FIELD * 1.5) % FIELD - FIELD / 2), dy = Math.abs(S.y - 7 - i.y);
+    const dx = Math.abs(((S.x - i.x) + FIELD * 1.5) % FIELD - FIELD / 2), dy = Math.abs(S.y - 8 - i.y);
     if (!i.got && dx < 10 && dy < 11){
       i.got = 1; if (i.gold) S.gold++; else S.treats++;
       popEl(i.x, i.y - S.cam, i.gold ? '+50' : '+10', i.gold);
@@ -368,11 +419,10 @@ function drawTreat(x, y, gold){
   if (gold){ const t = (S.t * 3 | 0) % 4; g.fillStyle = '#fff6c8'; if (t === 0) g.fillRect(x + 8, y - 2, 1, 1); if (t === 2) g.fillRect(x - 2, y + 5, 1, 1); if (t === 1) g.fillRect(x + 3, y - 3, 1, 1); }
 }
 function drawCat(){
-  const SP = sprites(), fy = Math.round(S.y - S.cam);
-  if (!SP || !cat){ g.fillStyle = '#f7922f'; g.fillRect(ox + S.x - 8, fy - 14, 16, 14); return; }
-  const img = S.land ? SP.crouch[0] : SP.jump[0];
-  const sy = S.land ? .86 : S.vy < -180 ? 1.08 : 1, sx = 2 - sy;   // squash on landing, stretch on take-off
-  const put = x => { g.save(); g.translate(Math.round(x), fy); g.scale(S.face * sx * CS, sy * CS); g.drawImage(img, -Math.round(cat.cx), -cat.foot); g.restore(); };
+  const fy = Math.round(S.y - S.cam);
+  if (!cat){ g.fillStyle = '#f7922f'; g.fillRect(ox + S.x - 8, fy - 12, 16, 12); return; }
+  const f = S.land || S.phase === 'ready' && S.vy > 60 ? cat.crouch : S.vy < -130 ? cat.up : S.vy < 70 ? cat.top : cat.down;
+  const put = x => { g.save(); g.translate(Math.round(x), fy); g.scale(S.face, 1); g.drawImage(f.img, -CX, -f.foot); g.restore(); };
   const x = ox + S.x; put(x);
   if (S.phase !== 'intro'){ if (S.x < 14) put(x + FIELD); else if (S.x > FIELD - 14) put(x - FIELD); }
 }
@@ -483,5 +533,5 @@ function board(pending){
 function live(t){ const l = $('cjlive'); l.textContent = ''; setTimeout(() => l.textContent = t, 30); }
 
 window.CloudJump = { open };
-if (window.__cjDebug) Object.assign(window.CloudJump, { _state: () => S, _geo: () => ({ k, ox, VH }), _ptr: v => { ptr = v; }, _over: () => { S.maxH = 1270; S.treats = 7; S.gold = 1; S.run = 60; S.phase = 'play'; over(); } });
+if (window.__cjDebug) Object.assign(window.CloudJump, { _state: () => S, _geo: () => ({ k, ox, VH }), _over: () => { S.maxH = 1270; S.treats = 7; S.gold = 1; S.run = 60; S.phase = 'play'; over(); } });
 })();
