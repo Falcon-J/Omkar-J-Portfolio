@@ -11,6 +11,7 @@
     "test:analytics": "node --experimental-strip-types --no-warnings --test scripts/analytics.test.mjs",
     "test:thought": "node --experimental-strip-types --no-warnings --test scripts/thought.test.mjs",
     "test:thought-day": "node --test scripts/thought-day.test.mjs",
+    "test:chat": "node --experimental-strip-types --no-warnings --test scripts/chat.test.mjs",
     "test:cloudjump": "node --experimental-strip-types --no-warnings --test scripts/cloudjump.test.mjs"
   },
   "dependencies": {
@@ -20,6 +21,7 @@
     "@radix-ui/react-tabs": "^1.1.2",
     "@vercel/analytics": "^1.5.0",
     "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^3.12.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.18.1",
