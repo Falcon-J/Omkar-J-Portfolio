@@ -80,3 +80,12 @@ test("sources collapse referrers into named buckets", () => {
   assert.equal(source("www.google.co.in"), "google"); assert.equal(source("t.co"), "x");
   assert.equal(source("evil.example"), "other"); assert.equal(source({ a: 1 }), "direct");
 });
+
+test("link tags beat the referrer and stay in a small fixed set", async () => {
+  const { source } = await import("../lib/analytics/dims.ts");
+  assert.equal(source("", "resume"), "resume"); assert.equal(source("", "CV"), "resume");
+  assert.equal(source("www.google.com", "li"), "linkedin");
+  assert.equal(source("", "anything-else"), "tagged link");
+  assert.equal(source("www.google.com", ""), "google");
+});
+
