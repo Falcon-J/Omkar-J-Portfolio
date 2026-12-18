@@ -71,11 +71,24 @@ export function parseGift(raw: unknown): Gift | null {
   return { g: b.g as number, date: b.date, at: b.at };
 }
 
-// Pings are batched: the first reaction after a quiet half hour pings at once, and the ones in
-// between are rolled into the next ping. Kept per server instance (pings are best effort anyway).
-export const PING_GAP = 30 * 60_000;
+// Every reaction pings at once. The ping sums up the last half hour (per server instance) and uses
+// one notification tag, so a busy half hour updates a single notification on the phone instead of
+// stacking up. pingOwner's hourly cap still applies.
+export const PING_WINDOW = 30 * 60_000;
 export type Pending = { agree: number; push: number; reasons: number[] };
+export type Recent = { r: "agree" | "push"; reason: number | null; at: number };
 export const emptyPending = (): Pending => ({ agree: 0, push: 0, reasons: [] });
+
+/** Keeps the reactions from the last half hour and sums them up for the ping. */
+export function recentTally(recent: Recent[], now: number): { keep: Recent[]; tally: Pending } {
+  const keep = recent.filter(x => now - x.at < PING_WINDOW).slice(-200);
+  const tally = emptyPending();
+  for (const x of keep) {
+    tally[x.r]++;
+    if (x.reason !== null) tally.reasons.push(x.reason);
+  }
+  return { keep, tally };
+}
 
 export function pingText(p: Pending): { title: string; body: string } {
   const n = p.agree + p.push;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkGift, checkReaction, latestPerReader, parseGift, parseReactionPath, pingText, reactionPath } from "../lib/thought.ts";
+import { checkGift, checkReaction, latestPerReader, parseGift, parseReactionPath, pingText, reactionPath, recentTally } from "../lib/thought.ts";
 
 const T = "2026-12-17";
 
@@ -54,4 +54,16 @@ test("ping text reads naturally and rolls up reasons", () => {
   const t = pingText({ agree: 2, push: 2, reasons: [2, 2] });
   assert.equal(t.title, "4 people reacted to your thought");
   assert.equal(t.body, '2 agree · 2 pushed back: "show me an example". Tap to send a gift.');
+});
+
+test("pings: every reaction pings, summing up only the last half hour", () => {
+  const now = 10_000_000;
+  const { keep, tally } = recentTally([
+    { r: "agree", reason: null, at: now - 31 * 60_000 }, // too old, dropped
+    { r: "push", reason: 0, at: now - 5 * 60_000 },
+    { r: "agree", reason: null, at: now },
+  ], now);
+  assert.equal(keep.length, 2);
+  assert.deepEqual(tally, { agree: 1, push: 1, reasons: [0] });
+  assert.equal(pingText(tally).title, "2 people reacted to your thought");
 });
