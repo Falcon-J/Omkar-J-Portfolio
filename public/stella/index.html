@@ -706,6 +706,19 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
 .tod .new{flex:none;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent);border-radius:4px;padding:2px 7px}
 .tod .new[hidden]{display:none}
 .tod .go2{flex:none;color:var(--mute);font-size:13px}
+.tsc{display:flex;gap:12px;align-items:flex-start;margin-top:10px;padding:10px 6px 10px 14px;border:1px solid var(--accent);border-radius:var(--r);background:var(--surpbg,#3a2a12);font-size:14px;line-height:1.45}
+:root[data-theme=light] .tsc{--surpbg:var(--amber-100)}
+.tsc[hidden]{display:none}
+.tsc>svg{flex:none;width:24px;height:24px;margin-top:2px;color:var(--accent)}
+.tsc p{flex:1;min-width:0;margin:2px 0 0;overflow-wrap:anywhere}
+.tsc .tsb{display:flex;flex:none;align-items:center;gap:2px;margin:-4px 0}
+.tsc button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 10px;border-radius:var(--r);font:500 13px var(--mono);color:var(--fg);cursor:pointer}
+.tsc button:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.tsc button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tsc button svg{width:16px;height:16px}
+@media (prefers-reduced-motion:no-preference){.tsc.pop{animation:tscin .3s var(--out)}}
+@keyframes tscin{from{opacity:0;transform:translateY(-4px)}}
+@media (max-width:560px){.tsc{flex-wrap:wrap;padding:12px 6px 6px 14px}.tsc p{flex-basis:calc(100% - 80px)}.tsc .tsb{flex-basis:100%;justify-content:flex-end;margin:0}}
 .todp{position:fixed;inset:auto;margin:0;width:min(420px,calc(100vw - 32px));padding:22px 22px 18px;background:var(--bg2);color:var(--fg);border:2px solid var(--fg);border-radius:8px;box-shadow:6px 6px 0 var(--accent)}
 .todp::backdrop{background:transparent}
 .todp .k{font:500 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding-right:48px}
@@ -716,8 +729,8 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
 .todp .x:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
 .todp .x:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 /* reactions + gifts. agree green, push back calm blue (not red: disagreeing isn't an error), gifts purple */
-.todp{--push:#8fb8d6;--pushbg:#16232d;--okbg:#14301f;--gift:#c9a2ff;--giftbg:#2a2140;--surpbg:#3a2a12;max-height:calc(100dvh - 24px);overflow:auto}
-:root[data-theme=light] .todp{--ok:#256a40;--push:#2e5f7e;--pushbg:#e1edf5;--okbg:#dff2e5;--gift:#6b3fb8;--giftbg:#ece3fb;--surpbg:var(--amber-100)}
+.todp{--push:#8fb8d6;--pushbg:#16232d;--okbg:#14301f;--gift:#c9a2ff;--giftbg:#2a2140;max-height:calc(100dvh - 84px);overflow:auto}
+:root[data-theme=light] .todp{--ok:#256a40;--push:#2e5f7e;--pushbg:#e1edf5;--okbg:#dff2e5;--gift:#6b3fb8;--giftbg:#ece3fb}
 .tod .gtag{flex:none;display:inline-flex;gap:5px;align-items:center;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#6b3fb8;border-radius:4px;padding:2px 7px}
 .tod .gtag svg{width:12px;height:12px;color:currentColor}
 .tod .gtag[hidden]{display:none}
@@ -736,7 +749,6 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
 .todp .tmsg{font-size:13px;color:var(--mute);margin:10px 0 0}
 .todp .tbox{display:flex;gap:12px;align-items:flex-start;margin:12px 0 0;padding:12px 14px;border-radius:var(--r);font-size:14px}
 .todp .tbox>svg{flex:none;width:26px;height:26px}
-.todp .tbox.s{background:var(--surpbg);border:1px solid var(--accent)}.todp .tbox.s>svg{color:var(--accent)}
 .todp .tbox.g{background:var(--giftbg);border:1px solid var(--gift);margin:0 0 14px}.todp .tbox.g>svg{color:var(--gift)}
 .todp .tbox .kk{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gift);margin-bottom:2px}
 .todp .tbox a{color:inherit;text-underline-offset:3px}
@@ -750,7 +762,7 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
 .todp .taib .trow{margin-top:8px;align-items:center}
 .todp .taib small{font-size:12.5px;color:var(--mute)}
 @media (max-width:560px){
-  .todp{left:0;right:0;bottom:0;top:auto;width:100%;max-width:none;border-width:2px 0 0;border-radius:14px 14px 0 0;box-shadow:0 -6px 0 var(--accent);padding:24px 20px calc(18px + env(safe-area-inset-bottom))}
+  .todp{left:0;right:0;bottom:0;top:auto;width:100%;max-width:none;border-width:2px 0 0;border-radius:14px 14px 0 0;box-shadow:0 -6px 0 var(--accent);padding:24px 20px calc(18px + env(safe-area-inset-bottom));max-height:calc(100dvh - 24px)}
   .todp::backdrop{background:color-mix(in srgb,var(--ink-950) 55%,transparent)}
   .todp .acts .btn{flex:1}
   .tod .go2{display:none}
@@ -1165,6 +1177,7 @@ dialog.stkd[open]{animation:stkup .32s var(--out)}
         <a class="btn" href="https://github.com/Falcon-J" target="_blank" rel="noopener" data-alt="see code ↗">github <span aria-hidden="true">↗</span></a>
       </div>
       <button class="tod" id="tod" type="button" popovertarget="todp" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 13.9 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 5.9-2.7 7.3"/></svg><span class="tl"><b>Thought of the day</b><small id="todd"></small></span><span class="new" id="todnew">new</span><span class="gtag" id="todgift" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>gift</span><span class="go2" aria-hidden="true">open ›</span></button>
+      <p class="sr" aria-live="polite" id="tslive"></p><div class="tsc" id="tsurp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg><p id="tsurpt"></p><div class="tsb"><button type="button" id="tsagain">another <span aria-hidden="true">›</span></button><button type="button" id="tsx" aria-label="Hide the surprise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
       <div class="todp" id="todp" popover role="dialog" aria-labelledby="todk">
         <button class="x" type="button" popovertarget="todp" popovertargetaction="hide" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
         <p class="k" id="todk">Omkar's thought · <span id="todk2"></span></p>
@@ -1175,7 +1188,7 @@ dialog.stkd[open]{animation:stkup .32s var(--out)}
         <div id="tch" hidden><p class="tq" id="tcl" style="margin-top:12px">What's off? (optional)</p><div class="trow" role="group" aria-labelledby="tcl"><button class="tc" type="button" data-c="0" aria-pressed="false">too obvious</button><button class="tc" type="button" data-c="1" aria-pressed="false">I disagree</button><button class="tc" type="button" data-c="2" aria-pressed="false">show me an example</button></div></div>
         <p class="tmsg" id="tmsg" hidden></p>
         <div class="taib" id="taib" hidden><label for="taiq">Ask Google AI Mode</label><textarea id="taiq" rows="3" spellcheck="false"></textarea><div class="trow"><a class="btn" id="tai" target="_blank" rel="noopener">ask AI Mode <span aria-hidden="true">↗</span><span class="sr"> (opens Google in a new tab)</span></a><small id="taic">Edit it if you like. It's copied too.</small></div></div>
-        <div class="tbox s" id="tsurp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg><p id="tsurpt"></p></div>
+        
         <div class="acts"><button class="btn alt" type="button" id="tsp" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>surprise me</button><a class="btn pri" id="todmail" href="mailto:omkarjawalikar04@gmail.com">tell me what you think</a></div>
         <p class="sr" aria-live="polite" id="tlive"></p>
       </div>
@@ -1842,15 +1855,19 @@ function settle(){
   if (best !== null && Math.abs(best) > 2){ gliding = true; scrollBy({ top: best, behavior: 'smooth' }); setTimeout(() => gliding = false, 700); }
 }
 addEventListener('scroll', () => { clearTimeout(stT); stT = setTimeout(settle, 180); }, { passive: true });
+// a scroll the page asks for (surprise me showing her patio): don't let settle pull it back
+window.__glide = dy => { gliding = true; scrollBy({ top: dy, behavior: REDUCED ? 'auto' : 'smooth' }); setTimeout(() => gliding = false, 900); };
 addEventListener('touchstart', () => { touching = true; }, { passive: true });
 addEventListener('touchend', () => { touching = false; clearTimeout(stT); stT = setTimeout(settle, 260); }, { passive: true });
 let rzT = 0;
-addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => {
+function refit(){
   setScale(); paintDesk(); paintPatio();
   if (st.move || sleeping) return;
   const p = cur === 'contact' ? { x: clamp(st.x, pGeo.left + 30, pGeo.right - 60), y: pGeo.floor } : perchFor(cur || 'hero');
   st.x = p.x; st.y = p.y;
-}, 160); });
+}
+addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(refit, 160); });
+window.__stellaRefit = refit;   // something in the page grew or shrank: keep her on her perch
 /* hovering a project card: she hops onto it */
 $$('.proj').forEach(c => ['mouseenter', 'focusin'].forEach(ev => c.addEventListener(ev, () => {
   if (cur !== 'projects' || feeding) return;
@@ -2405,7 +2422,7 @@ cv.addEventListener('click', () => {
   job(async ok => { setAnim('happy'); say('purrr'); hearts(); await sleep(1500); settleDown(ok); });
 });
 // thought of the day: 'surprise me' and Stella's thanks ask her for a little happy moment
-window.__stellaTrick = (msg = 'mrrp!') => { if (sleeping) return false; job(async ok => { setAnim('happy'); say(msg, 1800); hearts(5); await sleep(1800); settleDown(ok); }); return true; };
+window.__stellaTrick = (msg = 'mrrp!') => { if (sleeping) return false; if (cur === 'contact' && !st.move) refit(); job(async ok => { setAnim('happy'); say(msg, 1800); hearts(5); await sleep(1800); settleDown(ok); }); return true; };
 // phones have no hover, so tell them once that she can be tapped
 if (matchMedia('(hover: none)').matches) setTimeout(() => { if (!tapped && !sleeping && !st.move && cur !== 'contact') say('psst. tap me', 2200); }, 9000);
 
@@ -3513,16 +3530,34 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     clearTimeout(sendT); sendT = setTimeout(send, rx.r === 'push' && rx.reason === null ? 8000 : 2500); // a moment to change your mind
   });
 
-  /* ---- surprise me: runs here, never waits on Omkar ---- */
-  $('tsp').addEventListener('click', () => {
+  /* ---- surprise me: the sheet steps aside and the surprise plays on the page, so nothing covers it ---- */
+  const sc = $('tsurp');
+  const surprise = () => {
     const old = all.filter(x => t && x.date < t.date && x.text);
     const opts = [];
-    if (window.__stellaTrick) opts.push(() => window.__stellaTrick('ta-da!') ? 'Stella just did a happy little spin for you. Look for her on the page.' : 'Stella is asleep. Wake her with a tap and ask again.');
+    if (window.__stellaTrick) opts.push(() => {
+      if (!window.__stellaTrick('ta-da!')) return 'Stella is asleep. Wake her with a tap and ask again.';
+      showCat = true; return 'Stella just did a happy little spin for you, down on her patio.';
+    });
     if (old.length) opts.push(() => { const o = old[Math.floor(Math.random() * old.length)]; return 'From the archive, ' + nice(o.date) + ': "' + o.text + '"'; });
     opts.push(() => "Hint: most project cards hide a small game. The games button at the top keeps count of the ones you've played.");
     surpN = (surpN + 1) % opts.length;
-    const m = opts[surpN](); $('tsurpt').textContent = m; $('tsurp').hidden = false; live(m);
+    let showCat = false; const wasOpen = !sc.hidden;
+    sc.hidden = false; sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop');
+    const m = opts[surpN](); $('tsurpt').textContent = m;
+    const l = $('tslive'); l.textContent = ''; setTimeout(() => { l.textContent = 'Surprise: ' + m; }, 60);
+    if (!wasOpen && window.__stellaRefit) window.__stellaRefit();   // the strip pushed her patio down a little
+    if (showCat) { // bring her patio into view if it's below the fold, so the spin is actually seen
+      const pt = document.getElementById('patio'), r = pt && pt.getBoundingClientRect();
+      if (r && r.bottom > innerHeight && window.__glide) window.__glide(Math.min(r.bottom - innerHeight + 12, r.top - 72));
+    }
+  };
+  $('tsp').addEventListener('click', () => {
+    p.hidePopover();   // closing hands focus to the card button; move it on to the strip
+    setTimeout(() => { surprise(); $('tsagain').focus({ preventScroll: true }); }, 60);
   });
+  $('tsagain').addEventListener('click', surprise);
+  $('tsx').addEventListener('click', () => { sc.hidden = true; b.focus({ preventScroll: true }); if (window.__stellaRefit) window.__stellaRefit(); });
 
   const show = th => {
     t = th; if (!t) { b.hidden = true; return; }
@@ -3567,6 +3602,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
   });
   addEventListener('pagehide', () => { if (sendT) send(); });
   addEventListener('resize', () => { if (p.matches(':popover-open')) place(); });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (p.matches(':popover-open')) place(); }).observe(p);
   addEventListener('scroll', () => { if (p.matches(':popover-open')) place(); }, { passive: true });
 })();
 </script>
