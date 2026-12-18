@@ -462,6 +462,8 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 /* the patio is the end of the page */
 #contact{padding-bottom:0}
 .made{margin-top:0;text-align:center}
+.made a{color:inherit;text-decoration:underline;text-underline-offset:3px;margin-left:6px;display:inline-block;padding:12px 4px;margin-block:-12px}
+.gme{margin:12px 0 0;font-size:13px}.gme a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}
 #desk,#stale,#charge,#call,#b-cube,#b-mem,#house{scroll-margin-top:96px}
 
 /* ---------- effects adapted from React Bits (reactbits.dev, MIT + Commons Clause) ---------- */
@@ -1212,7 +1214,7 @@ dialog.stkd[open]{animation:stkup .32s var(--out)}
 <span class="sr" id="holdhint">Press and hold to confirm.</span>
 </main>
 <footer class="foot">
-  <p class="made">Made by Omkar. Supervised by Stella.</p>
+  <p class="made">Made by Omkar. Supervised by Stella. <a href="/analytics">Site stats</a></p>
 </footer>
 
 <div id="sleep" role="dialog" aria-modal="true" aria-labelledby="slh" hidden>
@@ -1661,7 +1663,8 @@ function renderGames(){
       (left.length ? `<p class="ggrp">left to play</p><ul class="gl">${left.map(g => row(g, false)).join('')}</ul>`
         : `<div class="gwin"><canvas class="tro" width="13" height="13" aria-hidden="true"></canvas><p class="gwh">All nine played.</p><p>${took()}. Stella wears a tiny crown for the rest of your visit.</p><div class="gact"><button class="btn pri sm" type="button" data-stkopen>open your sticker pack</button><button class="btn sm" type="button" data-again>play again</button></div></div>`) +
       (played.length ? `<button class="gfold" type="button" aria-expanded="${showPlayed}">played (${played.length})</button><ul class="gl"${showPlayed ? '' : ' hidden'}>${played.map(g => row(g, true)).join('')}</ul>` : '') +
-      (window.__cjRow ? window.__cjRow() : '');
+      (window.__cjRow ? window.__cjRow() : '') +
+      '<p class="gme"><a href="/analytics#you">your stats and streak</a></p>';
     if (left.length) box.insertAdjacentHTML('beforeend', '<p class="ghint"><span class="lock" aria-hidden="true"></span>Play all nine to unlock a secret.</p>');
     box.querySelectorAll('.tro').forEach(c => paintTro(c));
     if (hadFocus){ const f = hadFocus === 'fold' ? box.querySelector('.gfold') : box.querySelector(`a[href="${hadFocus}"]`); (f || box.querySelector('.gl a') || box.querySelector('[data-again]'))?.focus({ preventScroll: true }); }
@@ -3622,7 +3625,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
 {
 try { localStorage.removeItem('cj-on'); } catch (e) {}
 window.__cjRow = () => `<div class="cjb"><p class="ggrp">bonus</p><div class="cjo"><svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M1 11V8h1V7h2V5h2V4h4v1h2v2h2v1h1v3z"/></svg><span><b>Cloud jump</b><small>Stella hops up the clouds for treats. Top 10 board.</small></span></div><button class="cjp gbtn" type="button" data-cj-play>play now <span aria-hidden="true">›</span></button></div>`;
-document.querySelectorAll('.gbody').forEach(b => { if (!b.querySelector('.cjb')) b.insertAdjacentHTML('beforeend', window.__cjRow()); });
+document.querySelectorAll('.gbody').forEach(b => { if (!b.querySelector('.cjb')){ const m = b.querySelector('.gme'); m ? m.insertAdjacentHTML('beforebegin', window.__cjRow()) : b.insertAdjacentHTML('beforeend', window.__cjRow()); } });
 let loading;
 const load = () => loading || (loading = window.CloudJump ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/stella/cloudjump.js'; sc.onload = ok; sc.onerror = () => { loading = null; no(); }; document.head.append(sc); }));
 document.addEventListener('click', e => { const pb = e.target.closest('[data-cj-play]'); if (pb) load().then(() => window.CloudJump.open(pb)).catch(() => {}); });
