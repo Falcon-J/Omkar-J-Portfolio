@@ -49,7 +49,7 @@
 .chp .hd{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 16px;border-bottom:1px solid var(--line)}
 .chp .hd>div{flex:1;min-width:0}
 .chp h2{font:600 18px/1.2 var(--pix);margin:0}
-.chp .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12.5px;color:var(--mute);margin:2px 0 0}
+.chp .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:var(--mute);margin:0}
 .chp .clk{display:inline-flex;padding:2px 8px;border-radius:4px;background:var(--chgbg);color:var(--chg);font:600 13.5px var(--mono);font-variant-numeric:tabular-nums}
 .chp .clk[hidden]{display:none}.chp .clk.low{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .chp .pres{display:inline-flex;align-items:center;gap:6px}
@@ -119,7 +119,7 @@
   const p = document.createElement('div');
   p.className = 'chp'; p.id = 'chp'; p.hidden = true;
   p.setAttribute('role', 'dialog'); p.setAttribute('aria-labelledby', 'chph');
-  p.innerHTML = `<span class="grab" aria-hidden="true"></span><div class="hd"><div><h2 id="chph">Omkar</h2><p class="sub"><span class="clk">10:00</span><span class="pres away"><i aria-hidden="true"></i><span></span></span></p></div><button class="x" type="button" aria-label="Close chat">${X}</button></div>`
+  p.innerHTML = `<span class="grab" aria-hidden="true"></span><div class="hd"><div><h2 id="chph" class="sr">Live chat</h2><p class="sub"><span class="clk">10:00</span><span class="pres away"><i aria-hidden="true"></i><span></span></span></p></div><button class="x" type="button" aria-label="Close chat">${X}</button></div>`
     + `<div class="ls" role="log" aria-live="polite" aria-label="Messages"></div><div class="tail"></div>`;
   document.body.append(p);
   const live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); document.body.append(live);
