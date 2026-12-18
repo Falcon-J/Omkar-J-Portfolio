@@ -3144,7 +3144,7 @@ const shuf = (a, r) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ 
    Each topic walks its whole list before it repeats. */
 const WILD = Object.keys(F).flatMap(k => F[k].map(f => [k, f]));
 function walk(list, key, day){ const L = list.length, order = shuf([...Array(L).keys()], rng(hash(key) + Math.floor(day / L))); return list[order[day % L]]; }
-function pick(day){
+function deckFor(day){   // not "pick": a function in a plain { } block leaks to the script scope and would replace the wake puzzle's pick()
   const ks = shuf(Object.keys(AI), rng(day * 7919)).slice(0, 7);
   const ai = ks.map(k => [k, AI[k][0], walk(AI[k][1], k, day)]);
   const [wk, wf] = walk(WILD, 'wild', day);
@@ -3215,7 +3215,7 @@ function card(i, k, label, q, a, link){
 function build(){
   day = dayNo(); const s = load('deck', {}); got = new Set(s.day === day ? s.got : []);
   deck.querySelectorAll('.dcard:not(#dend)').forEach(c => c.remove());
-  pick(day).forEach(([k, label, [q, a]], i) => deck.insertBefore(card(i, k, label, q, a), end));
+  deckFor(day).forEach(([k, label, [q, a]], i) => deck.insertBefore(card(i, k, label, q, a), end));
   /* the end card was snapped first, so the strip would open on it: start at card one */
   deck.style.scrollBehavior = 'auto'; deck.scrollLeft = 0; deck.style.scrollBehavior = '';
   count(); clock(); fresh();
