@@ -1344,10 +1344,10 @@ function sit({ hy = 0, eyes = 'open', tailK = 0, paw = false, look = 0 } = {}){
   c.box(12, 11, 9, 13, 2, 'K');                                        // chest
   c.box(16, 13, 4, 10, 1, 'W');
   c.rect(7, 23, 4, 1, 'W');                                            // hind paw
-  if (paw){ c.line(18, 18, 22, 12, 3, 'K'); c.rect(21, 10, 3, 2, 'W'); }
-  else { c.rect(14, 17, 3, 6, 'D'); c.rect(14, 23, 3, 1, 'G'); }
+  if (!paw){ c.rect(14, 17, 3, 6, 'D'); c.rect(14, 23, 3, 1, 'G'); }
   c.rect(17, 17, 3, 6, 'K'); c.rect(17, 23, 3, 1, 'W');
   head(c, 11, 1 + hy, { eyes, look });
+  if (paw){ c.line(19, 19, 22, 13 + hy, 3, 'K'); c.rect(21, 11 + hy, 3, 2, 'W'); }   // groom: the paw comes up to her mouth, in front of her face
   return c;
 }
 function curl({ eyes = 'closed', breath = 0 } = {}){
@@ -1425,14 +1425,16 @@ function standPose({ phases = null, paws = {}, duty = .6, A = 4, H = 2, bx = 6, 
   head(c, bx + bw - 6, hy + oy, { eyes });
   return c;
 }
-const WALK = { duty: .6, A: 4, H: 2 }, RUN = { duty: .34, A: 6, H: 2 };
+const WALK = { duty: .6, A: 4, H: 2 }, RUN = { duty: .34, A: 5, H: 2 };
 // distance covered per frame, in sprite pixels: one cycle moves the body 2A/duty
 const STRIDE = { walk: 2 * WALK.A / WALK.duty / 8, carry: 2 * WALK.A / WALK.duty / 8, run: 2 * RUN.A / RUN.duty / 12 };
 // walk: lateral sequence (near hind, near fore, far hind, far fore), 8 frames, each paw down 60% of the cycle
 const walkF = i => { const p = i / 8; return standPose({ ...WALK, phases: { nh: p, nf: p + .25, fh: p + .5, ff: p + .75 }, oy: [0, 0, 1, 0, 0, 0, 1, 0][i], sway: Math.round(Math.sin(p * Math.PI * 2) * 1.5) }); };
 // run: rotary gallop, 12 frames: hinds land together, then fores; the spine gathers and stretches, with a moment of flight once the fores push off
 const runF = i => { const p = i / 12, flex = Math.cos(p * Math.PI * 2);
-  return standPose({ ...RUN, phases: { fh: p, nh: p + .07, nf: p + .5, ff: p + .57 }, bw: 18 + Math.round(flex * 2), by: 10, bh: 7, oy: p > .8 ? -2 : p > .3 && p < .55 ? -1 : 0, hy: 1, tailK: 'back', sway: Math.round(Math.sin(p * Math.PI * 2 + 1) * 2) }); };
+  const bw = 18 + Math.round(flex * 2), fly = p > .8;   // in flight all four paws gather under her, hinds a little behind fores
+  const paws = fly ? { nh: [10, 22], fh: [13, 22], nf: [bw + 2, 22], ff: [bw + 4, 22] } : {};
+  return standPose({ ...RUN, phases: { fh: p, nh: p + .07, nf: p + .5, ff: p + .57 }, paws, bw, by: 10, bh: 7, oy: p > .8 ? -1 : 0, hy: 1, tailK: 'back', sway: Math.round(Math.sin(p * Math.PI * 2 + 1) * 2) }); };
 // jump, 8 frames: crouch, deep crouch, push off, rise, tuck at the top, reach down, fores land, settle
 const jumpF = [
   () => standPose({ oy: 2, tailK: 'back' }),
@@ -1445,7 +1447,7 @@ const jumpF = [
   () => standPose({ oy: 2, tailK: 'up', sway: 1 })
 ];
 // sitting down: hindquarters lower first while the front paws stay planted
-const sitDownF = [() => standPose(), () => standPose({ rear: 2, paws: { nh: [10, 24], fh: [13, 24] }, sway: 1 }), () => standPose({ rear: 4, oy: -1, paws: { nh: [11, 24], fh: [14, 24] }, sway: 1 }), () => sit({ hy: 1 })];
+const sitDownF = [() => standPose(), () => standPose({ rear: 2, paws: { nh: [10, 24], fh: [13, 24] }, sway: 1 }), () => sit({ hy: 1 })];
 
 const DEFS = {
   sit:    [0, 1, 2, 3, 4, 5, 6, 7].map(i => () => sit({ tailK: [0, 1, 1, 0, 0, 2, 2, 0][i], hy: i >= 3 && i <= 5 ? 1 : 0 })),   // breathing, tail swaying on its own
