@@ -1289,6 +1289,7 @@ function head(c, x, y, { eyes = 'open', look = 0, ear = 0 } = {}){
     '...OOOOOOOOOO...'
   ].map(r => r.replace(/@@/g, e[0]).replace(/##/g, e[1]));
   if (look) for (let j = 6; j < 8; j++){ const r = rows[j].split(''); /* shift eyes one px */ const a = r.slice(6, 8), b = r.slice(11, 13); r.splice(6, 2, 'K', 'K'); r.splice(11, 2, 'K', 'K'); r.splice(6 + look, 2, ...a); r.splice(11 + look, 2, ...b); rows[j] = r.join(''); }
+  if (EAR && !ear){ rows[0] = '............O...'; rows[1] = '...........OKO..'; }
   if (ear){ rows[0] = '................'; rows[1] = '..O.........O...'.replace(/./g, (ch, i) => i === 12 ? 'O' : '.'); }
   c.stamp(x, y, rows);
   // blush
@@ -1343,10 +1344,10 @@ function sit({ hy = 0, eyes = 'open', tailK = 0, paw = false, look = 0 } = {}){
   c.box(12, 11, 9, 13, 2, 'K');                                        // chest
   c.box(16, 13, 4, 10, 1, 'W');
   c.rect(7, 23, 4, 1, 'W');                                            // hind paw
-  if (paw){ c.line(18, 18, 22, 12, 3, 'K'); c.rect(21, 10, 3, 2, 'W'); }
-  else { c.rect(14, 17, 3, 6, 'D'); c.rect(14, 23, 3, 1, 'G'); }
+  if (!paw){ c.rect(14, 17, 3, 6, 'D'); c.rect(14, 23, 3, 1, 'G'); }
   c.rect(17, 17, 3, 6, 'K'); c.rect(17, 23, 3, 1, 'W');
   head(c, 11, 1 + hy, { eyes, look });
+  if (paw){ c.line(19, 19, 22, 13 + hy, 3, 'K'); c.rect(21, 11 + hy, 3, 2, 'W'); }   // groom: the paw comes up to her mouth, in front of her face
   return c;
 }
 function curl({ eyes = 'closed', breath = 0 } = {}){
@@ -1361,6 +1362,7 @@ function curl({ eyes = 'closed', breath = 0 } = {}){
     eyes === 'open' && !CLOSED ? 'OKKKKKOOKKKOOKKO' : 'OKKKKKOOKKKOOKKO',
     'OKKKKKKWWWWWKKKO', '.OKKKKWWWPWWWKO.', '..OOOOOOOOOOOO..'
   ];
+  if (EAR){ r[0] = '............O...'; r[1] = '...........OKO..'; }
   c.stamp(17, 13, r);
   return c;
 }
@@ -1385,27 +1387,91 @@ function bow(){
   return c;
 }
 
+/* ---------- Stella's rig: poses built from joints, after the character sheet and its movement reference ----------
+   Legs are straight thick blocks with big block paws, after the reference sheet: they swing from the hip and splay
+   when the body drops, and never fold. Gaits are cycles of paw phases: a paw on the ground slides back exactly as far as the body
+   moves forward, and the page picks walk and run frames from distance travelled, so her feet never skate. */
+const GROUND = 24;
+let EAR = false;   // ear-flick variants are built like the blink ones
+function limb(c, hip, paw, bend, far, sep){
+  // straight and rigid, like the reference sheet: a leg swings from the hip and never folds at a knee
+  const [hx, hy] = hip, [px, py] = paw, k = far ? 'D' : 'K', before = new Map(c.m), mine = new Set();
+  c.line(hx, hy, px, py - 1, 3, k);
+  c.rect(Math.round(px) - 1, Math.round(py) - 1, 3, 2, far ? 'G' : 'W');   // a rounded-off paw, as wide as the leg
+  for (const [key, v] of c.m) if (before.get(key) !== v) mine.add(key);
+  // a near leg gets its own outline against whatever is behind it, so four legs read as four
+  if (!far) for (const key of mine){ const [x, y] = key.split(',').map(Number); if (y <= sep) continue;
+    for (const ox of [1, -1]){ const n = (x + ox) + ',' + y; if (!mine.has(n) && c.m.has(n) && c.m.get(n) !== 'O') c.set(x + ox, y, 'O'); } }
+}
+const LEG = 7;   // hip to ground when standing tall
+// the tail moves on its own: sway shifts the tip, lift raises it
+function tailUp(c, x, y, sway = 0, lift = 0){ tail(c, [[x, y], [x - 3, y - 2], [x - 4 + sway * .4, y - 5 - lift], [x - 4 + sway, y - 8 - lift], [x - 2 + sway, y - 10 - lift]]); }
+function tailBack(c, x, y, sway = 0){ tail(c, [[x, y], [x - 3, y], [x - 6, y - 1 + Math.round(sway * .5)], [x - 8, y - 2 + sway]]); }
+// paw offset at phase p: on the ground moving back (stance), then lifted moving forward (swing)
+function stride(p, duty, A, H){ p = ((p % 1) + 1) % 1; if (p < duty) return [A - 2 * A * p / duty, 0]; const s = (p - duty) / (1 - duty); return [-A + 2 * A * s, Math.round(H * Math.sin(Math.PI * s))]; }
+/* a standing cat. phases: gait phase per paw; paws: absolute paw spots; rear: hindquarters lowered (+) or raised (-) */
+function standPose({ phases = null, paws = {}, duty = .6, A = 4, H = 2, bx = 6, by = 11, bw = 18, bh = 8, hy = 1, eyes = 'open', sway = 0, tailK = 'up', lift = 0, oy = 0, rear = 0 } = {}){
+  const c = new Cat(), y = by + oy, sep = y + bh;
+  const hip = { nh: [bx + 2, y + rear + bh - 2], fh: [bx + 6, y + rear + bh - 2], nf: [bx + bw - 5, y + bh - 2], ff: [bx + bw - 2, y + bh - 2] };
+  const back = k => k === 'nh' || k === 'fh' ? -1 : 1;
+  const paw = k => { if (paws[k]) return paws[k]; if (!phases){ const dy = GROUND - hip[k][1]; return [hip[k][0] + back(k) * Math.round(Math.sqrt(Math.max(0, LEG * LEG - dy * dy))), GROUND]; } const [o, l] = stride(phases[k], duty, A, H); return [hip[k][0] + o, GROUND - l]; };
+  for (const k of ['fh', 'ff']) limb(c, hip[k], paw(k), back(k), true, sep);
+  if (tailK === 'up') tailUp(c, bx + 2, y + rear + 2, sway, lift); else tailBack(c, bx + 1, y + rear + 2, sway);
+  if (rear){ c.box(bx, y + rear, 11, bh, 3, 'K'); c.box(bx + 7, y, bw - 7, bh, 3, 'K');
+    for (let i = bx + 3; i < bx + bw - 5; i += 3) c.rect(i, y + 1 + (i < bx + 9 ? rear : 0), 1, Math.min(3, bh - 3), 'S');
+    c.box(bx + bw - 5, y + 2, 4, bh - 2, 1, 'W'); }
+  else body(c, bx, y, bw, bh);
+  for (const k of ['nh', 'nf']) limb(c, hip[k], paw(k), back(k), false, sep);
+  head(c, bx + bw - 6, hy + oy, { eyes });
+  return c;
+}
+const WALK = { duty: .6, A: 4, H: 2 }, RUN = { duty: .34, A: 5, H: 2 };
+// distance covered per frame, in sprite pixels: one cycle moves the body 2A/duty
+const STRIDE = { walk: 2 * WALK.A / WALK.duty / 8, carry: 2 * WALK.A / WALK.duty / 8, run: 2 * RUN.A / RUN.duty / 12 };
+// walk: lateral sequence (near hind, near fore, far hind, far fore), 8 frames, each paw down 60% of the cycle
+const walkF = i => { const p = i / 8; return standPose({ ...WALK, phases: { nh: p, nf: p + .25, fh: p + .5, ff: p + .75 }, oy: [0, 0, 1, 0, 0, 0, 1, 0][i], sway: Math.round(Math.sin(p * Math.PI * 2) * 1.5) }); };
+// run: rotary gallop, 12 frames: hinds land together, then fores; the spine gathers and stretches, with a moment of flight once the fores push off
+const runF = i => { const p = i / 12, flex = Math.cos(p * Math.PI * 2);
+  const bw = 18 + Math.round(flex * 2), fly = p > .8;   // in flight all four paws gather under her, hinds a little behind fores
+  const paws = fly ? { nh: [10, 22], fh: [13, 22], nf: [bw + 2, 22], ff: [bw + 4, 22] } : {};
+  return standPose({ ...RUN, phases: { fh: p, nh: p + .07, nf: p + .5, ff: p + .57 }, paws, bw, by: 10, bh: 7, oy: p > .8 ? -1 : 0, hy: 1, tailK: 'back', sway: Math.round(Math.sin(p * Math.PI * 2 + 1) * 2) }); };
+// jump, 8 frames: crouch, deep crouch, push off, rise, tuck at the top, reach down, fores land, settle
+const jumpF = [
+  () => standPose({ oy: 2, tailK: 'back' }),
+  () => standPose({ oy: 3, hy: 2, tailK: 'back', sway: 1 }),
+  () => standPose({ oy: -1, rear: 2, paws: { nh: [4, 24], fh: [7, 24], nf: [24, 18], ff: [26, 17] }, tailK: 'back', sway: 1 }),
+  () => standPose({ oy: -3, rear: 1, paws: { nh: [3, 21], fh: [5, 20], nf: [25, 16], ff: [27, 15] }, tailK: 'back' }),
+  () => standPose({ oy: -3, paws: { nh: [10, 20], fh: [13, 20], nf: [19, 20], ff: [22, 20] }, tailK: 'back', sway: -1 }),
+  () => standPose({ oy: -2, rear: -2, paws: { nh: [5, 18], fh: [8, 18], nf: [23, 23], ff: [26, 22] }, tailK: 'up', lift: 1 }),
+  () => standPose({ oy: 1, rear: -1, paws: { nh: [5, 22], fh: [8, 22], nf: [23, 24], ff: [26, 24] }, tailK: 'up' }),
+  () => standPose({ oy: 2, tailK: 'up', sway: 1 })
+];
+// sitting down: hindquarters lower first while the front paws stay planted
+const sitDownF = [() => standPose(), () => standPose({ rear: 2, paws: { nh: [10, 24], fh: [13, 24] }, sway: 1 }), () => sit({ hy: 1 })];
+
 const DEFS = {
-  sit:    [() => sit(), () => sit(), () => sit({ tailK: 1 }), () => sit(), () => sit({ tailK: 2 }), () => sit({ hy: 1 })],
+  sit:    [0, 1, 2, 3, 4, 5, 6, 7].map(i => () => sit({ tailK: [0, 1, 1, 0, 0, 2, 2, 0][i], hy: i >= 3 && i <= 5 ? 1 : 0 })),   // breathing, tail swaying on its own
   look:   [() => sit({ hy: -1, look: 1 })],
   happy:  [() => sit({ eyes: 'happy', tailK: 1 })],
-  groom:  [() => sit({ hy: 1, paw: true, eyes: 'closed' }), () => sit({ hy: 2, paw: true, eyes: 'closed' })],
-  walk:   [0, 1, 2, 3, 4, 5].map(i => () => stand({ step: i, oy: i % 3 === 1 ? 1 : 0, tailK: i < 3 ? 'up' : 'up2' })),
-  run:    [0, 1, 2, 3].map(i => () => stand({ step: i, run: true, oy: i % 2 ? 0 : -1, tailK: 'back', hx: 1 })),
-  crouch: [() => stand({ low: 2, tailK: 'low' })],
-  stand:  [() => stand()],
+  groom:  [() => sit({ paw: true }), () => sit({ hy: 1, paw: true, eyes: 'closed' }), () => sit({ hy: 2, paw: true, eyes: 'closed' }), () => sit({ hy: 1, paw: true, eyes: 'closed' })],
+  walk:   [0, 1, 2, 3, 4, 5, 6, 7].map(i => () => walkF(i)),
+  run:    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => () => runF(i)),
+  crouch: [jumpF[0]],
+  stand:  [0, 1, 2, 3, 4, 5].map(i => () => standPose({ by: i % 3 ? 10 : 11, bh: i % 3 ? 9 : 8, sway: [0, 1, 1, 0, -1, -1][i] })),
+  sitdown: sitDownF,
+  standup: sitDownF.slice().reverse(),
   eat:    [() => stand({ hy: 9, hx: 3, eyes: 'closed', tailK: 'up2' }), () => stand({ hy: 10, hx: 3, eyes: 'closed', tailK: 'up2' })],
   bat:    [() => stand({ paw: true, tailK: 'up2' }), () => stand({ tailK: 'up' })],
-  jump:   [() => leap()],
+  jump:   jumpF,
   stretch:[() => bow()],
-  sleep:  [() => curl({ breath: 0 }), () => curl({ breath: 1 })],
+  sleep:  [0, 0, 1, 1].map(b => () => curl({ breath: b })),
   loaf:   [() => curl({ eyes: 'open' }), () => curl({ eyes: 'open' }), () => curl({ eyes: 'closed' })],
-  carry:  [0, 1, 2, 3, 4, 5].map(i => () => stand({ step: i, oy: i % 3 === 1 ? 1 : 0 }))
+  carry:  [0, 1, 2, 3, 4, 5, 6, 7].map(i => () => walkF(i))
 };
-const SPRITES = {}, SPRITES_BLINK = {};
+const SPRITES = {}, SPRITES_BLINK = {}, SPRITES_EAR = {};
 for (const [name, fns] of Object.entries(DEFS)){
-  const mk = blink => fns.map(fn => { CLOSED = blink; const c = canvas(FW, FH); fn().draw(c); CLOSED = false; return c; });
-  SPRITES[name] = mk(false); SPRITES_BLINK[name] = mk(true);
+  const mk = (blink, ear) => fns.map(fn => { CLOSED = blink; EAR = ear; const c = canvas(FW, FH); fn().draw(c); CLOSED = EAR = false; return c; });
+  SPRITES[name] = mk(false, false); SPRITES_BLINK[name] = mk(true, false); SPRITES_EAR[name] = mk(false, true);
 }
 
 
@@ -1601,8 +1667,15 @@ showGames();
 const el = $('#stella'), cv = $('#cat'), ctx = cv.getContext('2d'), sayEl = $('#say');
 cv.width = FW; cv.height = FH;
 const st = { x: -200, y: 0, face: 1, anim: 'sit', frame: 0, ft: 0, move: null };
-const FPS = { sit: 2, walk: 9, run: 14, eat: 5, sleep: 1.4, groom: 4, bat: 5, happy: 1, look: 1, crouch: 1, jump: 1, stretch: 1, loaf: 1, stand: 1, carry: 8 };
-function setAnim(a){ if (st.anim !== a){ st.anim = a; st.frame = 0; st.ft = 0; } }
+const FPS = { sit: 3, eat: 5, sleep: 1.6, groom: 5, bat: 5, happy: 1, look: 1, crouch: 1, jump: 1, stretch: 1, loaf: 1, stand: 3, sitdown: 11, standup: 13 };
+const GAIT = new Set(['walk', 'run', 'carry']), SEATED = new Set(['sit', 'look', 'happy', 'groom']);
+const ONCE = { sitdown: 'sit', standup: 'stand' };   // transitions play once, then hand over
+function setAnim(a){
+  if (a === 'sit' && (GAIT.has(st.anim) || st.anim === 'stand' || st.anim === 'crouch' || st.anim === 'jump')) a = 'sitdown';   // sit down, don't snap
+  if (st.anim !== a){ st.anim = a; st.frame = 0; st.ft = 0; st.dist = 0; }
+}
+// little things she does on her own: blinks, flicks an ear
+const life = { blink: 0, ear: 0, nextBlink: performance.now() + 2500, nextEar: performance.now() + 6000 };
 let sayT = 0;
 let typeT;
 function say(t, ms = 1400){
@@ -1622,15 +1695,26 @@ let last = performance.now();
 function tick(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (st.move){
-    const m = st.move, t = clamp((now - m.t0) / m.dur, 0, 1);
-    st.x = m.x0 + (m.x1 - m.x0) * t;
+    const m = st.move, t = clamp((now - m.t0) / m.dur, 0, 1), px = st.x;
+    st.x = m.x0 + (m.x1 - m.x0) * t; st.dist = (st.dist || 0) + Math.abs(st.x - px);
     if (m.type === 'jump') st.y = m.y0 + (m.y1 - m.y0) * t - m.h * 4 * t * (1 - t);
     if (t >= 1){ st.x = m.x1; st.y = m.y1; const r = m.res; st.move = null; r(); }
   }
   const frames = SPRITES[st.anim] || SPRITES.sit;
-  st.ft += dt * (FPS[st.anim] || 2); if (st.ft >= 1){ st.ft -= 1; st.frame = (st.frame + 1) % frames.length; }
-  const blink = st.anim === 'sit' && (now % 4200) < 140;
-  const f = (blink ? SPRITES_BLINK : SPRITES)[st.anim][st.frame % frames.length];
+  if (GAIT.has(st.anim)){   // frames follow distance, so planted paws stay planted
+    st.frame = Math.floor((st.dist || 0) / (STRIDE[st.anim] * SC())) % frames.length;
+  } else if (st.anim === 'jump' && st.move && st.move.type === 'jump'){   // push off, rise, tuck, reach down, by height of the arc
+    st.frame = 2 + Math.min(3, Math.floor(clamp((now - st.move.t0) / st.move.dur, 0, .999) * 4));
+  } else if (st.anim !== 'jump'){
+    st.ft += dt * (FPS[st.anim] || 2);
+    if (st.ft >= 1){ st.ft -= 1;
+      if (ONCE[st.anim] && st.frame >= frames.length - 1){ const a = ONCE[st.anim]; st.anim = a; st.frame = 0; st.dist = 0; }
+      else st.frame = (st.frame + 1) % frames.length; }
+  }
+  if (now > life.nextBlink){ life.blink = now + 130; life.nextBlink = now + 2200 + Math.random() * 4200; }
+  if (now > life.nextEar){ life.ear = now + 170; life.nextEar = now + 5000 + Math.random() * 9000; }
+  const set = now < life.blink ? SPRITES_BLINK : now < life.ear ? SPRITES_EAR : SPRITES;
+  const f = (set[st.anim] || set.sit)[st.frame % (set[st.anim] || set.sit).length];
   ctx.clearRect(0, 0, FW, FH); ctx.save(); if (st.face < 0){ ctx.translate(FW, 0); ctx.scale(-1, 1); } ctx.drawImage(f, 0, 0);
   if (root.classList.contains('champ')) try { wearHat(f); } catch (e) {}
   ctx.restore();
@@ -1657,17 +1741,26 @@ async function walkTo(x){
   const d = Math.abs(x - st.x); if (d < 3) return;
   st.face = x > st.x ? 1 : -1;
   if (REDUCED){ st.x = x; return; }
-  setAnim(d > 220 ? 'run' : 'walk');
-  await moveP({ type: 'walk', x0: st.x, x1: x, y0: st.y, y1: st.y, dur: d / (d > 220 ? .55 : .22) });
+  if (SEATED.has(st.anim) || st.anim === 'sleep' || st.anim === 'loaf'){ setAnim('standup'); await sleep(300); }
+  // speeds match the leg cycles: about 14 walk frames and 24 run frames a second at any size
+  const run = d > 160; setAnim(run ? 'run' : 'walk');
+  await moveP({ type: 'walk', x0: st.x, x1: x, y0: st.y, y1: st.y, dur: d / ((run ? .24 : .075) * SC() / 3) });
+  setAnim('stand');
 }
 async function leapTo(p){
   if (REDUCED){ st.face = p.x >= st.x ? 1 : -1; st.x = p.x; st.y = p.y; setAnim('sit'); return; }
   const vh = innerHeight;
   if (Math.abs(p.y - st.y) > vh * .9){ st.y = p.y + (st.y < p.y ? -vh * .6 : vh * .6); st.x = p.x - 140 * (p.x > st.x ? 1 : -1); }
-  st.face = p.x >= st.x ? 1 : -1; setAnim('crouch'); await sleep(110);
-  const d = Math.hypot(p.x - st.x, p.y - st.y); setAnim('jump');
-  await moveP({ type: 'jump', x0: st.x, y0: st.y, x1: p.x, y1: p.y, h: clamp(d * .25, 30, 150), dur: clamp(300 + d * .45, 360, 900) });
-  setAnim('crouch'); await sleep(100); setAnim('sit');
+  st.face = p.x >= st.x ? 1 : -1; await hop(async () => {
+    const d = Math.hypot(p.x - st.x, p.y - st.y);
+    await moveP({ type: 'jump', x0: st.x, y0: st.y, x1: p.x, y1: p.y, h: clamp(d * .25, 30, 150), dur: clamp(300 + d * .45, 360, 900) }); });
+  setAnim('sit');
+}
+// a jump, frame by frame: crouch, deep crouch, flight (picked by tick), fores land, settle
+async function hop(fly){
+  setAnim('jump'); st.frame = 0; await sleep(60); st.frame = 1; await sleep(70);
+  await fly();
+  st.frame = 6; await sleep(70); st.frame = 7; await sleep(70);
 }
 /* one thing at a time: the newest intent wins */
 let jobId = 0;
@@ -1677,9 +1770,10 @@ async function idle(ok){
     await sleep(2800 + Math.random() * 2400); if (!ok()) return;
     if (i > 5){ setAnim('sleep'); return; }
     const r = Math.random();
-    if (r < .35){ setAnim('groom'); await sleep(1800); }
-    else if (r < .6){ setAnim('look'); await sleep(1400); }
-    else if (r < .75 && !REDUCED){ setAnim('stretch'); await sleep(900); }
+    if (r < .3){ setAnim('groom'); await sleep(2400); }
+    else if (r < .5){ setAnim('look'); await sleep(1400); }
+    else if (r < .62 && !REDUCED){ setAnim('standup'); await sleep(320); setAnim('stretch'); await sleep(1100); setAnim('stand'); await sleep(500); }
+    else if (r < .72){ setAnim('loaf'); await sleep(2600); }
     if (ok()) setAnim('sit');
   }
 }
@@ -2490,8 +2584,7 @@ function celebrate(){
     await leapTo({ x: scrollX + innerWidth / 2, y: scrollY + innerHeight - 28 });
     if (!ok()){ partying = false; return; }
     if (!REDUCED) for (let i = 0; i < 4 && ok(); i++){
-      setAnim('crouch'); await sleep(90);
-      setAnim('jump'); await moveP({ type: 'jump', x0: st.x, y0: st.y, x1: st.x, y1: st.y, h: 46, dur: 380 });
+      await hop(() => moveP({ type: 'jump', x0: st.x, y0: st.y, x1: st.x, y1: st.y, h: 46, dur: 380 }));
       st.face = -st.face;
     }
     setAnim('happy'); say('9/9! purrfect', 2400); hearts(6);
