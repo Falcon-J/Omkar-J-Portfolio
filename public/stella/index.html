@@ -1882,7 +1882,21 @@ function refit(){
 }
 addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(refit, 160); });
 window.__stellaRefit = refit;
-window.__stellaAsleep = () => sleeping;   // something in the page grew or shrank: keep her on her perch
+window.__stellaAsleep = () => sleeping;
+// anything above her patio that grows or shrinks (the surprise strip, a longer surprise, the gift box) moves the patio,
+// so move her, and any jump she is in the middle of, by the same amount. Otherwise she floats or sinks into the deck.
+{
+  let lastTop = null;
+  const patioTop = () => patio.getBoundingClientRect().top + scrollY;
+  new ResizeObserver(() => {
+    const top = patioTop(), dy = lastTop === null ? 0 : top - lastTop; lastTop = top;
+    if (!dy || cur !== 'contact') return;
+    paintPatio();   // refreshes pGeo (floor, bed) for the new spot
+    if (st.y > top - dy - innerHeight * .5){   // she is on or above her patio, not elsewhere on the page
+      st.y += dy; if (st.move){ st.move.y0 += dy; st.move.y1 += dy; }
+    }
+  }).observe(document.body);
+}   // something in the page grew or shrank: keep her on her perch
 /* hovering a project card: she hops onto it */
 $$('.proj').forEach(c => ['mouseenter', 'focusin'].forEach(ev => c.addEventListener(ev, () => {
   if (cur !== 'projects' || feeding) return;
@@ -2439,10 +2453,15 @@ cv.addEventListener('click', () => {
 // thought of the day: 'surprise me' and Stella's thanks ask her for a little happy moment
 // her surprise: on the patio she leaps onto the desk, does a backflip, takes a bow, and hops back down.
 // anywhere else she backflips on the spot. Reduced motion keeps a still happy pose.
+let tricking = false;   // one dance at a time: a second press mid-dance must not freeze her mid-leap or strand her on the desk
 window.__stellaTrick = (msg = 'mrrp!', wait = 0) => {
   if (sleeping) return false;
-  setTimeout(() => job(async ok => {
-    if (!REDUCED && !st.move){
+  if (tricking) return true;
+  tricking = true;
+  setTimeout(() => job(async ok => { try {
+    while (st.move) await sleep(50);   // let a leap she is already in finish first
+    if (!ok()) return;
+    if (!REDUCED){
       const onPatio = cur === 'contact', home = { x: st.x, y: st.y };
       if (onPatio){ await leapTo(deskPoint()); if (!ok()) return; st.face = 1; await sleep(220); if (!ok()) return; }
       const x = st.x, y = st.y;
@@ -2453,7 +2472,7 @@ window.__stellaTrick = (msg = 'mrrp!', wait = 0) => {
       return settleDown(ok);
     }
     setAnim('happy'); say(msg, 1800); hearts(5); await sleep(1800); settleDown(ok);
-  }), wait);
+  } finally { tricking = false; } }), wait);
   return true;
 };
 // phones have no hover, so tell them once that she can be tapped
@@ -3579,7 +3598,6 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     sc.hidden = false; sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop');
     const m = opts[surpN](); $('tsurpt').textContent = m;
     const l = $('tslive'); l.textContent = ''; setTimeout(() => { l.textContent = 'Surprise: ' + m; }, 60);
-    if (!wasOpen && window.__stellaRefit) window.__stellaRefit();   // the strip pushed her patio down a little
     if (showCat) { // bring her patio into view if it's below the fold, so the spin is actually seen
       const pt = document.getElementById('patio'), r = pt && pt.getBoundingClientRect();
       const dy = r && r.bottom > innerHeight ? Math.min(r.bottom - innerHeight + 12, r.top - 72) : 0;
@@ -3592,7 +3610,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     setTimeout(() => { surprise(); $('tsagain').focus({ preventScroll: true }); }, 60);
   });
   $('tsagain').addEventListener('click', surprise);
-  $('tsx').addEventListener('click', () => { sc.hidden = true; b.focus({ preventScroll: true }); if (window.__stellaRefit) window.__stellaRefit(); });
+  $('tsx').addEventListener('click', () => { sc.hidden = true; b.focus({ preventScroll: true }); });
 
   const show = th => {
     t = th; if (!t) { b.hidden = true; return; }
