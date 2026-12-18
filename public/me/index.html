@@ -72,6 +72,12 @@ div.it{cursor:default}div.it:hover{background:none}
 .l2{grid-column:2;font-size:12px;color:var(--mute)}
 .rt{grid-row:1/3;grid-column:3;display:flex;align-items:center;gap:6px;color:var(--gift)}
 .rt svg{width:18px;height:18px}
+.cta{font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--gift);color:var(--gift);white-space:nowrap}
+.open .cta{display:none}
+@media(max-width:480px){.cta{display:none}}
+.hl>.it{animation:hl 2.4s var(--out)}
+@keyframes hl{0%,40%{background:color-mix(in srgb,var(--gift) 22%,transparent)}}
+@media(prefers-reduced-motion:reduce){.hl>.it{animation:none;background:color-mix(in srgb,var(--gift) 14%,transparent)}}
 .chev{color:var(--mute);display:flex;transition:transform var(--fast) var(--out)}
 .open .chev{transform:rotate(90deg)}
 .pane{padding:4px 8px 14px 34px}
@@ -214,9 +220,9 @@ const msg = t => { $('msg').textContent = t; clearTimeout(msg.t); if (t) msg.t =
 function row(it) {
   if (it.test) return `<div class="it"><span class="mk" aria-hidden="true"></span><span class="l1">Test ping arrived <span class="pill t">test</span></span><span class="l2">${esc(when(it.at))} · pings work on this device</span><span class="rt" style="color:var(--mute)">${BELL}</span></div>`;
   const nw = isNew(it), op = open === it.k, th = window.ThoughtDay ? ThoughtDay.forDate(thoughts, it.date) : thoughts.find(x => x.date === it.date), id = 'p' + it.rid + it.at;
-  return `<div class="${nw ? 'un' : ''} ${op ? 'open' : ''}"><button class="it" type="button" data-k="${esc(it.k)}" aria-expanded="${op}" aria-controls="${id}"><span class="mk" aria-hidden="true"></span>`
+  return `<div class="${nw ? 'un' : ''} ${op ? 'open' : ''} ${hl === it.date + '-' + it.rid ? 'hl' : ''}"><button class="it" type="button" data-k="${esc(it.k)}" aria-expanded="${op}" aria-controls="${id}"><span class="mk" aria-hidden="true"></span>`
     + `<span class="l1">${nw ? '<span class="sr">new, </span>' : ''}<span class="who">reader ${esc(it.rid.slice(0, 3))}</span> ${it.r === 'agree' ? 'agreed' : 'pushed back'}${it.reason !== null && REASONS[it.reason] ? `<span class="pill p">${REASONS[it.reason]}</span>` : ''}</span>`
-    + `<span class="l2">${esc(nice(it.date))} thought · ${esc(when(it.at))}</span><span class="rt">${it.gift ? GIFT + '<span class="sr">gift sent</span>' : ''}<span class="chev">${CHEV}</span></span></button>`
+    + `<span class="l2">${esc(nice(it.date))} thought · ${esc(when(it.at))}</span><span class="rt">${it.gift ? GIFT + '<span class="sr">gift sent</span>' : '<span class="cta">send gift</span>'}<span class="chev">${CHEV}</span></span></button>`
     + (op ? `<div class="pane" id="${id}"><p>${it.gift ? 'Gift sent ' + esc(when(it.gift)) + '. Send another? It replaces the last one.' : 'Send reader ' + esc(it.rid.slice(0, 3)) + ' a gift. It shows on their thought card next time their page checks.'}</p>`
       + `<div class="gifts" role="group" aria-label="Gifts for reader ${esc(it.rid.slice(0, 3))}">${G.map((g, n) => { const ok = g.ok(th); return `<button class="g" type="button" data-g="${n}" data-k="${esc(it.k)}" aria-disabled="${!ok}">${g.i}<span><b>${g.n}</b><small>${ok ? g.s : g.need}</small></span></button>`; }).join('')}</div>`
       + (window.MeChat ? MeChat.pane(it.rid, data.chats && data.chats[it.rid]) : '')
@@ -266,6 +272,29 @@ async function load() {
     stale = data ? `Couldn't refresh. Showing what loaded ${data.savedAt ? when(data.savedAt) : 'earlier'}.` : '';
   }
   draw();
+  follow();
+}
+
+// Deep links from a tapped ping: #r-<date>-<rid> opens that reaction with its gifts, #new shows the new ones.
+// A ping can land before the reaction shows up in the list (Blob listings lag a moment), so retry a few times.
+let want = null, tries = 0, hl = null;
+const route = () => {
+  const h = location.hash;
+  if (h === '#settings') { openSettings(); return; }
+  const m = h.match(/^#r-(\d{4}-\d{2}-\d{2})-([a-f0-9]{8})$/);
+  if (m || h === '#new') { want = m ? { date: m[1], rid: m[2] } : 'new'; tries = 0; history.replaceState(null, '', '#inbox'); if (data) follow(); }
+};
+function follow() {
+  if (!want || !data) return;
+  if (dlg.open) dlg.close();
+  if (want === 'new') { want = null; filter = 'new'; open = null; draw('[data-f="new"]'); return; }
+  const x = items().find(i => !i.test && i.date === want.date && i.rid === want.rid);
+  if (!x) { if (tries++ < 3) setTimeout(load, 3000); else { want = null; msg('That reaction isn\'t in the list yet. Pull it up again in a minute.'); } return; }
+  want = null; filter = 'all'; open = x.k; hl = x.date + '-' + x.rid; markRead(x);
+  const pos = items().indexOf(x); if (pos >= shown) shown = pos + 1;
+  draw(`[data-k="${CSS.escape(x.k)}"].it`);
+  const el = $('list').querySelector(`[data-k="${CSS.escape(x.k)}"].it`); if (el) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  setTimeout(() => { hl = null; }, 2500);
 }
 
 $('list').addEventListener('click', async e => {
@@ -390,14 +419,17 @@ $('notNow').addEventListener('click', () => { ls.set('me_install_later', Date.no
 
 // refresh when the app comes back to the front, or a ping is tapped while it's open
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
-if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'ping-opened') load(); });
-const route = () => { if (location.hash === '#settings') openSettings(); };
-addEventListener('hashchange', route);
+if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => {
+  if (!e.data || e.data.type !== 'ping-opened') return;
+  const h = String(e.data.hash || '');
+  if (/^#(r-[\w-]+|new)$/.test(h)) { location.hash = h; } else load();
+});
+addEventListener('hashchange', () => { route(); if (want) load(); });
 
 installState();
 if (data) draw();
-load();
 route();
+load();
 initPush().catch(er => pingState('off', 'Something went wrong', String(er && er.message || er)));
 }
 </script>
