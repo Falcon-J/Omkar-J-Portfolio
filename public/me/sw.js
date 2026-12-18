@@ -52,7 +52,7 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil((async () => {
     const all = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     const open = all.find(c => new URL(c.url).pathname === '/me');
-    if (open) { await open.focus(); open.postMessage({ type: 'ping-opened' }); return; }
+    if (open) { await open.focus(); open.postMessage({ type: 'ping-opened', url }); return; }
     await clients.openWindow(url);
   })());
 });

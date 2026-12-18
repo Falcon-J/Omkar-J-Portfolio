@@ -1,0 +1,293 @@
+/* Live chat after a gift (Omkar's side, in the private /me app). Sending a gift can also open a
+   10-minute text chat with that reader. Live chats show in a "live now" strip at the top of the inbox;
+   each opens in a sheet with quick replies and "end chat". Saved transcripts of ended chats open from
+   the reader's row. API: /api/chat-admin (see lib/chat.ts). */
+(() => {
+  const $ = id => document.getElementById(id);
+  const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const rich = s => esc(s).replace(/\bhttps:\/\/[^\s<]+[^\s<.,;:!?)'"]/g, u => `<a href="${u}" target="_blank" rel="noopener nofollow ugc">${u}</a>`)
+    .replace(/(^|[\s(])([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi, (m, p, e) => `${p}<a href="mailto:${e}">${e}</a>`);
+  const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const X = I('<path d="M6 6l12 12M18 6 6 18"/>'), SEND = I('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'), CHAT = I('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>');
+  const TICK = I('<path d="M4 12.5 9 17 20 6"/>'), TICK2 = I('<path d="M2 12.5 6.5 17 17 6"/><path d="m12 15.5 1.5 1.5L24 6"/>'), CLOCK = I('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>');
+  const MAX = 200;
+  const QUICK = [
+    ['my email', 'Happy to keep talking. Mail me at omkarjawalikar04@gmail.com'],
+    ['LinkedIn', "Let's connect: https://www.linkedin.com/in/omkar-jawalikar"],
+    ['a tip for the site', 'Tip: most project cards hide a small game. The games button at the top keeps count.'],
+  ];
+
+  document.head.insertAdjacentHTML('beforeend', `<style>
+#livechats{border:1px solid var(--gift);border-radius:8px;background:color-mix(in srgb,var(--gift) 12%,var(--bg));padding:8px 12px 4px;margin:0 0 14px}
+#livechats[hidden]{display:none}
+#livechats h2{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--gift);display:flex;align-items:center;gap:8px;margin:2px 0 2px}
+#livechats h2 i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.lrow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;min-height:56px;padding:8px 4px;cursor:pointer;border-top:1px solid color-mix(in srgb,var(--gift) 30%,transparent);border-radius:4px}
+.lrow:first-of-type{border-top:0}
+.lrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lrow b{font-weight:500;font-size:14px}
+.lrow small{grid-column:1;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lrow .clk{grid-row:1/3;grid-column:2;align-self:center;font:600 14px var(--mono);font-variant-numeric:tabular-nums;color:var(--gift)}
+.lrow .ud{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-left:6px}
+.chtg{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:13px;cursor:pointer}
+.chtg input{width:20px;height:20px;accent-color:#6b3fb8;flex:none}
+.pane .chsv{margin-top:6px;color:var(--gift)}
+dialog.chd{display:none;flex-direction:column;height:min(86dvh,640px);padding:0;overflow:hidden}
+dialog.chd[open]{display:flex}
+.chd .grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line-ctl);margin:8px auto 0;flex:none}
+@media(min-width:600px){.chd .grab{display:none}}
+.chd .hd2{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line);flex:none}
+.chd .hd2>div{flex:1;min-width:0}
+.chd h2{font:600 18px/1.2 var(--pix)}.chd h2:focus{outline:none}
+.chd .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12.5px;color:var(--mute);margin:2px 0 0}
+.chd .clk{display:inline-flex;padding:2px 8px;border-radius:4px;background:color-mix(in srgb,var(--gift) 16%,transparent);color:var(--gift);font:600 13.5px var(--mono);font-variant-numeric:tabular-nums}
+.chd .clk.low{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.chd .pres{display:inline-flex;align-items:center;gap:6px}
+.chd .pres i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.chd .pres.away i{background:var(--line-ctl)}
+.chd .endb{all:unset;box-sizing:border-box;min-height:44px;padding:0 12px;border-radius:var(--r);font-size:13px;color:var(--bad);cursor:pointer}
+.chd .endb:hover{background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.chd .endb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chd .endb[hidden]{display:none}
+.chd .ls{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:8px}
+.chd .m{max-width:84%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+.chd .m.v{align-self:flex-start;background:color-mix(in srgb,var(--gift) 16%,var(--bg2));border:1px solid color-mix(in srgb,var(--gift) 55%,transparent);border-bottom-left-radius:4px}
+.chd .m.o{align-self:flex-end;background:var(--surface-2);border:1px solid var(--line);border-bottom-right-radius:4px}
+.chd .m.v+.m.v,.chd .m.o+.m.o{margin-top:-4px}
+.chd .m a{color:inherit;text-underline-offset:3px}
+.chd .w{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11.5px;color:var(--mute);margin-top:2px;white-space:normal}
+.chd .m.v .w{justify-content:flex-start}
+.chd .w svg{width:15px;height:15px}
+.chd .rd{display:inline-flex;color:var(--gift)}
+.chd .m.fail{border-color:var(--bad)}.chd .m.fail .w{color:var(--bad)}
+.chd .rt{all:unset;cursor:pointer;color:var(--bad);text-decoration:underline;text-underline-offset:3px}
+.chd .sys{align-self:center;font-size:12.5px;color:var(--mute)}
+.chd .typ{align-self:flex-start;font-size:12.5px;color:var(--gift)}
+.chd .typ[hidden]{display:none}
+.chd .qr{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--line);flex:none}
+.chd .qr button{all:unset;box-sizing:border-box;flex:none;min-height:40px;padding:0 12px;border:1px dashed var(--line-ctl);border-radius:20px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center}
+.chd .qr button:hover{border-style:solid;border-color:var(--accent)}
+.chd .qr button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chd .ft{padding:8px 10px max(10px,env(safe-area-inset-bottom)) 12px;flex:none}
+.chd form{display:flex;gap:8px;align-items:flex-end}
+.chd textarea{flex:1;min-height:44px;max-height:96px;margin:0;resize:none;padding:10px 12px;font:16px/1.4 var(--mono);border-radius:8px}
+.chd .sd{all:unset;box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.chd .sd[aria-disabled=true]{opacity:.45;cursor:default}
+.chd .sd:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.chd .sd svg{width:18px;height:18px}
+.chd .cnt{font-size:12px;color:var(--mute);text-align:right;min-height:16px;margin-top:4px}
+.chd .cnt.over{color:var(--bad)}
+.chd .ft[hidden],.chd .qr[hidden]{display:none}
+</style>`);
+
+  // ---- places on the page ----
+  const strip = document.createElement('section');
+  strip.id = 'livechats'; strip.hidden = true; strip.setAttribute('aria-labelledby', 'lch');
+  ($('stale') || $('list')).before(strip);
+  const dlg = document.createElement('dialog');
+  dlg.className = 'chd'; dlg.setAttribute('aria-labelledby', 'chdh');
+  dlg.innerHTML = `<span class="grab" aria-hidden="true"></span><div class="hd2"><div><h2 id="chdh" tabindex="-1"></h2><p class="sub"></p></div><button class="endb" type="button"></button><button class="ib" type="button" data-x aria-label="Close chat">${X}</button></div>`
+    + `<div class="ls" role="log" aria-live="polite" aria-label="Messages"></div>`
+    + `<div class="qr" role="group" aria-label="Quick replies">${QUICK.map((q, i) => `<button type="button" data-q="${i}">${q[0]}</button>`).join('')}</div>`
+    + `<div class="ft"><form><label class="sr" for="chr">Reply</label><textarea id="chr" rows="1" maxlength="${MAX}" placeholder="Reply" enterkeyhint="send"></textarea><button class="sd" type="submit" aria-label="Send" aria-disabled="true">${SEND}</button></form><p class="cnt" aria-live="polite"></p></div>`;
+  document.body.append(dlg);
+
+  // ---- state ----
+  let chats = [], off = 0, cur = null, saved = null, pending = {}, pollT = 0, lastTyping = 0, endArm = 0, opener = null, wantHash = null;
+  const now = () => Date.now() + off;
+  const left = c => Math.max(0, c.end - now());
+  const fmt = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const live = c => c && c.live && left(c) > 0;
+  const rn = c => c.lines.filter(l => l.w === 'v').reduce((a, l) => Math.max(a, l.n), 0);
+  const readMap = ls.get('me_chat_read', {});
+  const rk = c => c.rid + '/' + c.start;
+  const unread = c => rn(c) > (readMap[rk(c)] || 0);
+  const cid = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 12);
+  const byRid = rid => chats.find(c => c.rid === rid);
+  const toast = t => { const m = $('msg'); if (m) { m.textContent = t; setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, 6000); } };
+
+  function paintStrip() {
+    const L = chats.filter(live);
+    strip.hidden = !L.length;
+    if (!L.length) { strip.innerHTML = ''; return; }
+    strip.innerHTML = `<h2 id="lch"><i aria-hidden="true"></i>live now</h2>` + L.map(c => {
+      const last = c.lines[c.lines.length - 1], un = unread(c);
+      const sub = c.typing && c.typing.v ? 'typing…' : last ? (last.w === 'o' ? 'you: ' : '') + '"' + last.t + '"' : 'chat open · waiting for them';
+      return `<button class="lrow" type="button" data-chat="${c.rid}"><b>reader ${esc(c.rid.slice(0, 3))}${un ? '<span class="ud"></span><span class="sr">, new message</span>' : ''}</b><small>${esc(sub)}</small><span class="clk"><span class="sr">time left </span>${fmt(left(c))}</span></button>`;
+    }).join('');
+  }
+
+  function lines(c) {
+    const server = c.lines, known = new Set(server.filter(l => l.c).map(l => l.c));
+    const mine = (pending[c.rid] || []).filter(x => !known.has(x.c));
+    pending[c.rid] = mine;
+    return [...server, ...mine.map(x => ({ w: 'o', t: x.t, at: x.at, c: x.c, st: x.st }))];
+  }
+
+  function paintSheet(stick) {
+    if (!dlg.open) return;
+    const box = dlg.querySelector('.ls'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    let h = '', head = '', sub = '';
+    if (saved) {
+      head = 'reader ' + saved.rid.slice(0, 3) + ' · saved chat';
+      sub = esc(new Date(saved.start).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }));
+      h = saved.lines.map(l => `<p class="m ${l.w}">${rich(l.t)}<span class="w">${clock(l.at)}</span></p>`).join('') || '<p class="sys">No messages.</p>';
+    } else if (cur) {
+      const c = byRid(cur);
+      if (!c) return;
+      const on = live(c), low = on && left(c) <= 120_000;
+      head = 'reader ' + c.rid.slice(0, 3);
+      sub = `<span class="clk${low ? ' low' : ''}">${on ? fmt(left(c)) : '0:00'}</span><span class="pres${on ? '' : ' away'}"><i aria-hidden="true"></i>${on ? (c.typing && c.typing.v ? 'typing…' : 'chat open') : 'ended'}</span>`;
+      const readV = c.read ? c.read.v : 0;
+      if (!c.lines.length && on) h += `<p class="sys">Chat opened. They see a chat chip on the site now. Say hi.</p>`;
+      for (const l of lines(c)) {
+        let w;
+        if (l.w === 'v') w = `<span class="w"><span class="sr">reader, </span>${clock(l.at)}</span>`;
+        else if (l.st === 'f') w = `<span class="w">not sent · <button class="rt" type="button" data-retry="${l.c}">retry</button></span>`;
+        else if (l.st === 'p') w = `<span class="w">${CLOCK}<span class="sr">sending</span></span>`;
+        else w = `<span class="w">${clock(l.at)}${l.n && l.n <= readV ? `<span class="rd">${TICK2}</span><span class="sr">read</span>` : `${TICK}<span class="sr">sent</span>`}</span>`;
+        h += `<p class="m ${l.w}${l.st === 'f' ? ' fail' : ''}">${rich(l.t)}${w}</p>`;
+      }
+      if (!on) h += `<p class="sys">Chat ended at ${clock(Math.min(c.end, now()))}. A copy is saved with this reader.</p>`;
+      h += `<p class="typ" aria-hidden="true" ${on && c.typing && c.typing.v ? '' : 'hidden'}>reader is typing…</p>`;
+      dlg.querySelector('.ft').hidden = dlg.querySelector('.qr').hidden = !on;
+      const eb = dlg.querySelector('.endb'); eb.hidden = !on; eb.textContent = Date.now() < endArm ? 'tap again to end' : 'end chat';
+    }
+    if (saved) { dlg.querySelector('.ft').hidden = dlg.querySelector('.qr').hidden = dlg.querySelector('.endb').hidden = true; }
+    $('chdh').textContent = head;
+    const sp = dlg.querySelector('.sub'); if (sp.innerHTML !== sub) sp.innerHTML = sub;
+    if (box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; if (stick || atEnd) box.scrollTop = box.scrollHeight; }
+  }
+
+  // ---- talking to the site ----
+  const post = b => fetch('/api/chat-admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
+  async function poll() {
+    clearTimeout(pollT); pollT = 0;
+    const q = new URLSearchParams();
+    if (cur) q.append('rid', cur);
+    if (wantHash) q.append('rid', wantHash);
+    const c = cur && byRid(cur);
+    if (c && dlg.open && !document.hidden) {
+      const n = rn(c);
+      if (n && (n > (readMap[rk(c)] || 0) || !c.read || c.read.o < n)) { readMap[rk(c)] = n; ls.set('me_chat_read', readMap); q.append('read', c.rid + ':' + n); }
+    }
+    try {
+      const r = await fetch('/api/chat-admin?' + q, { cache: 'no-store' });
+      if (r.status === 401) return;
+      const j = await r.json();
+      if (typeof j.now === 'number') off = j.now - Date.now();
+      chats = Array.isArray(j.chats) ? j.chats : [];
+      if (wantHash) { const w = byRid(wantHash); wantHash = null; if (w) openSheet(w.rid); }
+    } catch (e) {}
+    paintStrip(); paintSheet();
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(pollT);
+    if (document.hidden) return;
+    const any = chats.some(live);
+    if (dlg.open && cur && live(byRid(cur))) pollT = setTimeout(poll, 2500);
+    else if (any) pollT = setTimeout(poll, 6000);
+  }
+  setInterval(() => { if (!document.hidden && chats.some(live)) { paintStrip(); if (dlg.open && cur) { const sub = dlg.querySelector('.sub .clk'), c = byRid(cur); if (sub && c) sub.textContent = live(c) ? fmt(left(c)) : '0:00'; } } }, 1000);
+
+  async function deliver(rid, x) {
+    try {
+      const r = await post({ action: 'send', rid, t: x.t, c: x.c }), j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { x.st = 's'; poll(); return; }
+      x.st = 'f'; if (j.why === 'ended') toast('That chat has ended.');
+    } catch (e) { x.st = 'f'; }
+    paintSheet(true);
+  }
+  function submit() {
+    const ta = $('chr'), c = cur && byRid(cur); if (!c || !live(c)) return;
+    const t = ta.value.trim(); if (!t || [...t].length > MAX) return;
+    const x = { c: cid(), t, at: now(), st: 'p' };
+    (pending[c.rid] = pending[c.rid] || []).push(x);
+    ta.value = ''; count(); grow(); paintSheet(true); deliver(c.rid, x);
+  }
+  const grow = () => { const ta = $('chr'); ta.style.height = 'auto'; ta.style.height = Math.min(96, ta.scrollHeight + 2) + 'px'; };
+  function count() {
+    const ta = $('chr'), n = [...ta.value].length, c = dlg.querySelector('.cnt');
+    dlg.querySelector('.sd').setAttribute('aria-disabled', !ta.value.trim() || n > MAX);
+    c.textContent = n >= 150 ? n + ' / ' + MAX : ''; c.classList.toggle('over', n >= 195);
+  }
+
+  // ---- sheet ----
+  function openSheet(rid, from) {
+    saved = null; cur = rid; endArm = 0; opener = from || document.activeElement;
+    if (!dlg.open) dlg.showModal();
+    $('chr').value = ls.get('me_chat_draft_' + rid, ''); count(); grow();
+    paintSheet(true); $('chdh').focus();
+    if (location.hash !== '#chat-' + rid) history.replaceState(null, '', '#chat-' + rid);
+    poll();
+  }
+  async function openSaved(rid, from) {
+    toast('Loading the saved chat…');
+    try {
+      const r = await fetch('/api/chat-admin?saved=' + rid, { cache: 'no-store' }), j = await r.json();
+      if (!r.ok || !j.saved) { toast("Couldn't load that chat."); return; }
+      cur = null; saved = j.saved; opener = from; toast('');
+      if (!dlg.open) dlg.showModal();
+      paintSheet(true); $('chdh').focus();
+    } catch (e) { toast("Couldn't load that chat."); }
+  }
+  dlg.addEventListener('close', () => { cur = null; saved = null; if (location.hash.startsWith('#chat-')) history.replaceState(null, '', '#inbox'); if (opener && opener.isConnected) opener.focus(); paintStrip(); schedule(); });
+  dlg.addEventListener('click', async e => {
+    if (e.target === dlg || e.target.closest('[data-x]')) { dlg.close(); return; }
+    const q = e.target.closest('[data-q]');
+    if (q) { const ta = $('chr'); ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + QUICK[+q.dataset.q][1]; ta.value = [...ta.value].slice(0, MAX).join(''); count(); grow(); ta.focus(); return; }
+    const rt = e.target.closest('[data-retry]');
+    if (rt && cur) { const x = (pending[cur] || []).find(y => y.c === rt.dataset.retry); if (x) { x.st = 'p'; paintSheet(true); deliver(cur, x); } return; }
+    if (e.target.closest('.endb') && cur) {
+      if (Date.now() > endArm) { endArm = Date.now() + 3000; paintSheet(); setTimeout(paintSheet, 3100); return; }
+      endArm = 0;
+      const r = await post({ action: 'end', rid: cur }).catch(() => null);
+      toast(r && r.ok ? 'Chat ended. A copy is saved with this reader.' : "Couldn't end the chat.");
+      poll();
+    }
+  });
+  $('chr').addEventListener('input', () => {
+    count(); grow(); if (cur) ls.set('me_chat_draft_' + cur, $('chr').value);
+    if (cur && $('chr').value.trim() && Date.now() - lastTyping > 4000) { lastTyping = Date.now(); post({ action: 'typing', rid: cur }).catch(() => {}); }
+  });
+  $('chr').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer: coarse)').matches && !e.isComposing) { e.preventDefault(); submit(); } });
+  dlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); submit(); if (cur) ls.set('me_chat_draft_' + cur, ''); });
+  strip.addEventListener('click', e => { const b = e.target.closest('[data-chat]'); if (b) openSheet(b.dataset.chat, b); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-chatsaved]'); if (b) openSaved(b.dataset.chatsaved, b); });
+  document.addEventListener('change', e => { if (e.target.id === 'chtg' || e.target.matches('.chtg input')) ls.set('me_chat_on', e.target.checked); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); else clearTimeout(pollT); });
+
+  // ---- hooks for the inbox ----
+  window.MeChat = {
+    /** Extra bits in a reader's gift pane: the "also open a chat" switch and the last saved chat. */
+    pane(rid, savedAt) {
+      const on = ls.get('me_chat_on', true), c = byRid(rid);
+      let h = live(c) ? `<button class="ib chsv" type="button" data-chatopen="${esc(rid)}">${CHAT}<span>chat is live · open it</span></button>`
+        : `<label class="chtg"><input type="checkbox" ${on ? 'checked' : ''}> Also open a 10-minute chat with them</label>`;
+      if (savedAt) h += `<button class="ib chsv" type="button" data-chatsaved="${esc(rid)}">${CHAT}<span>read your last chat</span></button>`;
+      return h;
+    },
+    /** Called after a gift was sent. Opens the chat when the switch is on. */
+    async afterGift(rid) {
+      if (!ls.get('me_chat_on', true)) return '';
+      try {
+        const r = await post({ action: 'open', rid }), j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) { await poll(); openSheet(rid); return 'chat'; }
+        if (j.why === 'full') toast('Gift sent. Three chats are already live, so no chat this time.');
+        else toast('Gift sent, but the chat could not open.');
+      } catch (e) { toast('Gift sent, but the chat could not open.'); }
+      return '';
+    },
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-chatopen]'); if (b) openSheet(b.dataset.chatopen, b); });
+
+  // a ping opens /me#chat-<rid>
+  const fromHash = () => { const m = location.hash.match(/^#chat-([a-f0-9]{8})$/); if (m) { wantHash = m[1]; poll(); } };
+  addEventListener('hashchange', fromHash);
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const u = e.data && e.data.url; if (typeof u === 'string' && /^\/me#chat-[a-f0-9]{8}$/.test(u)) { wantHash = u.slice(9); poll(); } });
+  fromHash();
+  poll();
+})();

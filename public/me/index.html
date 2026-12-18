@@ -158,6 +158,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </dialog>
 
 <script src="/stella/thought-day.js"></script>
+<script src="/me/chat.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -218,6 +219,7 @@ function row(it) {
     + `<span class="l2">${esc(nice(it.date))} thought · ${esc(when(it.at))}</span><span class="rt">${it.gift ? GIFT + '<span class="sr">gift sent</span>' : ''}<span class="chev">${CHEV}</span></span></button>`
     + (op ? `<div class="pane" id="${id}"><p>${it.gift ? 'Gift sent ' + esc(when(it.gift)) + '. Send another? It replaces the last one.' : 'Send reader ' + esc(it.rid.slice(0, 3)) + ' a gift. It shows on their thought card next time their page checks.'}</p>`
       + `<div class="gifts" role="group" aria-label="Gifts for reader ${esc(it.rid.slice(0, 3))}">${G.map((g, n) => { const ok = g.ok(th); return `<button class="g" type="button" data-g="${n}" data-k="${esc(it.k)}" aria-disabled="${!ok}">${g.i}<span><b>${g.n}</b><small>${ok ? g.s : g.need}</small></span></button>`; }).join('')}</div>`
+      + (window.MeChat ? MeChat.pane(it.rid, data.chats && data.chats[it.rid]) : '')
       + `<button class="ib" type="button" data-new="${esc(it.k)}">mark as new</button></div>` : '') + '</div>';
 }
 
@@ -256,7 +258,7 @@ async function load() {
   try {
     if (a.status !== 'fulfilled' || !a.value.ok) throw 0;
     const j = await a.value.json();
-    data = { live: !!j.live, readers: Array.isArray(j.readers) ? j.readers : [], gifts: j.gifts || {} };
+    data = { live: !!j.live, readers: Array.isArray(j.readers) ? j.readers : [], gifts: j.gifts || {}, chats: j.chats || {} };
     if (data.live) ls.set('me_cache', { ...data, savedAt: Date.now() });
     stale = '';
   } catch (e) {
@@ -283,6 +285,7 @@ $('list').addEventListener('click', async e => {
       if (!r.ok) { msg('Could not send the gift (' + r.status + ').'); return; }
       data.gifts[x.rid] = j.gift.at; open = null; draw(`[data-k="${CSS.escape(x.k)}"].it`);
       msg('Sent "' + g.n + '" to reader ' + x.rid.slice(0, 3) + '.');
+      if (window.MeChat) MeChat.afterGift(x.rid); // opens the 10-minute chat when its switch is on
     } catch (er) { msg('Could not reach the site.'); }
     return;
   }
