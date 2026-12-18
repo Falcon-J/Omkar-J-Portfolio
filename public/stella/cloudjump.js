@@ -59,7 +59,6 @@ const CSS = `
 .cj [hidden]{display:none!important}
 .cj canvas.cjv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
 .cj canvas.cjv:focus{outline:none}
-.cj canvas.cjc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cj .cjpad{position:absolute;left:0;right:0;bottom:0;display:none;gap:12px;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
 .cj.playing .cjpad{display:flex}
 .cj .cjpad button{flex:1;display:grid;place-items:center;height:72px;border:1px solid var(--line-ctl);border-radius:14px;background:color-mix(in srgb,var(--bg2) 78%,transparent);color:var(--fg);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -124,7 +123,6 @@ const CSS = `
 `;
 const HTML = `
 <canvas class="cjv" aria-hidden="true" tabindex="-1"></canvas>
-<canvas class="cjc" aria-hidden="true"></canvas>
 <div class="cjpad" aria-hidden="true"><button type="button" data-dir="-1" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M15 5v14L6 12z"/></svg></button><button type="button" data-dir="1" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5v14l9-7z"/></svg></button></div>
 <div class="cjhud ui">
   <p class="cjsc" id="cjsc" hidden aria-hidden="true"><b id="cjs">0</b><span><i id="cjm">0 m</i><i><canvas id="cjti" width="7" height="4"></canvas><i id="cjt">0</i></i></span></p>
@@ -157,7 +155,7 @@ function build(){
   if (built) return; built = true;
   const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
   dlg = document.createElement('dialog'); dlg.className = 'cj'; dlg.setAttribute('aria-labelledby', 'cjh'); dlg.innerHTML = HTML; document.body.append(dlg);
-  cv = dlg.querySelector('canvas'); g = cv.getContext('2d'); cc = dlg.querySelector('canvas.cjc'); gc = cc.getContext('2d');
+  cv = dlg.querySelector('canvas'); g = cv.getContext('2d');
   paintTreat($('cjti'));
   $('cjgo').onclick = () => start();
   $('cjagain').onclick = () => start(true);
@@ -197,16 +195,12 @@ function build(){
 
 /* ---------- state ---------- */
 let hadLock = false, S = { phase: 'off' }, keys = { l: 0, r: 0 }, hold = 0, acc = 0, running = false, last = 0, opener = null;
-let cc = null, gc = null, dpr = 1, ks = 1;   // Stella's own layer, at device pixels
 let k = 3, VW = 0, VH = 0, ox = 0, stars = [], far = [], cat = null, fade = 0, fadeTo = 0, onFaded = null;
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 function size(){
   k = innerWidth < 700 ? 2 : 3; VW = Math.ceil(innerWidth / k); VH = Math.ceil(innerHeight / k);
   cv.width = VW; cv.height = VH; g.imageSmoothingEnabled = false; ox = Math.round((VW - FIELD) / 2);
-  // her sheet is drawn on its own layer at a whole number of device pixels per sprite pixel, so it stays crisp at any size
-  dpr = devicePixelRatio || 1; cc.width = Math.round(innerWidth * dpr); cc.height = Math.round(innerHeight * dpr); gc.imageSmoothingEnabled = false;
-  ks = Math.max(1, Math.round(SHEET.unit * k * dpr));
   stars = []; for (let i = 0; i < VW * VH / 600; i++) stars.push([Math.random() * VW | 0, Math.random() * VH | 0, Math.random()]);
   // a slow back layer of big faint clouds, across the whole screen, for depth
   far = []; for (let i = 0; i < Math.max(4, VW / 60 | 0); i++) far.push(cloud(Math.random() * VH * 2, 'far', Math.random() * VW));
@@ -217,16 +211,6 @@ function size(){
    land: front legs straight and planted, hind legs swinging under.  crouch: hips drop, legs bend to absorb and spring.  up: hind legs drive back, front legs reach forward.
    top: all four tucked under, tail curling up.  down: front paws reach for the cloud, tail up for balance.
    Poses follow the usual feline leap breakdown: compressed crouch, full stretch on take-off, tuck at the peak. */
-/* Stella's leap, from the 16-frame sheet (112x88 cells, ground at row 80): stand, crouch, deep crouch, push off,
-   stretch, float, reach, touch down, settle. Paws never fold: the legs reach and gather like a real cat's. */
-const SHEET = { src: '/stella/cloudjump-cat.png', cw: 112, ch: 88, foot: 80, cx: 58, unit: 34 / 100, img: null };
-(() => { const im = new Image(); im.onload = () => { SHEET.img = im; }; im.src = SHEET.src; })();
-function sheetFrame(){
-  if (S.stance) return S.stance > STANCE * .66 ? 11 : S.stance > STANCE * .33 ? 1 : 2;   // touch down, absorb, gather
-  const v = S.vy;
-  if (S.phase === 'ready' && !v) return [0, 0, 0, 13, 14, 15, 0, 12][(S.t * 2 | 0) % 8];
-  return v < -220 ? 3 : v < -150 ? 4 : v < -60 ? 5 : v < 30 ? 6 : v < 110 ? 7 : v < 190 ? 8 : 9;
-}
 function catInfo(){
   if (typeof Cat === 'undefined') return null;
   const tilt = (c, x0, y0, x1, y1) => {          // a sloped boxy body with stripes and a white chest
@@ -273,9 +257,11 @@ function catInfo(){
       near(c, [8, 16], [6, 20], 6, 20); near(c, [20, 17], [23, 22], 23, 22);
       head(c, 19, 5, {}); return c; }
   };
-  const out = {};
-  for (const [n, fn] of Object.entries(F)){
-    const full = document.createElement('canvas'); full.width = FW; full.height = FH; fn().draw(full);
+  const out = {}, page = sprites() && sprites().jump;
+  // the same Stella as the page: her 8-frame jump (crouch, gather, push off, rise, tuck, reach down, touch down, settle)
+  const PAGE = page && page.length === 8 ? { crouch: 1, push: 2, up: 3, top: 4, down: 5, land: 6 } : null;
+  for (const [n, fn] of Object.entries(PAGE || F)){
+    let full; if (PAGE) full = page[fn]; else { full = document.createElement('canvas'); full.width = FW; full.height = FH; fn().draw(full); }
     const d = full.getContext('2d').getImageData(0, 0, FW, FH).data; let y1 = 0, x0 = FW, x1 = 0;
     for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) if (d[(y * FW + x) * 4 + 3]){ y1 = Math.max(y1, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
     out[n] = { img: full, foot: y1 + 1, w: x1 - x0 + 1 };
@@ -395,7 +381,7 @@ const PAL = {
   night: { top: '#07080f', low: '#141726', hiTop: '#04050a', hiLow: '#0c0e1a', W: '#3a3f55', H: '#5b6280', S: '#262a3a', S2: '#1d2030', R: '#2c2f3b', RS: '#1c1e27', F: '#2a2e40', FA: .7, rail: 'rgba(160,170,210,.14)' }
 };
 function draw(){
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, VW, VH); if (gc) gc.clearRect(0, 0, cc.width, cc.height);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, VW, VH);
   if (fade <= 0) return;
   g.globalAlpha = fade;
   const L = light(), P = L ? PAL.day : PAL.night, alt = clamp(S.maxH / 3000, 0, 1);
@@ -455,17 +441,8 @@ function drawTreat(x, y, gold){
 }
 function drawCat(){
   const fy = Math.round(S.y - S.cam);
-  if (SHEET.img){   // the drawn sheet, on Stella's own layer
-    const n = sheetFrame(), sx = (n % 4) * SHEET.cw, sy = (n / 4 | 0) * SHEET.ch, u = k * dpr;
-    gc.globalAlpha = fade;
-    const put = x => { gc.save(); gc.translate(Math.round(x * u), Math.round(fy * u)); gc.scale(S.face, 1);
-      gc.drawImage(SHEET.img, sx, sy, SHEET.cw, SHEET.ch, -SHEET.cx * ks, -SHEET.foot * ks, SHEET.cw * ks, SHEET.ch * ks); gc.restore(); };
-    const x = ox + S.x; put(x);
-    if (S.phase !== 'intro'){ if (S.x < 20) put(x + FIELD); else if (S.x > FIELD - 20) put(x - FIELD); }
-    gc.globalAlpha = 1; return;
-  }
   if (!cat){ g.fillStyle = '#f7922f'; g.fillRect(ox + S.x - 8, fy - 12, 16, 12); return; }
-  const f = S.stance ? (S.stance > STANCE * .5 ? cat.land : cat.crouch) : S.vy < -130 ? cat.up : S.vy < 70 ? cat.top : cat.down;
+  const f = S.stance ? (S.stance > STANCE * .5 ? cat.land : cat.crouch) : S.vy < -200 && cat.push ? cat.push : S.vy < -130 ? cat.up : S.vy < 70 ? cat.top : cat.down;
   const put = x => { g.save(); g.translate(Math.round(x), fy); g.scale(S.face, 1); g.drawImage(f.img, -CX, -f.foot); g.restore(); };
   const x = ox + S.x; put(x);
   if (S.phase !== 'intro'){ if (S.x < 20) put(x + FIELD); else if (S.x > FIELD - 20) put(x - FIELD); }
