@@ -4,6 +4,7 @@ import { checkReaction, pingText, reactionPath, recentTally, type Recent } from 
 
 // A reader reacted to the thought of the day. Saves the reaction for the private /me panel and
 // pings Omkar right away (one notification that sums up the last half hour, see recentTally).
+// Tapping the ping opens that reaction with its gifts in /me, or the new ones when there were several.
 // Stores only the reader's random id, the reaction and the optional reason.
 
 const ACCESS = process.env.CLOUDJUMP_BLOB_ACCESS === "private" ? "private" : "public"; // the site's one Blob store
@@ -35,6 +36,6 @@ export async function POST(req: Request) {
 
   const { keep, tally } = recentTally([...recent, { r: x.r, reason: x.reason, at: now }], now);
   recent = keep;
-  const pinged = pings++ < PINGS_PER_HOUR && (await pingOwner({ ...pingText(tally), tag: "thought", url: "/me#inbox" })) === "sent";
+  const pinged = pings++ < PINGS_PER_HOUR && (await pingOwner({ ...pingText(tally), tag: "thought", url: keep.length === 1 ? `/me#r-${x.date}-${x.rid}` : "/me#new" })) === "sent";
   return Response.json({ ok: true, saved, pinged });
 }

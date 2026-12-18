@@ -29,6 +29,15 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
 .skip{position:absolute;left:-999px;top:8px;background:var(--bg2);padding:8px 12px;border:1px solid var(--line-ctl);z-index:30}.skip:focus{left:8px}
 .frame{container-type:inline-size}
+.vsw{display:inline-flex;border:1px solid var(--line-ctl);border-radius:var(--r);margin:0 0 28px;padding:3px;gap:3px;background:var(--bg2)}
+.vsw button{position:relative;background:none;border:0;border-radius:4px;min-height:40px;padding:0 16px;font:500 14px var(--mono);cursor:pointer;color:var(--mute)}
+.vsw button[aria-selected=true]{background:var(--fg);color:var(--bg)}
+.vsw button:hover:not([aria-selected=true]){color:var(--fg)}
+.phero{margin-bottom:28px}.phero .cap{margin-top:12px}
+.ptiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ptiles .tile .n{font-size:36px}.ptiles .tile .l{margin-top:8px}
+.ptiles .tile{display:flex;flex-direction:column}.ptiles .tile.off .n{color:var(--mute)}
+@container (max-width:700px){.tiles.ptiles .tile:last-child{grid-column:auto}}.ptiles .hint2{font-size:12px;margin-top:2px;opacity:.8}
 /* page */
 .pg{padding:28px 20px 48px;max-width:1040px;margin:0 auto}
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
@@ -131,10 +140,10 @@ section{margin-bottom:56px}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.pri:hover{background:color-mix(in srgb,var(--accent) 78%,var(--fg));border-color:color-mix(in srgb,var(--accent) 78%,var(--fg))}
-.btn::after,.tabs button::after{--cc:var(--accent);content:"";position:absolute;inset:3px;z-index:3;pointer-events:none;opacity:0;transition:opacity .12s;
+.btn::after,.tabs button::after,.vsw button::after{--cc:var(--accent);content:"";position:absolute;inset:3px;z-index:3;pointer-events:none;opacity:0;transition:opacity .12s;
   background:linear-gradient(var(--cc),var(--cc)) 0 0/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 0/2px 6px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 0/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 0/2px 6px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 100%/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 100%/2px 6px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 100%/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 100%/2px 6px no-repeat}
 .btn.pri::after{--cc:var(--accent-ink)}
-.btn:hover::after,.btn:focus-visible::after,.tabs button:hover::after,.tabs button:focus-visible::after{opacity:1}
+.btn:hover::after,.btn:focus-visible::after,.tabs button:hover::after,.tabs button:focus-visible::after,.vsw button:hover::after,.vsw button:focus-visible::after{opacity:1}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .cal{display:grid;grid-template-columns:repeat(7,28px);gap:6px;margin:6px 0 12px}
 .cal span{height:28px;border-radius:3px;border:1px solid var(--line-ctl);display:grid;place-items:center;font-size:11px;color:var(--mute)}
@@ -270,6 +279,8 @@ h1{font:400 63px/1 var(--grid);letter-spacing:0}h2{font:400 36px/1.1 var(--grid)
       <div class="dn-f"><span id="sysline">5 notes</span><span>esc to close</span></div>
     </div></div>
 
+  <div class="vsw" role="tablist" aria-label="Whose numbers"><button role="tab" id="v-all" aria-selected="true" aria-controls="gv">everyone</button><button role="tab" id="v-me" aria-selected="false" aria-controls="pv" tabindex="-1">just you</button></div>
+  <div id="gv" role="tabpanel" aria-labelledby="v-all">
   <div class="hero">
     <div>
       <h1>analytics</h1>
@@ -326,11 +337,6 @@ h1{font:400 63px/1 var(--grid);letter-spacing:0}h2{font:400 36px/1.1 var(--grid)
     </div>
   </section>
 
-  <section aria-labelledby="h-you">
-    <h2 id="h-you">Retention <small class="opt">opt-in</small></h2>
-    <p class="lead">Only if you say yes. One first-party cookie, nothing shared.</p>
-    <div class="you" id="you" aria-live="polite"></div>
-  </section>
 
   <section aria-labelledby="h-lab">
     <h2 id="h-lab">How the counting works</h2>
@@ -351,7 +357,19 @@ h1{font:400 63px/1 var(--grid);letter-spacing:0}h2{font:400 36px/1.1 var(--grid)
       <p class="log" id="log" role="status" aria-live="polite"></p>
     </div>
   </section>
-
+  </div>
+  <div id="pv" role="tabpanel" aria-labelledby="v-me" hidden>
+    <div class="phero">
+      <h1>you</h1>
+      <p class="cap">Your own numbers, read from this browser only. Nothing on this tab is sent anywhere.</p>
+    </div>
+    <div class="tiles ptiles" id="ptiles"></div>
+    <section aria-labelledby="h-you">
+      <h2 id="h-you">Visits and streak <small class="opt">opt-in</small></h2>
+      <p class="lead">Only if you say yes. One first-party cookie on this device, nothing shared.</p>
+      <div class="you" id="you" aria-live="polite"></div>
+    </section>
+  </div>
 </main></div>
 
 <script>
@@ -640,7 +658,7 @@ function who(k){const p=$('#p-who');p.setAttribute('aria-labelledby','t-'+k);
  else{const rows=k==='cty'?D.cty:D.src,mx=rows[0][1];
   p.innerHTML=`<ul class="bars">${rows.map(([n,v])=>`<li><span>${n}</span><span class="tr"><i data-w="${v/mx*100}"></i></span><b>${v}%</b></li>`).join('')}</ul>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>p.querySelectorAll('.tr i').forEach((b,i)=>{b.style.transitionDelay=i*60+'ms';b.style.width=b.dataset.w+'%'})));}}
-const tabs=$$('[role=tab]');
+const tabs=$$('[aria-controls=p-who]');
 tabs.forEach((t,i)=>{t.onclick=()=>pick(i);t.onkeydown=e=>{if(e.key==='ArrowRight'){pick((i+1)%3);e.preventDefault()}if(e.key==='ArrowLeft'){pick((i+2)%3);e.preventDefault()}}});
 function pick(i){tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1});tabs[i].focus({preventScroll:true});who(['dev','cty','src'][i]);}
 
@@ -682,7 +700,7 @@ function you(){const y=$('#you'),me=readMe();if(consent==='yes'&&!me)consent='as
  const yc=y.querySelector('canvas');yc.width=36;yc.height=26;sprite(yc,consent==='yes'?'happy':consent==='no'?'loaf':'sit');}
 $('#you').addEventListener('click',e=>{const b=e.target.closest('[data-set]');if(!b)return;setC(b.dataset.set);$('#you').querySelector('button')?.focus();});
 function setC(c){try{if(c==='yes'){const t=day(Date.now());writeMe({v:1,first:t,last:t,visits:1,streak:1,days:[t],wins:0,all9:0});localStorage.removeItem('stella_me_no')}
- else if(c==='no'){localStorage.setItem('stella_me_no','1')}else if(c==='forget'){writeMe(null);localStorage.removeItem('stella_me_no');c='ask'}}catch(e){}consent=c;you();}
+ else if(c==='no'){localStorage.setItem('stella_me_no','1')}else if(c==='forget'){writeMe(null);localStorage.removeItem('stella_me_no');c='ask'}}catch(e){}consent=c;if(!$('#pv').hidden)mine();else you();}
 
 /* lab */
 const S={A:0,B:0},seen={A:0,B:0};let files=[],seq={A:0,B:0},last=null;
@@ -711,7 +729,28 @@ document.addEventListener('click',e=>{if(!dn.hidden&&!dn.contains(e.target)&&!hb
 /* boot + controls */
 $$('[data-i]').forEach(e=>e.prepend(pxIcon(e.dataset.i,true)));
 let st=0;setInterval(()=>{if(RM)return;st++;const pc=$('#petcat');if(pc&&!petT)sprite(pc,'sit',st);},420);
-function boot(){sprite($('#petcat'),'sit');odo($('#today'),D.today);odo($('#pets'),D.pets);odo($('#games'),D.games);odo($('#views'),D.views);spark();pick(0);tabs[0].blur();fun();goals();pod();ms();you();}
+/* view switch: everyone (global counters) or just you (read from this browser, never sent) */
+const vt=[$('#v-all'),$('#v-me')];
+function view(i,f){vt.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1});$('#gv').hidden=i===1;$('#pv').hidden=i===0;
+ try{history.replaceState(null,'',i?'#you':location.pathname)}catch(e){}if(i)mine();if(f)vt[i].focus();}
+vt.forEach((t,i)=>{t.onclick=()=>view(i);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){view(1-i,true);e.preventDefault()}}});
+const lsj=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},lss=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function mine(){const me=consent==='yes'?readMe():null,t=Date.now(),nd=new Date(),dno=Math.floor(Date.UTC(nd.getFullYear(),nd.getMonth(),nd.getDate())/864e5);
+ const best=+(lss('cj-best')||0),nm=(lss('cj-init')||'').toUpperCase(),rank=nm?D.board.findIndex(([n])=>n===nm)+1:0;
+ const dk=lsj('deck')||{},cards=dk.day===dno&&Array.isArray(dk.got)?dk.got.length:0,st=lsj('deckStreak')||{},ls=st.last===dno||st.last===dno-1?st.n||0:0;
+ const rx=lsj('tod-react'),rxt=rx&&rx.date===day(t)?(rx.r==='agree'?'agreed':'pushed back'):'';
+ const ask='say yes below to count';
+ const T=[
+  ...(me?[[fmt(me.visits||1),'visits'],[(me.streak||1)+'d','day streak'],[fmt(me.wins||0),'games won since yes']]:[['–','visits and streak',1,'say yes below to count']]),
+  [best?fmt(best):'–','cloud jump best',!best,'play it from the games menu'],
+  [rank?'#'+rank:'–',rank?'top 10 as '+esc(nm):'cloud jump top 10',!rank,nm?'not on the board right now':'make the top 10 to show up'],
+  [cards+'/8','cards learned today',!cards,'open the learning deck'],
+  [ls?ls+'d':'–','learning streak',!ls,'learn all 8 cards in a day'],
+  [rxt||'–',"today's thought",!rxt,'react on the home page'],
+ ];
+ $('#ptiles').innerHTML=T.map(([n,l,off,h])=>`<div class="tile${off?' off':''}"><span class="n">${n}</span><span class="l">${l}</span>${off&&h?`<span class="l hint2">${h}</span>`:''}</div>`).join('');
+ you();}
+function boot(){sprite($('#petcat'),'sit');odo($('#today'),D.today);odo($('#pets'),D.pets);odo($('#games'),D.games);odo($('#views'),D.views);spark();pick(0);tabs[0].blur();fun();goals();pod();ms();you();if(location.hash==='#you')view(1);}
 addEventListener('storage',e=>{if(e.key==='theme'){document.documentElement.dataset.theme=e.newValue||'dark';you()}});
 load().then(boot);
 }
