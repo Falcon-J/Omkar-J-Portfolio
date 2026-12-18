@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CHAT_MS, MAX_LEN, MAX_OPEN, MAX_READER_MSGS, cleanText, endChat, openChat, openRids, ownerSeenRecently, markSeen, pingFor, read, send, takeTranscript } from "../lib/chat.ts";
+import { CHAT_MS, MAX_LEN, MAX_OPEN, MAX_READER_MSGS, TYPING_MS, cleanText, endChat, markRead, markSeen, openChat, openRids, ownerSeenRecently, pingFor, read, send, setTyping, takeTranscript } from "../lib/chat.ts";
 
 const mem = () => { const m = new Map(); return { m, get: async k => (m.has(k) ? structuredClone(m.get(k)) : null), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async k => { m.delete(k); } }; };
 const A = "a1b2c3d4", B = "b2c3d4e5";
@@ -100,4 +100,52 @@ test("the ping names the reader, keeps the text short and points at the chat", (
   assert.equal([...p.body].length, 90);
   assert.equal(p.url, "/me#chat-a1b2c3d4");
   assert.equal(p.tag, "chat-a1b2c3d4");
+});
+
+test("each side numbers its own messages 1, 2, 3…", async () => {
+  const s = mem();
+  await openChat(s, A, 0);
+  await send(s, "v", A, "a", 10); await send(s, "o", A, "b", 11); await send(s, "v", A, "c", 3000);
+  assert.deepEqual((await read(s, A, 3001)).lines.map(l => l.w + l.n), ["v1", "o1", "v2"]);
+});
+
+test("a retried send with the same client id is stored once, and skips the 2 s gap", async () => {
+  const s = mem();
+  await openChat(s, A, 0);
+  const a = await send(s, "v", A, "hi", 10, "abc123");
+  const b = await send(s, "v", A, "hi", 20, "abc123");
+  assert.deepEqual(a, b);
+  assert.equal((await read(s, A, 30)).lines.length, 1);
+  assert.equal((await send(s, "v", A, "x", 30, "bad id!")).ok, false); // a junk id is ignored, then the gap applies
+});
+
+test("read marks only move forward", async () => {
+  const s = mem();
+  await openChat(s, A, 0);
+  await markRead(s, "o", A, 3, 1); await markRead(s, "o", A, 2, 2); await markRead(s, "v", A, 1, 3);
+  for (const bad of [0, -1, 1.5, "3", 999]) await markRead(s, "v", A, bad, 4);
+  assert.deepEqual((await read(s, A, 5)).read, { o: 3, v: 1 });
+  await markRead(s, "v", B, 2, 5); // no chat, nothing written
+  assert.equal(s.m.size, [...s.m.keys()].filter(k => !k.includes(B)).length);
+});
+
+test("typing fades after 6 s, ends when the message is sent, and Omkar's only shows while he's here", async () => {
+  const s = mem(), t = 100_000;
+  await openChat(s, A, t);
+  await setTyping(s, "v", A, t);
+  assert.equal((await read(s, A, t + 1)).typing.v, true);
+  assert.equal((await read(s, A, t + TYPING_MS)).typing.v, false);
+  await setTyping(s, "v", A, t + 7000); await send(s, "v", A, "done", t + 7100);
+  assert.equal((await read(s, A, t + 7200)).typing.v, false);
+  await setTyping(s, "o", A, t + 8000);
+  assert.equal((await read(s, A, t + 8001)).typing.o, false); // his app isn't watching: not "here"
+  await markSeen(s, A, t + 8000);
+  const v = await read(s, A, t + 8002);
+  assert.equal(v.here, true); assert.equal(v.typing.o, true);
+});
+
+test("the saved transcript keeps who, what and when only", async () => {
+  const s = mem();
+  await openChat(s, A, 0); await send(s, "v", A, "hi", 1, "abc123"); await endChat(s, A, 2);
+  assert.deepEqual(JSON.parse((await takeTranscript(s, A, 3)).body).lines, [{ w: "v", t: "hi", at: 1 }]);
 });
