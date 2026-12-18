@@ -1877,7 +1877,8 @@ function refit(){
   st.x = p.x; st.y = p.y;
 }
 addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(refit, 160); });
-window.__stellaRefit = refit;   // something in the page grew or shrank: keep her on her perch
+window.__stellaRefit = refit;
+window.__stellaAsleep = () => sleeping;   // something in the page grew or shrank: keep her on her perch
 /* hovering a project card: she hops onto it */
 $$('.proj').forEach(c => ['mouseenter', 'focusin'].forEach(ev => c.addEventListener(ev, () => {
   if (cur !== 'projects' || feeding) return;
@@ -2432,7 +2433,19 @@ cv.addEventListener('click', () => {
   job(async ok => { setAnim('happy'); say('purrr'); hearts(); await sleep(1500); settleDown(ok); });
 });
 // thought of the day: 'surprise me' and Stella's thanks ask her for a little happy moment
-window.__stellaTrick = (msg = 'mrrp!') => { if (sleeping) return false; if (cur === 'contact' && !st.move) refit(); job(async ok => { setAnim('happy'); say(msg, 1800); hearts(5); await sleep(1800); settleDown(ok); }); return true; };
+// a real little dance: two hops on the spot, turning round at the top of each, then she sits pleased with herself
+window.__stellaTrick = (msg = 'mrrp!', wait = 0) => {
+  if (sleeping) return false;
+  setTimeout(() => job(async ok => {
+    if (!REDUCED && !st.move) for (let i = 0; i < 2 && ok(); i++){
+      const x = st.x, y = st.y;
+      await hop(async () => { const turn = setTimeout(() => { st.face = -st.face; }, 170); await moveP({ type: 'jump', x0: x, y0: y, x1: x, y1: y, h: 26, dur: 360 }); clearTimeout(turn); });
+    }
+    if (!ok()) return;
+    setAnim('happy'); say(msg, 1800); hearts(5); await sleep(1800); settleDown(ok);
+  }), wait);
+  return true;
+};
 // phones have no hover, so tell them once that she can be tapped
 if (matchMedia('(hover: none)').matches) setTimeout(() => { if (!tapped && !sleeping && !st.move && cur !== 'contact') say('psst. tap me', 2200); }, 9000);
 
@@ -3546,7 +3559,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     const old = all.filter(x => t && x.date < t.date && x.text);
     const opts = [];
     if (window.__stellaTrick) opts.push(() => {
-      if (!window.__stellaTrick('ta-da!')) return 'Stella is asleep. Wake her with a tap and ask again.';
+      if (window.__stellaAsleep && window.__stellaAsleep()) return 'Stella is asleep. Wake her with a tap and ask again.';
       showCat = true; return 'Stella just did a happy little spin for you, down on her patio.';
     });
     if (old.length) opts.push(() => { const o = old[Math.floor(Math.random() * old.length)]; return 'From the archive, ' + nice(o.date) + ': "' + o.text + '"'; });
@@ -3559,7 +3572,9 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     if (!wasOpen && window.__stellaRefit) window.__stellaRefit();   // the strip pushed her patio down a little
     if (showCat) { // bring her patio into view if it's below the fold, so the spin is actually seen
       const pt = document.getElementById('patio'), r = pt && pt.getBoundingClientRect();
-      if (r && r.bottom > innerHeight && window.__glide) window.__glide(Math.min(r.bottom - innerHeight + 12, r.top - 72));
+      const dy = r && r.bottom > innerHeight ? Math.min(r.bottom - innerHeight + 12, r.top - 72) : 0;
+      if (dy > 0 && window.__glide) window.__glide(dy);
+      window.__stellaTrick('ta-da!', dy > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 420 : 0);   // start once the page has stopped moving
     }
   };
   $('tsp').addEventListener('click', () => {
