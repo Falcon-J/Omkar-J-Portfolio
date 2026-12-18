@@ -14,6 +14,7 @@ const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = matchMedia('(pointer:coarse)').matches;
 const FIELD = 180, GRAV = 520, BOUNCE = 252, SPEED = 150;
 const STEP = 1 / 120;   // physics always ticks at 120 Hz, so every jump is the same height on any screen or frame rate
+const STANCE = .12;     // paws stay on the cloud this long: touch down, absorb, spring
 const CX = 16;          // Stella's body centre in her frames; she is about 34 units wide, close to a cloud (38-52)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -207,7 +208,7 @@ function size(){
 // Stella: measure the jump frame once so the bounce lands on her paws, not her canvas box
 /* Stella's jump cycle, page-sized (36x26) and drawn 1:1 so her pixels stay square, with the page's own face.
    Four legs in every frame: near legs in the main orange, far legs a shade darker.
-   crouch: everything folded, ready to spring (also the landing).  up: hind legs drive back, front legs reach forward.
+   land: front legs straight and planted, hind legs swinging under.  crouch: hips drop, legs bend to absorb and spring.  up: hind legs drive back, front legs reach forward.
    top: all four tucked under, tail curling up.  down: front paws reach for the cloud, tail up for balance.
    Poses follow the usual feline leap breakdown: compressed crouch, full stretch on take-off, tuck at the peak. */
 function catInfo(){
@@ -219,14 +220,24 @@ function catInfo(){
   };
   const near = (c, a, b, px, py) => { c.line(a[0], a[1], b[0], b[1], 2, 'K'); c.rect(px, py, 2, 2, 'W'); };
   const far  = (c, a, b, px, py) => { c.line(a[0], a[1], b[0], b[1], 2, 'D'); c.rect(px, py, 2, 2, 'G'); };
+  const near2 = (c, a, k, b) => { c.line(a[0], a[1], k[0], k[1], 2, 'K'); c.line(k[0], k[1], b[0], b[1], 2, 'K'); c.rect(b[0] - 1, b[1], 3, 1, 'W'); };
+  const far2  = (c, a, k, b) => { c.line(a[0], a[1], k[0], k[1], 2, 'D'); c.line(k[0], k[1], b[0], b[1], 2, 'D'); c.rect(b[0] - 1, b[1], 3, 1, 'G'); };
   const F = {
     // gather: everything folded, head up at the target
+    // absorb: hips drop, hind legs fold at the hock, front elbows bend; head stays level
     crouch(){ const c = new Cat();
-      far(c, [12, 19], [14, 22], 14, 22); far(c, [24, 19], [25, 22], 25, 22);
-      tail(c, [[7, 17], [4, 19], [2, 21], [1, 23]]);
+      far2(c, [12, 18], [15, 21], [13, 24]); far2(c, [24, 18], [23, 21], [25, 24]);
+      tail(c, [[7, 16], [4, 18], [2, 20], [1, 22]]);
       body(c, 5, 13, 21, 8);
-      near(c, [8, 19], [10, 22], 10, 22); near(c, [20, 19], [21, 22], 21, 22);
+      near2(c, [8, 18], [11, 21], [9, 24]); near2(c, [21, 18], [20, 21], [22, 24]);
       head(c, 19, 4, {}); return c; },
+    // touch-down: front legs straight and planted, hind legs swinging forward to land under the hips
+    land(){ const c = new Cat();
+      far2(c, [11, 16], [14, 20], [14, 23]); far(c, [23, 17], [24, 23], 24, 23);
+      tail(c, [[8, 12], [5, 10], [4, 7], [5, 4]]);
+      tilt(c, 8, 13, 19, 16);
+      near2(c, [8, 16], [11, 20], [11, 23]); near(c, [20, 17], [21, 23], 21, 23);
+      head(c, 19, 6, {}); return c; },
     up(){ const c = new Cat();
       far(c, [11, 19], [6, 23], 5, 23); far(c, [21, 15], [28, 18], 28, 18);
       tail(c, [[9, 16], [5, 16], [2, 15], [1, 13]]);
@@ -246,9 +257,11 @@ function catInfo(){
       near(c, [8, 16], [6, 20], 6, 20); near(c, [20, 17], [23, 22], 23, 22);
       head(c, 19, 5, {}); return c; }
   };
-  const out = {};
-  for (const [n, fn] of Object.entries(F)){
-    const full = document.createElement('canvas'); full.width = FW; full.height = FH; fn().draw(full);
+  const out = {}, page = sprites() && sprites().jump;
+  // the same Stella as the page: her 8-frame jump (crouch, gather, push off, rise, tuck, reach down, touch down, settle)
+  const PAGE = page && page.length === 8 ? { crouch: 1, push: 2, up: 3, top: 4, down: 5, land: 6 } : null;
+  for (const [n, fn] of Object.entries(PAGE || F)){
+    let full; if (PAGE) full = page[fn]; else { full = document.createElement('canvas'); full.width = FW; full.height = FH; fn().draw(full); }
     const d = full.getContext('2d').getImageData(0, 0, FW, FH).data; let y1 = 0, x0 = FW, x1 = 0;
     for (let y = 0; y < FH; y++) for (let x = 0; x < FW; x++) if (d[(y * FW + x) * 4 + 3]){ y1 = Math.max(y1, y); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
     out[n] = { img: full, foot: y1 + 1, w: x1 - x0 + 1 };
@@ -293,7 +306,7 @@ function burst(x, y, n, cols, sp, up){
 
 /* ---------- loop ---------- */
 function bounceOn(c){
-  S.y = c.y; S.vy = -BOUNCE; S.land = .1; c.sq = 1;
+  S.y = c.y; S.vy = 0; S.on = c; S.stance = STANCE; c.sq = 1;
   const P = light() ? PAL.day : PAL.night;
   burst(S.x, c.y, 4, [c.kind === 'rain' ? P.R : P.W], 26, true);
   if (c.kind === 'rain'){ c.gone = .001; burst(c.x + c.w / 2, c.y - 3, 10, [P.R, P.RS], 40); }
@@ -306,11 +319,15 @@ function step(dt){
   S.vx += (want - S.vx) * Math.min(1, dt * 20);
   if (Math.abs(S.vx) > 8) S.face = S.vx > 0 ? 1 : -1;
   S.x = ((S.x + S.vx * dt) % FIELD + FIELD) % FIELD;
-  const py = S.y; S.vy += GRAV * dt; S.y += S.vy * dt;
+  const py = S.y;
+  if (S.stance > 0){   // paws on the cloud: ride it, then spring
+    if (S.on){ S.x = ((S.x + S.on.vx * dt) % FIELD + FIELD) % FIELD; S.y = S.on.y; }
+    S.stance -= dt; if (S.stance <= 0){ S.stance = 0; S.vy = -BOUNCE; S.on = null; }
+  } else { S.vy += GRAV * dt; S.y += S.vy * dt; }
   for (const c of S.clouds){
     if (c.vx){ c.x += c.vx * dt; if (c.x < 0 || c.x + c.w > FIELD){ c.vx *= -1; c.x = clamp(c.x, 0, FIELD - c.w); } }
     if (c.gone) c.gone += dt * 3.5;
-    if (S.vy > 0 && !c.gone && py <= c.y + 1 && S.y >= c.y){
+    if (!S.stance && S.vy > 0 && !c.gone && py <= c.y + 1 && S.y >= c.y){
       const dx = Math.abs(((S.x - (c.x + c.w / 2)) + FIELD * 1.5) % FIELD - FIELD / 2);
       if (dx < c.w / 2 + 5) bounceOn(c);
     }
@@ -346,9 +363,9 @@ function frame(now){
   else if (S.phase === 'intro'){
     const it = S.intro, t = clamp((now - it.t0) / it.dur, 0, 1), e = ease(t);
     S.x = lerp(it.x0, it.x1, e); S.y = lerp(it.y0, it.y1, t) - it.h * 4 * t * (1 - t); S.face = it.x1 >= it.x0 ? 1 : -1;
-    if (t >= 1){ S.phase = 'ready'; bounceOn(S.clouds[0]); S.vy = -BOUNCE * .55; dlg.classList.add('in'); }
+    if (t >= 1){ S.phase = 'ready'; bounceOn(S.clouds[0]); dlg.classList.add('in'); }
   } else if (S.phase === 'ready'){ // idle hop on the first cloud
-    S.t += dt; S.vy += GRAV * dt; S.y += S.vy * dt; if (S.y >= S.y0){ S.y = S.y0; S.vy = -BOUNCE * .55; S.land = .1; S.clouds[0].sq = 1; }
+    S.t += dt; if (S.stance > 0){ S.stance -= dt; if (S.stance <= 0){ S.stance = 0; S.vy = -BOUNCE * .55; } } else { S.vy += GRAV * dt; S.y += S.vy * dt; if (S.y >= S.y0){ S.y = S.y0; S.vy = 0; S.stance = STANCE; S.clouds[0].sq = 1; } }
   } else if (S.phase === 'falling'){
     S.t += dt; S.vy = Math.min(S.vy + GRAV * dt, 260); S.y += S.vy * dt;
     if (S.y > S.cam + VH + 60){ S.phase = 'over'; showOver(); }
@@ -425,7 +442,7 @@ function drawTreat(x, y, gold){
 function drawCat(){
   const fy = Math.round(S.y - S.cam);
   if (!cat){ g.fillStyle = '#f7922f'; g.fillRect(ox + S.x - 8, fy - 12, 16, 12); return; }
-  const f = S.land || S.phase === 'ready' && S.vy > 60 ? cat.crouch : S.vy < -130 ? cat.up : S.vy < 70 ? cat.top : cat.down;
+  const f = S.stance ? (S.stance > STANCE * .5 ? cat.land : cat.crouch) : S.vy < -200 && cat.push ? cat.push : S.vy < -130 ? cat.up : S.vy < 70 ? cat.top : cat.down;
   const put = x => { g.save(); g.translate(Math.round(x), fy); g.scale(S.face, 1); g.drawImage(f.img, -CX, -f.foot); g.restore(); };
   const x = ox + S.x; put(x);
   if (S.phase !== 'intro'){ if (S.x < 20) put(x + FIELD); else if (S.x > FIELD - 20) put(x - FIELD); }
@@ -471,7 +488,7 @@ function open(from){
 function start(quick){
   if (S.phase === 'intro') return;
   if (quick){ size(); reset(); }
-  S.phase = 'play'; acc = 0; S.vy = -BOUNCE; S.land = .1; S.clouds[0].sq = 1; dlg.classList.add('in');
+  S.phase = 'play'; acc = 0; S.stance = 0; S.vy = -BOUNCE; S.clouds[0].sq = 1; dlg.classList.add('in');
   show(null); lastHud = ''; hud(); cv.focus({ preventScroll: true });
   live('Go. Steer Stella up the clouds.');
 }
