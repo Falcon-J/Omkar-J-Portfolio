@@ -96,6 +96,10 @@ section{margin-bottom:56px}
 .fun .bar{height:22px;display:block;border-radius:3px;background:color-mix(in srgb,var(--fg) 30%,transparent);border:1px solid var(--line-ctl);width:0;white-space:nowrap;overflow:hidden;transition:width .9s var(--out)}
 .fun li:last-child .bar{background:color-mix(in srgb,var(--accent) 22%,transparent);border-color:var(--accent)}
 .fun b{font:600 18px var(--pix);text-align:right;font-variant-numeric:tabular-nums}
+.gh{font:400 27px/1.1 var(--grid);margin:28px 0 4px}
+.gl li{grid-template-columns:6.5em minmax(0,1fr) 4.5em}
+.gl b{color:var(--fg)}.gl b small{display:block;font-size:11.5px;color:var(--mute);font-weight:400}
+.bars.gl li:first-child .tr i{background:var(--fg)}
 .fun .drop{grid-column:1/-1;font-size:11.5px;color:var(--mute);margin-bottom:6px}
 
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;max-width:420px;min-height:220px}
@@ -259,7 +263,7 @@ h1{font:400 63px/1 var(--grid);letter-spacing:0}h2{font:400 36px/1.1 var(--grid)
 <li><b>CRDTs over a database.</b> No new service. Instances never coordinate; merge is max per slot, so any order and any retry give the same answer.</li>
 <li><b>HyperLogLog over exact uniques.</b> 4 KB of registers instead of a visitor list. ±1.6% error is the price, and no IP is ever stored.</li>
 <li><b>Daily compaction.</b> The free plan's cron runs once a day and Blob allows 2,000 writes a month, so segments batch for 15 min and merge nightly. A breaker stops writes at 900.</li></ol></div></details><details name="dn" style="--i:2"><summary><span class="k">03</span>What this site collects</summary><div class="in"><table class="dtab"><tbody>
-      <tr><td>Without asking</td><td>Device type, OS, browser, country, the site that linked here, time on page, whether you reached the projects, cards opened, games won and pets. Only totals per day are kept, never anything per person.</td></tr>
+      <tr><td>Without asking</td><td>Device type, OS, browser, country, the site that linked here (or the link's ?ref tag), time on page, whether you reached the projects, cards opened, whether you opened the resume, an email link or a profile, games won and pets. Only totals per day are kept, never anything per person.</td></tr>
       <tr><td>Only with your yes</td><td>One first-party cookie on your device with your visit count, streak and games won. The server never reads it.</td></tr>
       <tr><td>Never</td><td>IP address, exact location, fingerprinting, ads or sharing with anyone.</td></tr>
     </tbody></table></div></details><details name="dn" style="--i:3"><summary><span class="k">04</span>Why the numbers lag</summary><div class="in">Compaction runs once a day (the free plan's cron limit). Each instance also adds its own unflushed counts when it answers, so today's numbers move sooner, and instances flush every 15 minutes.</div></details><details name="dn" style="--i:4"><summary><span class="k">05</span>The code</summary><div class="in">HyperLogLog and G-Counter CRDTs in <a href="https://github.com/Falcon-J/Omkar-J-Portfolio/tree/main/lib/analytics" target="_blank" rel="noopener">lib/analytics</a>, with tests in scripts/analytics.test.mjs.</div></details></div>
@@ -297,8 +301,11 @@ h1{font:400 63px/1 var(--grid);letter-spacing:0}h2{font:400 36px/1.1 var(--grid)
       </div>
       <div>
         <h2>Funnel</h2>
-        <p class="lead">Visit to goal, last 30 days · <b id="conv">–</b> overall conversion.</p>
+        <p class="lead">Visit to reaching out, last 30 days · <b id="conv">–</b> of visits reached out.</p>
         <ol class="fun" id="fun"></ol>
+        <h3 class="gh">goals</h3>
+        <p class="lead">Visits that opened each, with the share of all visits.</p>
+        <ul class="bars gl" id="goals"></ul>
       </div>
     </div>
   </section>
@@ -312,8 +319,8 @@ h1{font:400 63px/1 var(--grid);letter-spacing:0}h2{font:400 36px/1.1 var(--grid)
         <ol class="rest" id="rest"></ol>
       </div>
       <div>
-        <h2>Goals</h2>
-        <p class="lead">Shared goals, unlocked by all visitors together.</p>
+        <h2>Milestones</h2>
+        <p class="lead">Shared milestones, unlocked by all visitors together.</p>
         <div class="ms" id="ms"></div>
       </div>
     </div>
@@ -565,9 +572,9 @@ const PAWB=['..XX.XX..','..XX.XX..','XX.....XX','XX.XXX.XX','..XXXXX..','.XXXXXX
 const sprite=(c,a,f=0)=>{const g=c.getContext('2d');g.clearRect(0,0,36,26);const fr=SPRITES[a];g.drawImage(fr[f%fr.length],0,0)};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const D={today:0,pets:0,games:0,views:0,dur:0,days:Array(30).fill(0),dev:[],cty:[],src:[],fun:[],board:[],ms:[],live:false,sys:null};
+const D={goals:[],today:0,pets:0,games:0,views:0,dur:0,days:Array(30).fill(0),dev:[],cty:[],src:[],fun:[],board:[],ms:[],live:false,sys:null};
 const pct=rows=>{const t=rows.reduce((a,r)=>a+r[1],0);if(!t)return[];const o=rows.map(([k,v])=>[k,Math.round(v/t*100)]);o[0][1]+=100-o.reduce((a,r)=>a+r[1],0);return o.filter(r=>r[1]>0)};
-const NAMES={linkedin:'LinkedIn',github:'GitHub',google:'Google',bing:'Bing',duckduckgo:'DuckDuckGo',x:'X',reddit:'Reddit',hackernews:'Hacker News',instagram:'Instagram'};
+const NAMES={resume:'Resume link','qr code':'QR code',email:'Email link','tagged link':'other tagged link',linkedin:'LinkedIn',github:'GitHub',google:'Google',bing:'Bing',duckduckgo:'DuckDuckGo',x:'X',reddit:'Reddit',hackernews:'Hacker News',instagram:'Instagram'};
 let RN=null;try{RN=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
 async function load(){
  const j=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
@@ -575,7 +582,8 @@ async function load(){
  if(a){const l=a.last30||{};D.live=!!a.live;D.today=a.today?.visitors||0;D.pets=l.pets||0;D.games=l.games||0;D.views=l.views||0;D.dur=l.views?(l.dur||0)/l.views:0;
   if(Array.isArray(l.series)&&l.series.length)D.days=l.series;
   D.dev=pct(l.devices||[]);D.cty=pct(l.countries||[]).map(([k,v])=>[k==='other'?'other':(RN?.of(k)||k),v]);D.src=pct(l.sources||[]).map(([k,v])=>[NAMES[k]||k,v]);
-  const f=l.funnel||{};D.fun=[['visit',f.visits||0],['scrolled to projects',f.projects||0],['opened a project',f.open||0],['won a game',f.game||0],['completed all 9 (goal)',f.all9||0]];
+  const f=l.funnel||{},g=l.goals||{};D.fun=[['visit',f.visits||0],['scrolled to projects',f.projects||0],['opened a project',f.open||0],['reached out (goal)',f.contact||0]];
+  D.goals=[['resume',g.resume||0],['email',g.email||0],['profiles',g.profile||0],['code repos',g.code||0]];
   const r=a.retained||{};D.ms=[['10,000 pets for Stella',r.pets||0,10000,''],['1,000 games won',r.games||0,1000,''],['100 people finish all 9',r.all9||0,100,'']];
   D.sys=a.system||null;}
  if(c&&Array.isArray(c.board))D.board=c.board.map(x=>[x.n,x.s]);
@@ -583,7 +591,7 @@ async function load(){
  $('#cap').innerHTML=`unique visitors today${ch===null?'':`, <b>${ch>=0?'+':''}${ch}%</b> vs yesterday`} · HyperLogLog estimate, ±1.6%`;
  $('#today').setAttribute('aria-label',fmt(D.today)+' unique visitors today');
  const ds=Math.round(D.dur);$('#dur').textContent=D.views?(ds>=60?Math.floor(ds/60)+'m '+(ds%60)+'s':ds+'s'):'–';
- $('#conv').textContent=D.fun[0]&&D.fun[0][1]?(D.fun[4][1]/D.fun[0][1]*100).toFixed(1)+'%':'–';
+ $('#conv').textContent=D.fun[0]&&D.fun[0][1]?(D.fun[3][1]/D.fun[0][1]*100).toFixed(1)+'%':'–';
  if(!D.live){$('#live').innerHTML='<i style="background:var(--mute);animation:none"></i>not connected yet';}
  if(D.sys){const t=D.sys.snapshotAt?new Date(D.sys.snapshotAt).toLocaleString('en',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'not yet';
   $('#sysline').textContent=`writes ${D.sys.writesThisMonth}/${D.sys.writeLimit} this month · last compaction ${t}`;}
@@ -636,8 +644,13 @@ const tabs=$$('[role=tab]');
 tabs.forEach((t,i)=>{t.onclick=()=>pick(i);t.onkeydown=e=>{if(e.key==='ArrowRight'){pick((i+1)%3);e.preventDefault()}if(e.key==='ArrowLeft'){pick((i+2)%3);e.preventDefault()}}});
 function pick(i){tabs.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1});tabs[i].focus({preventScroll:true});who(['dev','cty','src'][i]);}
 
-/* funnel */
-function fun(){if(!D.fun.length||!D.fun[0][1]){$('#fun').innerHTML='<li class="empty">No visits counted yet.</li>';return}const mx=D.fun[0][1];$('#fun').innerHTML=D.fun.map(([n,v],i)=>`<li><span class="nm">${n}</span><span class="bar" data-w="${Math.max(v/mx*100,3)}"></span><b>${fmt(v)}</b>${i<D.fun.length-1?`<span class="drop">${Math.round(D.fun[i+1][1]/v*100)}% converted</span>`:''}</li>`).join('');
+/* funnel + goals */
+const pc=(v,t)=>{const x=v/t*100;return (x>0&&x<1?x.toFixed(1):Math.round(x))+'%'};
+function goals(){const t=D.fun[0]?.[1]||0,el=$('#goals');if(!t){el.innerHTML='';return}const mx=Math.max(1,...D.goals.map(g=>g[1]));
+ el.innerHTML=D.goals.map(([n,v])=>`<li><span>${n}</span><span class="tr"><i data-w="${v?Math.max(v/mx*100,3):0}"></i></span><b>${fmt(v)}<small>${pc(v,t)}</small></b></li>`).join('');
+ el.setAttribute('aria-label','Goals, last 30 days: '+D.goals.map(([n,v])=>`${n} ${v} (${pc(v,t)} of visits)`).join(', '));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.tr i').forEach((b,i)=>{b.style.transitionDelay=(500+i*80)+'ms';b.style.width=b.dataset.w+'%'})));}
+function fun(){if(!D.fun.length||!D.fun[0][1]){$('#fun').innerHTML='<li class="empty">No visits counted yet.</li>';return}const mx=D.fun[0][1];$('#fun').innerHTML=D.fun.map(([n,v],i)=>`<li><span class="nm">${n}</span><span class="bar" data-w="${Math.max(v/mx*100,3)}"></span><b>${fmt(v)}</b>${i?`<span class="drop">${pc(v,mx)} of visits</span>`:''}</li>`).join('');
  requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#fun .bar').forEach((b,i)=>{b.style.transitionDelay=i*120+'ms';b.style.width=b.dataset.w+'%'})));}
 
 /* podium */
@@ -698,7 +711,7 @@ document.addEventListener('click',e=>{if(!dn.hidden&&!dn.contains(e.target)&&!hb
 /* boot + controls */
 $$('[data-i]').forEach(e=>e.prepend(pxIcon(e.dataset.i,true)));
 let st=0;setInterval(()=>{if(RM)return;st++;const pc=$('#petcat');if(pc&&!petT)sprite(pc,'sit',st);},420);
-function boot(){sprite($('#petcat'),'sit');odo($('#today'),D.today);odo($('#pets'),D.pets);odo($('#games'),D.games);odo($('#views'),D.views);spark();pick(0);tabs[0].blur();fun();pod();ms();you();}
+function boot(){sprite($('#petcat'),'sit');odo($('#today'),D.today);odo($('#pets'),D.pets);odo($('#games'),D.games);odo($('#views'),D.views);spark();pick(0);tabs[0].blur();fun();goals();pod();ms();you();}
 addEventListener('storage',e=>{if(e.key==='theme'){document.documentElement.dataset.theme=e.newValue||'dark';you()}});
 load().then(boot);
 }

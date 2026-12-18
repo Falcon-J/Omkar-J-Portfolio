@@ -9,12 +9,22 @@
    unless the visitor opted in on /analytics: then the stella_me cookie keeps their own streak and wins (never sent). */
 (()=>{const E=()=>({views:0,pets:0,games:0,opens:{},f:[]});let q=E(),n=1,shown=Date.now();q.views=1;const seen=new Set();
 try{const r=document.referrer&&new URL(document.referrer);if(r&&r.host!==location.host)q.ref=r.hostname;}catch(e){}
+/* link tags: ?ref=resume or ?utm_source=linkedin on links Omkar shares (apps like LinkedIn hide the referrer). Read once, then dropped from the address bar so a copied link doesn't carry it */
+try{const u=new URL(location.href),t=(u.searchParams.get('ref')||u.searchParams.get('utm_source')||'').toLowerCase().slice(0,24);if(t){q.tag=t;['ref','utm_source','utm_medium','utm_campaign'].forEach(k=>u.searchParams.delete(k));history.replaceState(history.state,'',u.pathname+u.search+u.hash);}}catch(e){}
 const me=f=>{try{const m=document.cookie.match(/(?:^|; )stella_me=([^;]*)/);if(!m)return;const c=JSON.parse(decodeURIComponent(m[1]));f(c);document.cookie='stella_me='+encodeURIComponent(JSON.stringify(c))+';path=/;max-age=31536000;samesite=lax'+(location.protocol==='https:'?';secure':'');}catch(e){}};
 const day=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 me(c=>{const t=day(Date.now());if(c.last===t)return;c.streak=c.last===day(Date.now()-864e5)?(c.streak||0)+1:1;c.visits=(c.visits||0)+1;c.last=t;c.days=[...(c.days||[]),t].slice(-14);});
 const step=s=>{if(seen.has(s))return;seen.add(s);q.f.push(s);n++;};
 window.__track=(k,id)=>{if(k==='open'){if(id)q.opens[id]=(q.opens[id]||0)+1;step('open');}else if(k==='all9'){step('all9');me(c=>{c.all9=(c.all9||0)+1});return;}else{q[k]=(q[k]||0)+1;if(k==='games'){step('game');me(c=>{c.wins=(c.wins||0)+1});}}n++;};
 const send=()=>{const d=shown?Math.round((Date.now()-shown)/1000):0;shown=0;if(!n&&!d)return;q.dur=d;if(navigator.sendBeacon)try{navigator.sendBeacon('/api/analytics',new Blob([JSON.stringify(q)],{type:'text/plain'}));}catch(e){}q=E();n=0;};
+/* goals: the visitor opened the resume, emailed or copied the email, opened a profile, or opened code. Once per page view each; any of the first three also counts as "contact" */
+document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('a[href],[data-copy]');if(!el)return;let g='';
+ if(el.hasAttribute('data-copy')||/^mailto:/i.test(el.getAttribute('href')||''))g='email';
+ else{let u;try{u=new URL(el.href);}catch(x){return;}const h=u.hostname.replace(/^www\./,''),seg=u.pathname.split('/').filter(Boolean);
+  if(h==='drive.google.com'||/resume|cv/i.test(u.pathname))g='resume';
+  else if(h==='linkedin.com'||h==='x.com'||h==='twitter.com'||(h==='github.com'&&seg.length===1))g='profile';
+  else if(h==='github.com')g='code';}
+ if(!g)return;step(g);if(g!=='code')step('contact');},true);
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')send();else shown=Date.now();});addEventListener('pagehide',send);
 addEventListener('DOMContentLoaded',()=>{const p=document.getElementById('projects');if(!p||!window.IntersectionObserver)return;const o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){step('projects');o.disconnect();}},{threshold:.25});o.observe(p);});})();
 </script>
