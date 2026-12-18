@@ -366,7 +366,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 .slact .btn{color:var(--ink-100);border-color:var(--ink-700)}
 
 /* Stella */
-#stella{position:absolute;left:0;top:0;z-index:20;pointer-events:none;will-change:transform}
+#stella{position:absolute;left:0;top:0;z-index:20;pointer-events:none;will-change:transform;transform-origin:50% 55%}
 #stella canvas{width:100%;height:100%;display:block}
 /* tap Stella: she wakes, purrs, and gets cross if you keep going */
 #stella canvas{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -1716,7 +1716,7 @@ function say(t, ms = 1400){
   }
   sayT = setTimeout(() => sayEl.classList.remove('on', 'typing'), ms);
 }
-function place(){ const s = SC(); el.style.width = FW * s + 'px'; el.style.height = FH * s + 'px'; el.style.transform = `translate(${Math.round(st.x - FW * s / 2)}px,${Math.round(st.y - FH * s + 2 * s)}px)`; }
+function place(){ const s = SC(); el.style.width = FW * s + 'px'; el.style.height = FH * s + 'px'; el.style.transform = `translate(${Math.round(st.x - FW * s / 2)}px,${Math.round(st.y - FH * s + 2 * s)}px)` + (st.rot ? ` rotate(${Math.round(st.rot)}deg)` : ''); }
 let last = performance.now();
 function tick(now){
   const dt = Math.min(.05, (now - last) / 1000); last = now;
@@ -1724,7 +1724,8 @@ function tick(now){
     const m = st.move, t = clamp((now - m.t0) / m.dur, 0, 1), px = st.x;
     st.x = m.x0 + (m.x1 - m.x0) * t; st.dist = (st.dist || 0) + Math.abs(st.x - px);
     if (m.type === 'jump') st.y = m.y0 + (m.y1 - m.y0) * t - m.h * 4 * t * (1 - t);
-    if (t >= 1){ st.x = m.x1; st.y = m.y1; const r = m.res; st.move = null; r(); }
+    st.rot = m.flip ? m.flip * 360 * (t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t)) : 0;   // backflip: eased full turn over the arc
+    if (t >= 1){ st.x = m.x1; st.y = m.y1; st.rot = 0; const r = m.res; st.move = null; r(); }
   }
   const frames = SPRITES[st.anim] || SPRITES.sit;
   if (GAIT.has(st.anim)){   // frames follow distance, so planted paws stay planted
@@ -1880,7 +1881,8 @@ function refit(){
   st.x = p.x; st.y = p.y;
 }
 addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(refit, 160); });
-window.__stellaRefit = refit;   // something in the page grew or shrank: keep her on her perch
+window.__stellaRefit = refit;
+window.__stellaAsleep = () => sleeping;   // something in the page grew or shrank: keep her on her perch
 /* hovering a project card: she hops onto it */
 $$('.proj').forEach(c => ['mouseenter', 'focusin'].forEach(ev => c.addEventListener(ev, () => {
   if (cur !== 'projects' || feeding) return;
@@ -2435,7 +2437,25 @@ cv.addEventListener('click', () => {
   job(async ok => { setAnim('happy'); say('purrr'); hearts(); await sleep(1500); settleDown(ok); });
 });
 // thought of the day: 'surprise me' and Stella's thanks ask her for a little happy moment
-window.__stellaTrick = (msg = 'mrrp!') => { if (sleeping) return false; if (cur === 'contact' && !st.move) refit(); job(async ok => { setAnim('happy'); say(msg, 1800); hearts(5); await sleep(1800); settleDown(ok); }); return true; };
+// her surprise: on the patio she leaps onto the desk, does a backflip, takes a bow, and hops back down.
+// anywhere else she backflips on the spot. Reduced motion keeps a still happy pose.
+window.__stellaTrick = (msg = 'mrrp!', wait = 0) => {
+  if (sleeping) return false;
+  setTimeout(() => job(async ok => {
+    if (!REDUCED && !st.move){
+      const onPatio = cur === 'contact', home = { x: st.x, y: st.y };
+      if (onPatio){ await leapTo(deskPoint()); if (!ok()) return; st.face = 1; await sleep(220); if (!ok()) return; }
+      const x = st.x, y = st.y;
+      await hop(() => moveP({ type: 'jump', x0: x, y0: y, x1: x, y1: y, h: 46 * SC() / 3, dur: 640, flip: -st.face }));
+      if (!ok()) return;
+      setAnim('happy'); say(msg, 1500); hearts(5); await sleep(1700); if (!ok()) return;
+      if (onPatio){ await leapTo({ x: clamp(home.x, pGeo.left + 30, pGeo.right - 60), y: pGeo.floor }); if (!ok()) return; }
+      return settleDown(ok);
+    }
+    setAnim('happy'); say(msg, 1800); hearts(5); await sleep(1800); settleDown(ok);
+  }), wait);
+  return true;
+};
 // phones have no hover, so tell them once that she can be tapped
 if (matchMedia('(hover: none)').matches) setTimeout(() => { if (!tapped && !sleeping && !st.move && cur !== 'contact') say('psst. tap me', 2200); }, 9000);
 
@@ -3549,8 +3569,8 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     const old = all.filter(x => t && x.date < t.date && x.text);
     const opts = [];
     if (window.__stellaTrick) opts.push(() => {
-      if (!window.__stellaTrick('ta-da!')) return 'Stella is asleep. Wake her with a tap and ask again.';
-      showCat = true; return 'Stella just did a happy little spin for you, down on her patio.';
+      if (window.__stellaAsleep && window.__stellaAsleep()) return 'Stella is asleep. Wake her with a tap and ask again.';
+      showCat = true; return 'Stella just did a backflip on her desk for you. Down on the patio.';
     });
     if (old.length) opts.push(() => { const o = old[Math.floor(Math.random() * old.length)]; return 'From the archive, ' + nice(o.date) + ': "' + o.text + '"'; });
     opts.push(() => "Hint: most project cards hide a small game. The games button at the top keeps count of the ones you've played.");
@@ -3562,7 +3582,9 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     if (!wasOpen && window.__stellaRefit) window.__stellaRefit();   // the strip pushed her patio down a little
     if (showCat) { // bring her patio into view if it's below the fold, so the spin is actually seen
       const pt = document.getElementById('patio'), r = pt && pt.getBoundingClientRect();
-      if (r && r.bottom > innerHeight && window.__glide) window.__glide(Math.min(r.bottom - innerHeight + 12, r.top - 72));
+      const dy = r && r.bottom > innerHeight ? Math.min(r.bottom - innerHeight + 12, r.top - 72) : 0;
+      if (dy > 0 && window.__glide) window.__glide(dy);
+      window.__stellaTrick('ta-da!', dy > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 420 : 0);   // start once the page has stopped moving
     }
   };
   $('tsp').addEventListener('click', () => {
