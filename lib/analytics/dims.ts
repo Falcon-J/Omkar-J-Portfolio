@@ -45,8 +45,16 @@ const SOURCES: [RegExp, string][] = [
   [/(^|\.)chatgpt\.com$|(^|\.)openai\.com$|(^|\.)claude\.ai$|(^|\.)perplexity\.ai$/, "ai assistant"],
 ];
 
-/** The referring host as sent by the page (already reduced to a host name there). */
-export function source(ref: unknown): string {
+// Link tags (?ref= or utm_source=) Omkar puts on links he shares. A small fixed set, so counters stay capped.
+const TAGS: Record<string, string> = {
+  resume: "resume", cv: "resume", linkedin: "linkedin", li: "linkedin", github: "github", gh: "github",
+  x: "x", twitter: "x", email: "email", mail: "email", qr: "qr code", referral: "referral", instagram: "instagram", reddit: "reddit",
+};
+
+/** Where a visit came from: a link tag wins (apps like LinkedIn hide the referrer), then the referring host
+ *  as sent by the page (already reduced to a host name there). */
+export function source(ref: unknown, tag?: unknown): string {
+  if (typeof tag === "string" && tag) return TAGS[tag.toLowerCase().slice(0, 24)] ?? "tagged link";
   if (typeof ref !== "string" || !ref) return "direct";
   const host = ref.toLowerCase().slice(0, 100);
   for (const [re, name] of SOURCES) if (re.test(host)) return name;

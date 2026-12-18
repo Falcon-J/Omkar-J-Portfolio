@@ -27,9 +27,11 @@ const days: Record<string, { hll: Uint8Array; c: Record<string, number> }> = {};
 
 export type Events = {
   views?: number; pets?: number; games?: number; opens?: Record<string, number>;
-  src?: string; dur?: number; steps?: string[]; // steps: funnel steps this page view reached (each sent once)
+  src?: string; dur?: number; steps?: string[]; // steps: funnel steps and goals this page view reached (each sent once)
 };
-export const STEPS = ["projects", "open", "game", "all9"] as const;
+// Funnel steps and goals. Goals: resume opened, email sent or copied, a profile (LinkedIn, X, GitHub) opened,
+// a code repo opened; "contact" is any of the first three.
+export const STEPS = ["projects", "open", "game", "all9", "resume", "email", "profile", "code", "contact"] as const;
 const clamp = (n: unknown, max: number) => (typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.min(max, Math.floor(n))) : 0);
 
 export function parseEvents(body: unknown): Events {
@@ -43,7 +45,7 @@ export function parseEvents(body: unknown): Events {
   const steps = Array.isArray(b.f) ? STEPS.filter(s => (b.f as unknown[]).includes(s)) : [];
   return {
     views: clamp(b.views, 1), pets: clamp(b.pets, 50), games: clamp(b.games, 20), opens,
-    src: clamp(b.views, 1) ? source(b.ref) : undefined, dur: clamp(b.dur, 1800), steps,
+    src: clamp(b.views, 1) ? source(b.ref, b.tag) : undefined, dur: clamp(b.dur, 1800), steps,
   };
 }
 

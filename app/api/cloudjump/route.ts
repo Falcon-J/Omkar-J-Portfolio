@@ -4,7 +4,7 @@ import { check, fits, insert, parseBoard, score, type Entry } from "@/lib/cloudj
 // Cloud jump leaderboard. One JSON file in the site's Vercel Blob store holds the top 10.
 // Reads are cached for a few seconds; a write happens only when a run makes the top 10, and uses
 // the file's ETag so two saves at the same moment can't overwrite each other.
-// Stores initials, score and time only. No IP addresses or other visitor details.
+// Stores a short name, score and time only. No IP addresses or other visitor details.
 // Needs BLOB_READ_WRITE_TOKEN (set when a Blob store is connected to the project). Without it the
 // game keeps a board on each visitor's own device and nothing here is called for writes.
 
