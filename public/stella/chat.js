@@ -20,7 +20,6 @@
     .replace(/(^|[\s(])([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi, (m, p, e) => `${p}<a href="mailto:${e}">${e}</a>`);
   const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const X = I('<path d="M6 6l12 12M18 6 6 18"/>'), SEND = I('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>');
-  const GIFT = I('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>');
   const MAIL = I('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/>'), LI = I('<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>');
   const TICK = I('<path d="M4 12.5 9 17 20 6"/>'), TICK2 = I('<path d="M2 12.5 6.5 17 17 6"/><path d="m12 15.5 1.5 1.5L24 6"/>'), CLOCK = I('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>');
 
@@ -39,7 +38,7 @@
 .chchip .un{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
 .chchip .un[hidden]{display:none}
 .chchip.low{--chg:var(--accent);--chgbg:color-mix(in srgb,var(--accent) 14%,var(--bg))}
-@media (max-width:560px){.chchip .lbl{display:none}.chchip{padding:0 10px}}
+@media (max-width:560px){.chchip{padding:0 10px}}
 @media (prefers-reduced-motion:no-preference){.chchip.arrive{animation:chin .5s var(--out)}}
 @keyframes chin{from{opacity:0;transform:translateY(-6px) scale(.9)}}
 .chp{position:fixed;z-index:45;display:flex;flex-direction:column;width:360px;height:min(470px,calc(100dvh - 84px));background:var(--bg2);color:var(--fg);border:2px solid var(--fg);border-radius:8px;box-shadow:6px 6px 0 var(--chg)}
@@ -52,7 +51,7 @@
 .chp h2{font:600 18px/1.2 var(--pix);margin:0}
 .chp .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:12.5px;color:var(--mute);margin:2px 0 0}
 .chp .clk{display:inline-flex;padding:2px 8px;border-radius:4px;background:var(--chgbg);color:var(--chg);font:600 13.5px var(--mono);font-variant-numeric:tabular-nums}
-.chp .clk.low{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.chp .clk[hidden]{display:none}.chp .clk.low{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .chp .pres{display:inline-flex;align-items:center;gap:6px}
 .chp .pres i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
 .chp .pres.away i{background:var(--line-ctl)}
@@ -95,7 +94,7 @@
 .chp .sd[aria-disabled=true]{opacity:.45;cursor:default}
 .chp .sd:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .chp .sd svg{width:18px;height:18px}
-.chp .cnt{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin:6px 2px 0}
+.chp .cnt{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin:4px 2px 0}.chp .cnt:has(span:last-child:empty){display:none}
 .chp .cnt .over{color:var(--bad)}
 .chp .end{padding:14px 16px 16px;border-top:1px solid var(--line)}
 .chp .end p{font-size:14px;margin:0 0 10px}
@@ -113,14 +112,14 @@
   const chip = document.createElement('button');
   chip.type = 'button'; chip.className = 'chchip'; chip.hidden = true;
   chip.setAttribute('aria-expanded', 'false'); chip.setAttribute('aria-controls', 'chp');
-  chip.innerHTML = `<svg class="chrg" viewBox="0 0 22 22" aria-hidden="true"><circle class="chb" cx="11" cy="11" r="9"/><circle class="chf" cx="11" cy="11" r="9" stroke-dasharray="${C} ${C}"/></svg><span class="lbl" aria-hidden="true">chat</span><span class="t" aria-hidden="true">10:00</span><i class="un" aria-hidden="true" hidden></i>`;
+  chip.innerHTML = `<svg class="chrg" viewBox="0 0 22 22" aria-hidden="true"><circle class="chb" cx="11" cy="11" r="9"/><circle class="chf" cx="11" cy="11" r="9" stroke-dasharray="${C} ${C}"/></svg><span class="t" aria-hidden="true">10:00</span><i class="un" aria-hidden="true" hidden></i>`;
   games.before(chip);
 
   // ---- the panel ----
   const p = document.createElement('div');
   p.className = 'chp'; p.id = 'chp'; p.hidden = true;
   p.setAttribute('role', 'dialog'); p.setAttribute('aria-labelledby', 'chph');
-  p.innerHTML = `<span class="grab" aria-hidden="true"></span><div class="hd"><div><h2 id="chph">Chat with Omkar</h2><p class="sub"><span class="clk">10:00</span><span class="pres away"><i aria-hidden="true"></i><span></span></span></p></div><button class="x" type="button" aria-label="Close chat">${X}</button></div>`
+  p.innerHTML = `<span class="grab" aria-hidden="true"></span><div class="hd"><div><h2 id="chph">Omkar</h2><p class="sub"><span class="clk">10:00</span><span class="pres away"><i aria-hidden="true"></i><span></span></span></p></div><button class="x" type="button" aria-label="Close chat">${X}</button></div>`
     + `<div class="ls" role="log" aria-live="polite" aria-label="Messages"></div><div class="tail"></div>`;
   document.body.append(p);
   const live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); document.body.append(live);
@@ -156,7 +155,7 @@
       lastLabelMin = min; chip.dataset.un = un;
       chip.setAttribute('aria-label', 'Chat with Omkar, ' + (ended ? 'ended' : min + (min === 1 ? ' minute' : ' minutes') + ' left') + (un ? ', new message' : ''));
     }
-    const c = p.querySelector('.clk'); c.textContent = ended ? '0:00' : fmt(ms); c.classList.toggle('low', low);
+    const c = p.querySelector('.clk'); c.textContent = fmt(ms); c.hidden = ended; c.classList.toggle('low', low);
   }
 
   function lines() {
@@ -169,23 +168,22 @@
   function paintList(stick) {
     const box = p.querySelector('.ls'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     const L = lines(), readO = chat ? chat.read.o : 0;
-    let h = `<p class="note">Text only, short messages. Omkar keeps a copy of this chat.</p>`;
-    if (!L.length && isLive()) h += `<p class="wel">${GIFT}<span><b>gift + chat</b>Omkar sent you a gift and is around for the next 10 minutes. Say hi, ask something, or leave a way to reach you.</span></p>`;
+    let h = '';
+    if (!L.length && isLive()) h += `<p class="note">Say hi. Chats are saved.</p>`;
     for (const l of L) {
       let w = '';
       if (l.w === 'o') w = `<span class="w"><span class="sr">Omkar, </span>${clock(l.at)}</span>`;
-      else if (l.st === 'f') w = `<span class="w">not sent · <button class="rt" type="button" data-retry="${l.c}">retry</button></span>`;
+      else if (l.st === 'f') w = `<span class="w"><button class="rt" type="button" data-retry="${l.c}">retry</button></span>`;
       else if (l.st === 'p') w = `<span class="w">${CLOCK}<span class="sr">sending</span></span>`;
       else w = `<span class="w">${clock(l.at)}${l.n && l.n <= readO ? `<span class="rd">${TICK2}</span><span class="sr">read</span>` : `${TICK}<span class="sr">sent</span>`}</span>`;
       h += `<p class="m ${l.w}${l.st === 'f' ? ' fail' : ''}">${l.w === 'o' ? rich(l.t) : esc(l.t)}${w}</p>`;
     }
-    if (chat && !isLive()) h += `<p class="sys">Chat ended at ${clock(Math.min(chat.end, now()))}</p>`;
     if (failNote) h += `<p class="sys">${esc(failNote)}</p>`;
-    h += `<p class="typ" aria-hidden="true" ${chat && chat.typing && chat.typing.o && isLive() ? '' : 'hidden'}><span class="dots"><b></b><b></b><b></b></span>Omkar is typing</p>`;
+    h += `<p class="typ" aria-hidden="true" ${chat && chat.typing && chat.typing.o && isLive() ? '' : 'hidden'}><span class="dots"><b></b><b></b><b></b></span><span class="sr">Omkar is typing</span></p>`;
     if (box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; if (stick || atEnd) box.scrollTop = box.scrollHeight; }
     const pr = p.querySelector('.pres'), here = isLive() && chat.here;
     pr.classList.toggle('away', !here);
-    pr.lastElementChild.textContent = !chat || !isLive() ? 'ended' : here ? 'Omkar is here' : "Omkar stepped away, he'll see it";
+    pr.lastElementChild.textContent = !chat || !isLive() ? 'ended' : here ? 'here' : 'away';
   }
 
   function paintTail() {
@@ -194,11 +192,11 @@
     const had = tail.contains(document.activeElement);
     tail.dataset.k = want;
     if (want === 'end') {
-      tail.innerHTML = `<div class="end"><p>This chat has ended. Want to keep talking?</p><div><a class="btn pri" href="mailto:${EMAIL}?subject=${encodeURIComponent('Following up on our chat')}">${MAIL}email Omkar</a><a class="btn" href="${LINKEDIN}" target="_blank" rel="noopener">${LI}LinkedIn</a></div></div>`;
+      tail.innerHTML = `<div class="end"><div><a class="btn pri" href="mailto:${EMAIL}?subject=${encodeURIComponent('Following up on our chat')}">${MAIL}email</a><a class="btn" href="${LINKEDIN}" target="_blank" rel="noopener">${LI}LinkedIn</a></div></div>`;
       if (had) tail.querySelector('a').focus({ preventScroll: true });
       return;
     }
-    tail.innerHTML = `<div class="ft"><form><label class="sr" for="chin">Message to Omkar</label><textarea id="chin" rows="1" maxlength="${MAX}" placeholder="Message Omkar" enterkeyhint="send"></textarea><button class="sd" type="submit" aria-label="Send" aria-disabled="true">${SEND}</button></form><p class="cnt"><span>${coarse ? '' : 'Enter to send, Shift+Enter for a new line'}</span><span aria-live="polite"></span></p></div>`;
+    tail.innerHTML = `<div class="ft"><form><label class="sr" for="chin">Message to Omkar</label><textarea id="chin" rows="1" maxlength="${MAX}" placeholder="Say something" enterkeyhint="send"></textarea><button class="sd" type="submit" aria-label="Send" aria-disabled="true">${SEND}</button></form><p class="cnt"><span></span><span aria-live="polite"></span></p></div>`;
     const ta = tail.querySelector('textarea');
     ta.value = ls.get('chat-draft') || '';
     count();
@@ -264,7 +262,7 @@
     const ta = p.querySelector('textarea'); if (!ta || !isLive()) return;
     const t = ta.value.trim();
     if (!t || [...t].length > MAX) return;
-    if (mine() >= 20) { failNote = "That's the 20-message limit. Email Omkar to keep talking."; paintList(true); return; }
+    if (mine() >= 20) { failNote = 'Message limit reached.'; paintList(true); return; }
     const x = { c: cid(), t, at: now(), st: 'p' };
     pending.push(x); ta.value = ''; ls.set('chat-draft', ''); count(); grow(); failNote = '';
     paintList(true);
@@ -276,7 +274,7 @@
       if (r.ok && j.ok) { x.st = 's'; x.n = j.msg.n; x.at = j.msg.at; poll(); return; }
       if (j.why === 'slow') { setTimeout(() => deliver(x), 2100); return; } // the 2 s gap: send it a moment later
       x.st = 'f';
-      failNote = j.why === 'full' ? "That's the 20-message limit. Email Omkar to keep talking." : j.why === 'ended' ? 'The chat has ended.' : '';
+      failNote = j.why === 'full' ? 'Message limit reached.' : '';
     } catch (e) { x.st = 'f'; }
     paintList(true);
   }
@@ -326,10 +324,10 @@
   const tgift = document.getElementById('tgift');
   if (tgift) {
     const line = document.createElement('p'); line.className = 'tchat'; line.hidden = true;
-    line.innerHTML = 'Omkar is around for a few more minutes. <button type="button">Chat with him</button>';
+    line.innerHTML = '<button type="button">chat · <span>10</span> min left</button>';
     tgift.after(line);
     line.querySelector('button').addEventListener('click', () => { const pop = document.getElementById('todp'); try { pop && pop.hidePopover(); } catch (e) {} setTimeout(open, 60); });
-    setInterval(() => { const on = isLive(); line.hidden = !on || tgift.hidden; if (on) line.firstChild.textContent = `Omkar is around for ${Math.max(1, Math.ceil(left() / 60000))} more ${Math.ceil(left() / 60000) > 1 ? 'minutes' : 'minute'}. `; }, 1000);
+    setInterval(() => { const on = isLive(); line.hidden = !on || tgift.hidden; if (on) line.querySelector('span').textContent = Math.max(1, Math.ceil(left() / 60000)); }, 1000);
   }
 
   // ---- when to look ----

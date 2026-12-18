@@ -13,9 +13,9 @@
   const TICK = I('<path d="M4 12.5 9 17 20 6"/>'), TICK2 = I('<path d="M2 12.5 6.5 17 17 6"/><path d="m12 15.5 1.5 1.5L24 6"/>'), CLOCK = I('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>');
   const MAX = 200;
   const QUICK = [
-    ['my email', 'Happy to keep talking. Mail me at omkarjawalikar04@gmail.com'],
-    ['LinkedIn', "Let's connect: https://www.linkedin.com/in/omkar-jawalikar"],
-    ['a tip for the site', 'Tip: most project cards hide a small game. The games button at the top keeps count.'],
+    ['email', 'Mail me at omkarjawalikar04@gmail.com'],
+    ['LinkedIn', 'https://www.linkedin.com/in/omkar-jawalikar'],
+    ['tip', 'Tip: most project cards hide a small game.'],
   ];
 
   document.head.insertAdjacentHTML('beforeend', `<style>
@@ -112,9 +112,9 @@ dialog.chd[open]{display:flex}
     const L = chats.filter(live);
     strip.hidden = !L.length;
     if (!L.length) { strip.innerHTML = ''; return; }
-    strip.innerHTML = `<h2 id="lch"><i aria-hidden="true"></i>live now</h2>` + L.map(c => {
+    strip.innerHTML = `<h2 id="lch"><i aria-hidden="true"></i>live</h2>` + L.map(c => {
       const last = c.lines[c.lines.length - 1], un = unread(c);
-      const sub = c.typing && c.typing.v ? 'typing…' : last ? (last.w === 'o' ? 'you: ' : '') + '"' + last.t + '"' : 'chat open · waiting for them';
+      const sub = c.typing && c.typing.v ? 'typing…' : last ? (last.w === 'o' ? 'you: ' : '') + last.t : 'waiting';
       return `<button class="lrow" type="button" data-chat="${c.rid}"><b>reader ${esc(c.rid.slice(0, 3))}${un ? '<span class="ud"></span><span class="sr">, new message</span>' : ''}</b><small>${esc(sub)}</small><span class="clk"><span class="sr">time left </span>${fmt(left(c))}</span></button>`;
     }).join('');
   }
@@ -131,7 +131,7 @@ dialog.chd[open]{display:flex}
     const box = dlg.querySelector('.ls'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     let h = '', head = '', sub = '';
     if (saved) {
-      head = 'reader ' + saved.rid.slice(0, 3) + ' · saved chat';
+      head = 'reader ' + saved.rid.slice(0, 3);
       sub = esc(new Date(saved.start).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }));
       h = saved.lines.map(l => `<p class="m ${l.w}">${rich(l.t)}<span class="w">${clock(l.at)}</span></p>`).join('') || '<p class="sys">No messages.</p>';
     } else if (cur) {
@@ -139,21 +139,20 @@ dialog.chd[open]{display:flex}
       if (!c) return;
       const on = live(c), low = on && left(c) <= 120_000;
       head = 'reader ' + c.rid.slice(0, 3);
-      sub = `<span class="clk${low ? ' low' : ''}">${on ? fmt(left(c)) : '0:00'}</span><span class="pres${on ? '' : ' away'}"><i aria-hidden="true"></i>${on ? (c.typing && c.typing.v ? 'typing…' : 'chat open') : 'ended'}</span>`;
+      sub = `${on ? `<span class="clk${low ? ' low' : ''}">${fmt(left(c))}</span>` : ''}<span class="pres${on ? '' : ' away'}"><i aria-hidden="true"></i>${on ? (c.typing && c.typing.v ? 'typing…' : 'live') : 'ended'}</span>`;
       const readV = c.read ? c.read.v : 0;
-      if (!c.lines.length && on) h += `<p class="sys">Chat opened. They see a chat chip on the site now. Say hi.</p>`;
       for (const l of lines(c)) {
         let w;
         if (l.w === 'v') w = `<span class="w"><span class="sr">reader, </span>${clock(l.at)}</span>`;
-        else if (l.st === 'f') w = `<span class="w">not sent · <button class="rt" type="button" data-retry="${l.c}">retry</button></span>`;
+        else if (l.st === 'f') w = `<span class="w"><button class="rt" type="button" data-retry="${l.c}">retry</button></span>`;
         else if (l.st === 'p') w = `<span class="w">${CLOCK}<span class="sr">sending</span></span>`;
         else w = `<span class="w">${clock(l.at)}${l.n && l.n <= readV ? `<span class="rd">${TICK2}</span><span class="sr">read</span>` : `${TICK}<span class="sr">sent</span>`}</span>`;
         h += `<p class="m ${l.w}${l.st === 'f' ? ' fail' : ''}">${rich(l.t)}${w}</p>`;
       }
-      if (!on) h += `<p class="sys">Chat ended at ${clock(Math.min(c.end, now()))}. A copy is saved with this reader.</p>`;
-      h += `<p class="typ" aria-hidden="true" ${on && c.typing && c.typing.v ? '' : 'hidden'}>reader is typing…</p>`;
+      if (!on) h += `<p class="sys">saved</p>`;
+      h += `<p class="typ" aria-hidden="true" ${on && c.typing && c.typing.v ? '' : 'hidden'}>…</p>`;
       dlg.querySelector('.ft').hidden = dlg.querySelector('.qr').hidden = !on;
-      const eb = dlg.querySelector('.endb'); eb.hidden = !on; eb.textContent = Date.now() < endArm ? 'tap again to end' : 'end chat';
+      const eb = dlg.querySelector('.endb'); eb.hidden = !on; eb.textContent = Date.now() < endArm ? 'sure?' : 'end';
     }
     if (saved) { dlg.querySelector('.ft').hidden = dlg.querySelector('.qr').hidden = dlg.querySelector('.endb').hidden = true; }
     $('chdh').textContent = head;
@@ -245,7 +244,7 @@ dialog.chd[open]{display:flex}
       if (Date.now() > endArm) { endArm = Date.now() + 3000; paintSheet(); setTimeout(paintSheet, 3100); return; }
       endArm = 0;
       const r = await post({ action: 'end', rid: cur }).catch(() => null);
-      toast(r && r.ok ? 'Chat ended. A copy is saved with this reader.' : "Couldn't end the chat.");
+      toast(r && r.ok ? 'Chat ended.' : "Couldn't end the chat.");
       poll();
     }
   });
@@ -265,9 +264,9 @@ dialog.chd[open]{display:flex}
     /** Extra bits in a reader's gift pane: the "also open a chat" switch and the last saved chat. */
     pane(rid, savedAt) {
       const on = ls.get('me_chat_on', true), c = byRid(rid);
-      let h = live(c) ? `<button class="ib chsv" type="button" data-chatopen="${esc(rid)}">${CHAT}<span>chat is live · open it</span></button>`
-        : `<label class="chtg"><input type="checkbox" ${on ? 'checked' : ''}> Also open a 10-minute chat with them</label>`;
-      if (savedAt) h += `<button class="ib chsv" type="button" data-chatsaved="${esc(rid)}">${CHAT}<span>read your last chat</span></button>`;
+      let h = live(c) ? `<button class="ib chsv" type="button" data-chatopen="${esc(rid)}">${CHAT}<span>open live chat</span></button>`
+        : `<label class="chtg"><input type="checkbox" ${on ? 'checked' : ''}> + 10 min chat</label>`;
+      if (savedAt) h += `<button class="ib chsv" type="button" data-chatsaved="${esc(rid)}">${CHAT}<span>last chat</span></button>`;
       return h;
     },
     /** Called after a gift was sent. Opens the chat when the switch is on. */
