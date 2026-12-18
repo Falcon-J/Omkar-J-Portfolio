@@ -79,6 +79,28 @@ dialog.chd[open]{display:flex}
 .chd .cnt{font-size:12px;color:var(--mute);text-align:right;min-height:16px;margin-top:4px}
 .chd .cnt.over{color:var(--bad)}
 .chd .ft[hidden],.chd .qr[hidden]{display:none}
+/* pixel motion: hard steps like sprite frames; off for reduced motion */
+.chd .sd{box-shadow:2px 2px 0 var(--fg)}
+.chd .sd:not([aria-disabled=true]):active{transform:translate(2px,2px);box-shadow:none}
+.chd .typ .dots{display:inline-flex;gap:3px;vertical-align:middle}.chd .typ .dots b{width:4px;height:4px;background:currentColor;opacity:.45}
+@media (prefers-reduced-motion:no-preference){
+dialog.chd[open]{animation:chdup .26s steps(5) both}
+dialog.chd.closing{animation:chddn .16s steps(4) both}
+dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdrop{opacity:0}
+.chd .m.new{animation:chdmsg .21s steps(3) both}
+.chd .m.v.new{transform-origin:0 100%}.chd .m.o.new{transform-origin:100% 100%}
+.chd .typ .dots b{animation:chdhop .9s steps(1) infinite}.chd .typ .dots b:nth-child(2){animation-delay:.15s}.chd .typ .dots b:nth-child(3){animation-delay:.3s}
+.chd .qr button:active{transform:translateY(2px)}
+.chd .sd.go svg{animation:chdfly .32s steps(4)}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:600px){dialog.chd[open]{animation:chdpix .26s steps(6) both}dialog.chd.closing{animation:chdpixout .16s steps(4) both}}
+@keyframes chdup{0%{transform:translateY(100%)}100%{transform:none}}
+@keyframes chddn{100%{transform:translateY(100%)}}
+@keyframes chdpix{0%{clip-path:inset(50% 50% 50% 50%)}100%{clip-path:inset(0)}}
+@keyframes chdpixout{0%{clip-path:inset(0)}100%{clip-path:inset(50% 50% 50% 50%)}}
+@keyframes chdmsg{0%{opacity:0;transform:scale(.5) translateY(8px)}100%{opacity:1;transform:none}}
+@keyframes chdhop{0%{transform:translateY(-3px);opacity:1}34%{transform:none;opacity:.45}}
+@keyframes chdfly{0%{transform:none}50%{transform:translate(6px,-6px);opacity:0}51%{transform:translate(-6px,6px);opacity:0}100%{transform:none;opacity:1}}
 </style>`);
 
   // ---- places on the page ----
@@ -94,7 +116,9 @@ dialog.chd[open]{display:flex}
   document.body.append(dlg);
 
   // ---- state ----
-  let chats = [], off = 0, cur = null, saved = null, pending = {}, pollT = 0, lastTyping = 0, endArm = 0, opener = null, wantHash = null;
+  let chats = [], off = 0, cur = null, saved = null, pending = {}, pollT = 0, lastTyping = 0, endArm = 0, opener = null, wantHash = null, animNew = false;
+  const seen = new Set(); // lines drawn once already; only new ones pop in
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const now = () => Date.now() + off;
   const left = c => Math.max(0, c.end - now());
   const fmt = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -142,22 +166,26 @@ dialog.chd[open]{display:flex}
       sub = `${on ? `<span class="clk${low ? ' low' : ''}">${fmt(left(c))}</span>` : ''}<span class="pres${on ? '' : ' away'}"><i aria-hidden="true"></i>${on ? (c.typing && c.typing.v ? 'typing…' : 'live') : 'ended'}</span>`;
       const readV = c.read ? c.read.v : 0;
       for (const l of lines(c)) {
+        const k = c.rid + (l.c || l.w + l.n), isNew = !seen.has(k);
+        if (isNew) seen.add(k);
         let w;
         if (l.w === 'v') w = `<span class="w"><span class="sr">reader, </span>${clock(l.at)}</span>`;
         else if (l.st === 'f') w = `<span class="w"><button class="rt" type="button" data-retry="${l.c}">retry</button></span>`;
         else if (l.st === 'p') w = `<span class="w">${CLOCK}<span class="sr">sending</span></span>`;
         else w = `<span class="w">${clock(l.at)}${l.n && l.n <= readV ? `<span class="rd">${TICK2}</span><span class="sr">read</span>` : `${TICK}<span class="sr">sent</span>`}</span>`;
-        h += `<p class="m ${l.w}${l.st === 'f' ? ' fail' : ''}">${rich(l.t)}${w}</p>`;
+        h += `<p class="m ${l.w}${l.st === 'f' ? ' fail' : ''}${isNew && animNew ? ' new' : ''}">${rich(l.t)}${w}</p>`;
       }
       if (!on) h += `<p class="sys">saved</p>`;
-      h += `<p class="typ" aria-hidden="true" ${on && c.typing && c.typing.v ? '' : 'hidden'}>…</p>`;
+      h += `<p class="typ" aria-hidden="true" ${on && c.typing && c.typing.v ? '' : 'hidden'}><span class="dots"><b></b><b></b><b></b></span></p>`;
       dlg.querySelector('.ft').hidden = dlg.querySelector('.qr').hidden = !on;
       const eb = dlg.querySelector('.endb'); eb.hidden = !on; eb.textContent = Date.now() < endArm ? 'sure?' : 'end';
     }
     if (saved) { dlg.querySelector('.ft').hidden = dlg.querySelector('.qr').hidden = dlg.querySelector('.endb').hidden = true; }
     $('chdh').textContent = head;
     const sp = dlg.querySelector('.sub'); if (sp.innerHTML !== sub) sp.innerHTML = sub;
-    if (box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; if (stick || atEnd) box.scrollTop = box.scrollHeight; }
+    const plain = h.replace(/ new"/g, '"');
+    if (box.dataset.h !== plain) { box.innerHTML = h; box.dataset.h = plain; if (stick || atEnd) box.scrollTop = box.scrollHeight; }
+    animNew = true;
   }
 
   // ---- talking to the site ----
@@ -205,6 +233,7 @@ dialog.chd[open]{display:flex}
     const t = ta.value.trim(); if (!t || [...t].length > MAX) return;
     const x = { c: cid(), t, at: now(), st: 'p' };
     (pending[c.rid] = pending[c.rid] || []).push(x);
+    const sd = dlg.querySelector('.sd'); if (!REDUCED) { sd.classList.remove('go'); void sd.offsetWidth; sd.classList.add('go'); }
     ta.value = ''; count(); grow(); paintSheet(true); deliver(c.rid, x);
   }
   const grow = () => { const ta = $('chr'); ta.style.height = 'auto'; ta.style.height = Math.min(96, ta.scrollHeight + 2) + 'px'; };
@@ -217,7 +246,7 @@ dialog.chd[open]{display:flex}
   // ---- sheet ----
   function openSheet(rid, from) {
     saved = null; cur = rid; endArm = 0; opener = from || document.activeElement;
-    if (!dlg.open) dlg.showModal();
+    if (!dlg.open) { animNew = false; dlg.classList.remove('closing'); dlg.showModal(); }
     $('chr').value = ls.get('me_chat_draft_' + rid, ''); count(); grow();
     paintSheet(true); $('chdh').focus();
     if (location.hash !== '#chat-' + rid) history.replaceState(null, '', '#chat-' + rid);
@@ -229,13 +258,21 @@ dialog.chd[open]{display:flex}
       const r = await fetch('/api/chat-admin?saved=' + rid, { cache: 'no-store' }), j = await r.json();
       if (!r.ok || !j.saved) { toast("Couldn't load that chat."); return; }
       cur = null; saved = j.saved; opener = from; toast('');
-      if (!dlg.open) dlg.showModal();
+      if (!dlg.open) { dlg.classList.remove('closing'); dlg.showModal(); }
       paintSheet(true); $('chdh').focus();
     } catch (e) { toast("Couldn't load that chat."); }
   }
+  // close with a short stepped slide-out; Esc too
+  function shut() {
+    if (!dlg.open || dlg.classList.contains('closing')) return;
+    if (REDUCED) { dlg.close(); return; }
+    dlg.classList.add('closing');
+    setTimeout(() => { dlg.classList.remove('closing'); if (dlg.open) dlg.close(); }, 170);
+  }
+  dlg.addEventListener('cancel', e => { e.preventDefault(); shut(); });
   dlg.addEventListener('close', () => { cur = null; saved = null; if (location.hash.startsWith('#chat-')) history.replaceState(null, '', '#inbox'); if (opener && opener.isConnected) opener.focus(); paintStrip(); schedule(); });
   dlg.addEventListener('click', async e => {
-    if (e.target === dlg || e.target.closest('[data-x]')) { dlg.close(); return; }
+    if (e.target === dlg || e.target.closest('[data-x]')) { shut(); return; }
     const q = e.target.closest('[data-q]');
     if (q) { const ta = $('chr'); ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + QUICK[+q.dataset.q][1]; ta.value = [...ta.value].slice(0, MAX).join(''); count(); grow(); ta.focus(); return; }
     const rt = e.target.closest('[data-retry]');

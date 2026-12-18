@@ -39,8 +39,6 @@
 .chchip .un[hidden]{display:none}
 .chchip.low{--chg:var(--accent);--chgbg:color-mix(in srgb,var(--accent) 14%,var(--bg))}
 @media (max-width:560px){.chchip{padding:0 10px}}
-@media (prefers-reduced-motion:no-preference){.chchip.arrive{animation:chin .5s var(--out)}}
-@keyframes chin{from{opacity:0;transform:translateY(-6px) scale(.9)}}
 .chp{position:fixed;z-index:45;display:flex;flex-direction:column;width:360px;height:min(470px,calc(100dvh - 84px));background:var(--bg2);color:var(--fg);border:2px solid var(--fg);border-radius:8px;box-shadow:6px 6px 0 var(--chg)}
 .chp[hidden]{display:none}
 @media (max-width:560px){.chp{left:8px!important;right:8px;top:auto!important;width:auto;height:min(560px,calc(var(--vvh,100dvh) - 80px));bottom:calc(8px + var(--kb,0px));border-radius:14px;box-shadow:0 -4px 0 var(--chg)}}
@@ -82,9 +80,35 @@
 .chp .typ{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border-bottom-left-radius:4px;background:var(--chgbg);color:var(--chg);font-size:12.5px}
 .chp .typ[hidden]{display:none}
 .chp .dots{display:inline-flex;gap:3px}.chp .dots b{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.4}
-@media (prefers-reduced-motion:no-preference){.chp .dots b{animation:chdt 1.2s infinite}.chp .dots b:nth-child(2){animation-delay:.2s}.chp .dots b:nth-child(3){animation-delay:.4s}.chp.opening{animation:chpin .3s var(--out)}}
-@media (prefers-reduced-motion:no-preference) and (max-width:560px){.chp.opening{animation:chpup .34s var(--out)}}
-@keyframes chdt{30%{opacity:1}}@keyframes chpin{from{opacity:0;transform:translateY(-8px)}}@keyframes chpup{from{opacity:0;transform:translateY(40px)}}
+/* pixel motion: every animation moves in hard steps (steps()), like sprite frames; all off for reduced motion */
+.chp .sd{box-shadow:2px 2px 0 var(--fg)}
+.chp .sd:not([aria-disabled=true]):active{transform:translate(2px,2px);box-shadow:none}
+.chp .dots b{border-radius:0}
+.chchip .un{border-radius:0}
+@media (prefers-reduced-motion:no-preference){
+.chchip.arrive{animation:chpop .5s steps(2) both}
+.chchip.arrive::before{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;pointer-events:none;animation:chspark .5s steps(4) both}
+.chchip .un:not([hidden]){animation:chblink .3s steps(1) 4}
+.chp.opening{animation:chpix .26s steps(6) both}
+.chp.closing{animation:chpixout .16s steps(4) both}
+.chp .m.new{animation:chmsg .21s steps(3) both}
+.chp .m.o.new{transform-origin:0 100%}.chp .m.v.new{transform-origin:100% 100%}
+.chp .end>div{animation:chmsg .21s steps(3) both;transform-origin:50% 100%}
+.chp .dots b{animation:chhop .9s steps(1) infinite}.chp .dots b:nth-child(2){animation-delay:.15s}.chp .dots b:nth-child(3){animation-delay:.3s}
+.chp .x svg{transition:transform .16s steps(2)}.chp .x:hover svg{transform:rotate(90deg)}
+.chp .sd svg{transition:transform .16s steps(2)}.chp .sd.go svg{animation:chfly .32s steps(4)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:560px){.chp.opening{animation:chpixup .26s steps(5) both}.chp.closing{animation:chpixdn .16s steps(4) both}}
+@keyframes chpop{0%{transform:scale(0)}45%{transform:scale(1.2)}75%{transform:scale(.92)}100%{transform:none}}
+@keyframes chspark{0%{opacity:1;box-shadow:-8px -8px 0 var(--chg),8px -8px 0 var(--chg),-8px 8px 0 var(--chg),8px 8px 0 var(--chg),0 -12px 0 var(--accent),0 12px 0 var(--accent)}100%{opacity:0;box-shadow:-26px -18px 0 var(--chg),26px -18px 0 var(--chg),-26px 18px 0 var(--chg),26px 18px 0 var(--chg),0 -28px 0 var(--accent),0 28px 0 var(--accent)}}
+@keyframes chblink{50%{opacity:0}}
+@keyframes chpix{0%{clip-path:inset(0 0 100% 100%)}100%{clip-path:inset(-4px -10px -10px -4px)}}
+@keyframes chpixout{0%{clip-path:inset(-4px -10px -10px -4px)}100%{clip-path:inset(0 0 100% 100%)}}
+@keyframes chpixup{0%{transform:translateY(105%)}100%{transform:none}}
+@keyframes chpixdn{100%{transform:translateY(105%)}}
+@keyframes chmsg{0%{opacity:0;transform:scale(.5) translateY(8px)}100%{opacity:1;transform:none}}
+@keyframes chhop{0%{transform:translateY(-3px);opacity:1}34%{transform:none;opacity:.45}}
+@keyframes chfly{0%{transform:none}50%{transform:translate(6px,-6px);opacity:0}51%{transform:translate(-6px,6px);opacity:0}100%{transform:none;opacity:1}}
 .chp .ft{border-top:1px solid var(--line);padding:10px 10px 10px 12px}
 .chp form{display:flex;gap:8px;align-items:flex-end;margin:0}
 .chp textarea{flex:1;min-width:0;min-height:44px;max-height:96px;resize:none;padding:10px 12px;border:1px solid var(--line-ctl);border-radius:8px;background:var(--bg);color:var(--fg);font:16px/1.4 var(--mono)}
@@ -126,7 +150,8 @@
   const say = m => { live.textContent = ''; setTimeout(() => { live.textContent = m; }, 60); };
 
   // ---- state ----
-  let chat = null, off = 0, pending = [], opened = false, pollT = 0, tickT = 0, watchEnd = 0, lastTyping = 0, failNote = '', lastLabelMin = -1;
+  let chat = null, off = 0, pending = [], opened = false, pollT = 0, tickT = 0, watchEnd = 0, lastTyping = 0, failNote = '', lastLabelMin = -1, animNew = false, shutT = 0;
+  const seen = new Set(); // lines already drawn once; only new ones get the pop-in
   const now = () => Date.now() + off;
   const left = () => chat ? Math.max(0, chat.end - now()) : 0;
   const fmt = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -170,17 +195,22 @@
     const L = lines(), readO = chat ? chat.read.o : 0;
     let h = '';
     if (!L.length && isLive()) h += `<p class="note">Say hi. Chats are saved.</p>`;
+    const fresh = new Set();
     for (const l of L) {
+      const k = l.c || l.w + l.n;
+      if (!seen.has(k)) { seen.add(k); if (animNew) fresh.add(k); }
       let w = '';
       if (l.w === 'o') w = `<span class="w"><span class="sr">Omkar, </span>${clock(l.at)}</span>`;
       else if (l.st === 'f') w = `<span class="w"><button class="rt" type="button" data-retry="${l.c}">retry</button></span>`;
       else if (l.st === 'p') w = `<span class="w">${CLOCK}<span class="sr">sending</span></span>`;
       else w = `<span class="w">${clock(l.at)}${l.n && l.n <= readO ? `<span class="rd">${TICK2}</span><span class="sr">read</span>` : `${TICK}<span class="sr">sent</span>`}</span>`;
-      h += `<p class="m ${l.w}${l.st === 'f' ? ' fail' : ''}">${l.w === 'o' ? rich(l.t) : esc(l.t)}${w}</p>`;
+      h += `<p class="m ${l.w}${l.st === 'f' ? ' fail' : ''}${fresh.has(k) ? ' new' : ''}">${l.w === 'o' ? rich(l.t) : esc(l.t)}${w}</p>`;
     }
     if (failNote) h += `<p class="sys">${esc(failNote)}</p>`;
     h += `<p class="typ" aria-hidden="true" ${chat && chat.typing && chat.typing.o && isLive() ? '' : 'hidden'}><span class="dots"><b></b><b></b><b></b></span><span class="sr">Omkar is typing</span></p>`;
-    if (box.dataset.h !== h) { box.innerHTML = h; box.dataset.h = h; if (stick || atEnd) box.scrollTop = box.scrollHeight; }
+    animNew = true;
+    const plain = h.replace(/ new"/g, '"');
+    if (box.dataset.h !== plain) { box.innerHTML = h; box.dataset.h = plain; if (stick || atEnd) box.scrollTop = box.scrollHeight; }
     const pr = p.querySelector('.pres'), here = isLive() && chat.here;
     pr.classList.toggle('away', !here);
     pr.lastElementChild.textContent = !chat || !isLive() ? 'ended' : here ? 'here' : 'away';
@@ -264,6 +294,7 @@
     if (!t || [...t].length > MAX) return;
     if (mine() >= 20) { failNote = 'Message limit reached.'; paintList(true); return; }
     const x = { c: cid(), t, at: now(), st: 'p' };
+    const sd = p.querySelector('.sd'); if (sd && !REDUCED) { sd.classList.remove('go'); void sd.offsetWidth; sd.classList.add('go'); }
     pending.push(x); ta.value = ''; ls.set('chat-draft', ''); count(); grow(); failNote = '';
     paintList(true);
     await deliver(x);
@@ -293,7 +324,9 @@
   };
   function open() {
     if (!chat) return;
+    clearTimeout(shutT); p.classList.remove('closing');
     opened = true; p.hidden = false; chip.setAttribute('aria-expanded', 'true');
+    animNew = false; // lines already there arrive with the panel, not one by one
     p.classList.remove('opening'); void p.offsetWidth; p.classList.add('opening');
     paintTail(); paintList(true); paintChip(); place(); kb();
     const ta = p.querySelector('textarea');
@@ -303,7 +336,10 @@
   }
   function close(back = true) {
     if (!opened) return;
-    opened = false; p.hidden = true; chip.setAttribute('aria-expanded', 'false');
+    opened = false; chip.setAttribute('aria-expanded', 'false');
+    p.classList.remove('opening');
+    if (REDUCED) p.hidden = true;
+    else { p.classList.add('closing'); shutT = setTimeout(() => { p.hidden = true; p.classList.remove('closing'); }, 170); }
     if (back && !chip.hidden) chip.focus({ preventScroll: true });
     paintChip(); schedule();
   }
