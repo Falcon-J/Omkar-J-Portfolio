@@ -123,7 +123,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="note" id="pingNote" style="--c:var(--bad)" hidden>
   <b id="pingNoteH">Pings are off on this phone</b>
   <p id="pingNoteP">Reactions still land here, you just won't be told. Turn pings on to get a notification.</p>
-  <div class="acts"><button class="btn pri" type="button" data-on>turn on pings</button></div>
+  <div class="acts"><button class="btn pri" type="button" data-on>turn on pings</button><button class="btn pri" type="button" id="noteSet" hidden>open settings</button></div>
 </div>
 
 <p class="stale" id="stale" role="status"></p>
@@ -146,7 +146,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   </section>
   <section class="sec" id="setup" hidden>
     <h3>One-time setup code</h3>
-    <p>Only needed the first time, or if pings stop arriving after you reinstall or clear Chrome. In Vercel, set <b>PUSH_SUBSCRIPTION</b> to this code and redeploy.</p>
+    <p>Only needed if the site has no Blob store. In Vercel, set <b>PUSH_SUBSCRIPTION</b> to this code and redeploy.</p>
     <label class="sr" for="code">Setup code for this device</label>
     <textarea id="code" readonly></textarea>
     <button class="btn" type="button" id="copy">copy setup code</button>
@@ -293,6 +293,7 @@ const dlg = $('settings');
 const openSettings = () => { if (!dlg.open) { dlg.showModal(); $('setH').focus(); } };
 $('gear').addEventListener('click', openSettings);
 $('close').addEventListener('click', () => dlg.close());
+$('noteSet').addEventListener('click', openSettings);
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 dlg.addEventListener('close', () => { $('gear').focus(); if (location.hash === '#settings') history.replaceState(null, '', '#inbox'); });
 
@@ -303,15 +304,39 @@ let reg = null;
 const pingState = (cls, head, note, banner) => {
   $('pdot').className = 'dot ' + cls; $('ph').textContent = head; $('pp').textContent = note;
   $('pingNote').hidden = !banner;
-  if (banner) { $('pingNoteH').textContent = banner[0]; $('pingNoteP').textContent = banner[1]; $('pingNote').querySelector('[data-on]').hidden = !banner[2]; }
+  if (banner) { $('pingNoteH').textContent = banner[0]; $('pingNoteP').textContent = banner[1]; $('pingNote').querySelector('[data-on]').hidden = !banner[2]; $('noteSet').hidden = !banner[3]; }
 };
+// The site keeps which phone to ping in its Blob store; this app saves it there itself.
+// ensure() makes sure this device has a subscription made with the site's current key, and that the
+// site has it. It writes to the site only when the site's copy differs (checked by fingerprint).
 const showCode = (sub, openIt) => { $('code').value = JSON.stringify(sub); $('setup').hidden = false; if (openIt) { openSettings(); $('code').focus(); } };
+const fp = async sub => { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sub.endpoint)); return Array.from(new Uint8Array(d), b => b.toString(16).padStart(2, '0')).join('').slice(0, 16); };
+const sameKey = (sub, key) => { try { const a = new Uint8Array(sub.options.applicationServerKey), b = b64(key); return a.length === b.length && a.every((v, i) => v === b[i]); } catch (e) { return true; } };
+let siteKey = null;
+const getKey = async () => { if (!siteKey) { const r = await fetch('/api/push/key'); siteKey = (await r.json()).key; } return siteKey; };
+const ON = ['on', 'Pings are on for this device', 'Connected to the site. Send a test ping to check; it shows up in the inbox too.'];
+async function ensure(fresh) {
+  const key = await getKey();
+  if (!key) { pingState('off', 'The site has no push keys yet', 'Add VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY in Vercel, then redeploy.'); return 'no-key'; }
+  let sub = await reg.pushManager.getSubscription();
+  if (sub && (fresh || !sameKey(sub, key))) { await sub.unsubscribe().catch(() => {}); sub = null; }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
+  $('on').hidden = true;
+  const mine = await fp(sub), cur = await fetch('/api/push/subscribe', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  if (cur.fp === mine) { pingState(...ON); return 'ok'; }
+  const r = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ subscription: sub.toJSON() }) }).catch(() => null);
+  if (r && r.ok) { pingState(...ON); return 'saved'; }
+  // no Blob store: fall back to the manual code
+  showCode(sub, false);
+  pingState('off', 'Pings are on, but the site can\'t save this device', 'Copy the setup code below into PUSH_SUBSCRIPTION in Vercel and redeploy.', ['Pings need one more step', 'The site couldn\'t save this device. Copy the setup code in settings into Vercel.', false, true]);
+  return 'manual';
+}
 async function initPush() {
   if (!canPush) { pingState('off', "This browser can't get pings", 'Open /me in Chrome to turn pings on.', ["This browser can't get pings", 'Reactions still land here. Open /me in Chrome to get notified.', false]); $('on').hidden = true; $('test').hidden = true; return; }
   reg = await navigator.serviceWorker.register('/me/sw.js', { scope: '/me/' });
   const sub = await reg.pushManager.getSubscription();
   if (Notification.permission === 'denied') { pingState('off', 'Notifications are blocked', "Allow notifications for this site in Chrome's site settings, then reopen.", ['Notifications are blocked', "Reactions still land here. Allow notifications for this site in Chrome's site settings to get pinged.", false]); $('on').hidden = true; }
-  else if (sub) { pingState('on', 'Pings are on for this device', 'Send a test ping to check. It shows up in the inbox too.'); $('on').hidden = true; showCode(sub, false); }
+  else if (sub && Notification.permission === 'granted') await ensure(false);
   else pingState('off', 'Pings are off on this device', 'Turn them on to hear when someone reacts.', ['Pings are off on this device', "Reactions still land here, you just won't be told. Turn pings on to get a notification.", true]);
 }
 document.addEventListener('click', async e => {
@@ -319,17 +344,22 @@ document.addEventListener('click', async e => {
   try {
     smsg('');
     if (await Notification.requestPermission() !== 'granted') { await initPush(); return; }
-    const r = await fetch('/api/push/key'), { key } = await r.json();
-    if (!key) { openSettings(); smsg('The site has no push keys yet. Add VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY in Vercel first.'); return; }
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) });
-    pingState('on', 'Pings are on for this device', 'Now copy the setup code below into Vercel.'); $('on').hidden = true; showCode(sub, true);
+    const r = await ensure(false);
+    msg(r === 'ok' || r === 'saved' ? 'Pings are on. Try "send a test ping" in settings.' : '');
   } catch (er) { openSettings(); smsg('Could not turn pings on: ' + (er && er.message || er)); }
 });
+const sendTest = () => fetch('/api/push/test', { method: 'POST' }).then(r => r.status);
 $('test').addEventListener('click', async () => {
   smsg('Sending…');
   try {
-    const r = await fetch('/api/push/test', { method: 'POST' });
-    smsg(r.ok ? 'Sent. It should arrive in a few seconds and show up in the inbox.' : r.status === 503 ? 'Not set up yet. Copy the setup code into Vercel and redeploy.' : r.status === 410 ? "This device's pings expired. Turn them on again and update PUSH_SUBSCRIPTION." : r.status === 429 ? 'Too many pings this hour. Try again later.' : r.status === 502 ? 'The ping could not be delivered. Turn pings on again and update PUSH_SUBSCRIPTION.' : 'Something went wrong (' + r.status + ').');
+    let s = await sendTest();
+    // the site's copy is missing or dead: renew this device's subscription, save it, try once more
+    if ((s === 410 || s === 503 || s === 502) && canPush && Notification.permission === 'granted') {
+      smsg('Reconnecting this device…');
+      const r = await ensure(s !== 503);
+      if (r === 'ok' || r === 'saved') s = await sendTest();
+    }
+    smsg(s === 200 ? 'Sent. It should arrive in a few seconds and show up in the inbox.' : s === 503 ? 'Not set up yet. See the setup steps above.' : s === 429 ? 'Too many pings this hour. Try again later.' : s === 410 || s === 502 ? 'The ping still couldn\'t be delivered. Check that notifications are allowed for Chrome on this phone, then try again.' : 'Something went wrong (' + s + ').');
   } catch (er) { smsg('Could not reach the site.'); }
 });
 $('copy').addEventListener('click', async () => {
