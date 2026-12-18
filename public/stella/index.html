@@ -3171,26 +3171,32 @@ function build(){
   count(); clock(); fresh();
 }
 /* the fresh card: today's most upvoted paper on Hugging Face (free, no key), Hacker News as a backup.
-   One fetch a day per visitor, cached; if both fail the deck keeps its seventh topic card. */
+   One fetch a day per visitor, cached; if both fail the deck keeps its seventh topic card, and the next
+   visit tries again. Hugging Face posts no papers at weekends, so a paper this device showed in the last
+   week is skipped for the next most upvoted one: the card is new every day, not Friday's three times. */
 const cut = (s, n) => { s = s.replace(/\s+/g, ' ').trim(); if (s.length <= n) return s; s = s.slice(0, n); return s.slice(0, s.lastIndexOf(' ')).replace(/[,;:.]$/, '') + '…'; };
 const get = (u, ms = 5000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(u, { signal: c.signal }).then(r => { clearTimeout(t); if (!r.ok) throw 0; return r.json(); }); };
-async function live(){
+async function live(skip){
   try {
-    const d = await get('https://huggingface.co/api/daily_papers?limit=20');
-    const p = d.map(x => x.paper || x).filter(x => x && x.id && x.title).sort((a, b) => (b.upvotes || 0) - (a.upvotes || 0))[0];
-    if (p) return { q: cut(p.title, 110), a: cut(p.ai_summary || p.summary || '', 140), u: 'https://huggingface.co/papers/' + p.id, l: 'paper on Hugging Face ↗', src: 'Hugging Face' };
+    const d = await get('https://huggingface.co/api/daily_papers?limit=50');
+    const p = d.map(x => x.paper || x).filter(x => x && x.id && x.title && !skip.includes(x.id)).sort((a, b) => (b.upvotes || 0) - (a.upvotes || 0))[0];
+    if (p) return { id: p.id, q: cut(p.title, 110), a: cut(p.ai_summary || p.summary || '', 140), u: 'https://huggingface.co/papers/' + p.id, l: 'paper on Hugging Face ↗', src: 'Hugging Face' };
   } catch {}
   try {
     const since = Math.floor(Date.now() / 1000) - 3 * 86400;
-    const d = await get(`https://hn.algolia.com/api/v1/search?query=LLM&tags=story&numericFilters=created_at_i>${since},points>50&hitsPerPage=1`);
-    const h = d.hits && d.hits[0];
-    if (h) return { q: cut(h.title, 110), a: `The AI story most talked about on Hacker News this week, with ${h.points} points.`, u: `https://news.ycombinator.com/item?id=${h.objectID}`, l: 'thread on Hacker News ↗', src: 'Hacker News' };
+    const d = await get(`https://hn.algolia.com/api/v1/search?query=LLM&tags=story&numericFilters=created_at_i>${since},points>50&hitsPerPage=10`);
+    const h = (d.hits || []).find(h => !skip.includes('hn' + h.objectID));
+    if (h) return { id: 'hn' + h.objectID, q: cut(h.title, 110), a: `The AI story most talked about on Hacker News this week, with ${h.points} points.`, u: `https://news.ycombinator.com/item?id=${h.objectID}`, l: 'thread on Hacker News ↗', src: 'Hacker News' };
   } catch {}
   return null;
 }
 async function fresh(){
   const d0 = day; let c = load('deckLive', {});
-  if (c.day !== day){ const x = await live(); if (!x || d0 !== day) return; c = { day, x }; keep('deckLive', c); }
+  if (c.day !== day){
+    const past = load('deckSeen', []).filter(x => x && x.day > day - 7 && x.day < day);
+    const x = await live(past.map(x => x.id)); if (!x || d0 !== day) return;
+    c = { day, x }; keep('deckLive', c); keep('deckSeen', [...past, { day, id: x.id }]);
+  }
   const old = deck.querySelector('.dcard[data-i="0"]'); if (!old || old.classList.contains('on')) return;
   const n = card(0, 'fresh', 'Fresh today', c.x.q, c.x.a, [c.x.u, c.x.l]); n.classList.add('dfresh');
   old.replaceWith(n);
@@ -3214,6 +3220,7 @@ deck.addEventListener('pointerenter', () => { over = true; }); deck.addEventList
 new IntersectionObserver(es => { seen = es[0].isIntersecting; }, { threshold: .5 }).observe(deck);
 if (!REDUCED) setInterval(() => { if (seen && !over && !document.hidden && Date.now() > hold) go(1); }, 5000);
 setInterval(() => { if (dayNo() !== day) build(); else clock(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && dayNo() !== day) build(); });
 build();
 }
 }
@@ -3426,15 +3433,17 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
 }
 </script>
 
+<script src="/stella/thought-day.js"></script>
 <script>
-/* thought of the day: list lives in /stella/thoughts.json, newest entry dated today or earlier wins.
+/* thought of the day: list lives in /stella/thoughts.json. A thought dated today wins, otherwise the pool
+   gives today's (see thought-day.js). The card swaps itself at midnight if the page stays open.
    Readers can agree or push back (with an optional reason). That reaction, with a random id kept on this
    device, is all that is sent. Omkar gets a ping and may send a gift back, which shows up on the card. */
 (() => {
   const b = document.getElementById('tod'), p = document.getElementById('todp');
   if (!b || !p) return;
   const $ = id => document.getElementById(id);
-  const today = new Date(), iso = d => d.toLocaleDateString('en-CA');
+  const TD = window.ThoughtDay, iso = TD.iso;
   const nice = s => new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const REASONS = ['too obvious', 'I disagree', 'show me an example'];
@@ -3517,7 +3526,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
 
   const show = th => {
     t = th; if (!t) { b.hidden = true; return; }
-    const day = t.date === iso(today) ? 'today' : nice(t.date);
+    const day = t.date === iso() ? 'today' : nice(t.date);
     const dd = $('todd');
     dd.textContent = day === 'today' ? '' : day;
     dd.hidden = day === 'today';
@@ -3532,11 +3541,14 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     b.hidden = false;
   };
   window.__todShow = show;
-  fetch('/stella/thoughts.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(list => {
-    const now = iso(today);
-    all = (Array.isArray(list) ? list : []).filter(x => x && x.date <= now && x.text).sort((a, c) => c.date.localeCompare(a.date));
-    show(all[0] || null);
-  }).catch(() => show(null));
+  let src = [], shownDay = '';
+  const pick = () => { shownDay = iso(); all = TD.recent(src, shownDay); show(TD.forDate(src, shownDay)); };
+  const load = () => fetch('/stella/thoughts.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(list => { src = Array.isArray(list) ? list : []; pick(); }).catch(() => { if (!src.length) show(null); });
+  load();
+  // a new day while the page is open (or a tab woken the next morning): refetch, in case a dated thought was added
+  const roll = () => { if (shownDay && iso() !== shownDay && !p.matches(':popover-open')) load(); };
+  setInterval(roll, 60_000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) roll(); });
   const place = () => {
     if (matchMedia('(max-width:560px)').matches) { p.style.left = p.style.top = ''; return; }
     const r = b.getBoundingClientRect(), card = b.closest('.ccard').getBoundingClientRect(), w = p.offsetWidth, hh = p.offsetHeight;
