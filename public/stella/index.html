@@ -358,6 +358,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 /* Stella */
 #stella{position:absolute;left:0;top:0;z-index:20;pointer-events:none;will-change:transform}
 #stella canvas{width:100%;height:100%;display:block}
+#stella canvas.big{position:absolute;left:0;top:0;width:auto;height:auto;image-rendering:pixelated;pointer-events:none;visibility:hidden}
 /* tap Stella: she wakes, purrs, and gets cross if you keep going */
 #stella canvas{pointer-events:auto;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #stella.mad canvas{animation:shake .12s linear infinite;filter:drop-shadow(0 0 5px var(--bad))}
@@ -1225,7 +1226,7 @@ dialog.stkd[open]{animation:stkup .32s var(--out)}
   <div class="stkbar"><button class="btn pri" type="button" id="stkall">save all 8</button><button class="btn" type="button" id="stkshare" hidden>share</button><p class="stkmsg" id="stkmsg" aria-live="polite"></p></div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>
-<div id="stella" aria-hidden="true"><span class="say" id="say"></span><canvas id="cat"></canvas></div>
+<div id="stella" aria-hidden="true"><span class="say" id="say"></span><canvas id="cat"></canvas><canvas class="big" id="catx"></canvas></div>
 
 
 <script>
@@ -1663,6 +1664,22 @@ showGames();
 
 /* ---------- Stella ---------- */
 const el = $('#stella'), cv = $('#cat'), ctx = cv.getContext('2d'), sayEl = $('#say');
+/* jumps and standing use the drawn leap sheet (the same art as cloud jump): 112x88 cells, paws on row 80, facing right.
+   It goes on its own canvas at a whole number of device pixels per sprite pixel, so it stays crisp. */
+const LEAP = { cw: 112, ch: 88, foot: 80, cx: 56, img: null, cv: $('#catx') };
+LEAP.g = LEAP.cv.getContext('2d'); LEAP.cv.width = LEAP.cw; LEAP.cv.height = LEAP.ch;
+(() => { const im = new Image(); im.onload = () => { LEAP.img = im; }; im.src = '/stella/cloudjump-cat.png'; })();
+// page frame -> sheet cell. jump: crouch, deep crouch, push off, stretch, float/reach, reach down, touch down, settle
+const LEAP_MAP = { jump: [1, 2, 3, 4, 6, 8, 11, 13], crouch: [1], stand: [0, 0, 15, 15, 14, 14] };
+function leapFrame(n, blink){
+  const L = LEAP, dpr = devicePixelRatio || 1, s = Math.max(1, Math.round((SC() === 2 ? .72 : 1) * dpr)) / dpr;   // CSS px per sprite px
+  L.g.clearRect(0, 0, L.cw, L.ch); L.g.save(); if (st.face < 0){ L.g.translate(L.cw, 0); L.g.scale(-1, 1); }
+  L.g.drawImage(L.img, (n % 4) * L.cw, (n / 4 | 0) * L.ch, L.cw, L.ch, 0, 0, L.cw, L.ch); L.g.restore();
+  const ax = st.face < 0 ? L.cw - L.cx : L.cx, w = FW * SC(), h = FH * SC();
+  L.cv.style.width = L.cw * s + 'px'; L.cv.style.height = L.ch * s + 'px';
+  L.cv.style.transform = `translate(${Math.round(w / 2 - ax * s)}px,${Math.round(h - SC() - L.foot * s)}px)`;
+  L.cv.style.visibility = 'visible';
+}
 cv.width = FW; cv.height = FH;
 const st = { x: -200, y: 0, face: 1, anim: 'sit', frame: 0, ft: 0, move: null };
 const FPS = { sit: 3, eat: 5, sleep: 1.6, groom: 5, bat: 5, happy: 1, look: 1, crouch: 1, jump: 1, stretch: 1, loaf: 1, stand: 3, sitdown: 11, standup: 13 };
@@ -1713,6 +1730,9 @@ function tick(now){
   if (now > life.nextEar){ life.ear = now + 170; life.nextEar = now + 5000 + Math.random() * 9000; }
   const set = now < life.blink ? SPRITES_BLINK : now < life.ear ? SPRITES_EAR : SPRITES;
   const f = (set[st.anim] || set.sit)[st.frame % (set[st.anim] || set.sit).length];
+  const lm = LEAP.img && LEAP_MAP[st.anim];
+  if (lm){ ctx.clearRect(0, 0, FW, FH); leapFrame(now < life.blink && st.anim === 'stand' ? 12 : lm[st.frame % lm.length]); place(); requestAnimationFrame(tick); return; }
+  LEAP.cv.style.visibility = 'hidden';
   ctx.clearRect(0, 0, FW, FH); ctx.save(); if (st.face < 0){ ctx.translate(FW, 0); ctx.scale(-1, 1); } ctx.drawImage(f, 0, 0);
   if (root.classList.contains('champ')) try { wearHat(f); } catch (e) {}
   ctx.restore();
