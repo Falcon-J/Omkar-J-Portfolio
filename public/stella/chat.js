@@ -153,7 +153,7 @@
     const min = ended ? -2 : Math.ceil(ms / 60000);
     if (min !== lastLabelMin || chip.dataset.un !== String(un)) { // the spoken label changes once a minute, not every second
       lastLabelMin = min; chip.dataset.un = un;
-      chip.setAttribute('aria-label', 'Chat with Omkar, ' + (ended ? 'ended' : min + (min === 1 ? ' minute' : ' minutes') + ' left') + (un ? ', new message' : ''));
+      chip.setAttribute('aria-label', 'Live chat, ' + (ended ? 'ended' : min + (min === 1 ? ' minute' : ' minutes') + ' left') + (un ? ', new message' : ''));
     }
     const c = p.querySelector('.clk'); c.textContent = fmt(ms); c.hidden = ended; c.classList.toggle('low', low);
   }
