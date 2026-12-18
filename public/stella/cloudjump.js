@@ -25,9 +25,14 @@ const rgb = c => `rgb(${c})`;
 
 /* ---------- leaderboard: the site's top 10 lives in Vercel Blob behind /api/cloudjump.
    If that isn't reachable (not set up yet, offline), the board falls back to your own
-   runs on this device, and says so. Initials only: no names, accounts or IP addresses. */
+   runs on this device, and says so. A short name only (up to 12 letters or numbers): no accounts or IP addresses. */
 const LOCALKEY = 'cj-board', BESTKEY = 'cj-best', INITKEY = 'cj-init', API = '/api/cloudjump';
-const BAD = /^(ASS|FUK|FUC|FCK|SEX|CUM|DIK|DIC|KKK|NIG|FAG|TIT|POO|WTF|XXX)$/;
+/* name rules: same as lib/cloudjump.ts (the server checks again) */
+const NAME_MAX = 12, NAME_RE = /^(?=.*[A-Z])[A-Z0-9]+( [A-Z0-9]+)*$/;
+const BAD_WORD = /^(ASS|FUK|FUC|FCK|SEX|CUM|DIK|DIC|KKK|NIG|FAG|TIT|POO|WTF|XXX|STD|GAY|HOE|PUSSY|ANUS|ANAL|PORN|NAZI|DICK|COCK|TITS|SHIT|PISS)$/;
+const BAD_PART = /FUCK|FUK|SHIT|CUNT|NIGG|NIGA|FAGG|BITCH|WHORE|SLUT|RAPE|PENIS|VAGINA|BOOB|DILDO|HITLER|NAZI|RETARD|WANK|TWAT|PORN|PUSSY|COCK|DICKH|ASSHOLE|MOTHERF|KILLYOU|KYS/;
+const unleet = s => s.replace(/0/g, 'O').replace(/1/g, 'I').replace(/3/g, 'E').replace(/4/g, 'A').replace(/5/g, 'S').replace(/7/g, 'T');
+const rude = n => n.split(' ').some(w => BAD_WORD.test(w) || BAD_WORD.test(unleet(w))) || BAD_PART.test(unleet(n.replace(/ /g, '')));
 const store = { get(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} } };
 const LB = {
   rows: [], live: false,
@@ -95,7 +100,7 @@ const CSS = `
 .cj .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.cj .row .btn{min-height:48px;flex:1 1 auto;justify-content:center;padding-inline:16px;font-size:16px}
 .cj form{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:14px;border-radius:10px;background:var(--surface-2)}
 .cj label{flex:0 0 100%;font-size:15px;color:var(--fg)}
-.cj input{font:600 22px var(--pix);letter-spacing:.3em;text-transform:uppercase;width:6.2em;min-height:48px;padding:0 12px;border-radius:6px;border:1px solid var(--line-ctl);background:var(--bg);color:var(--fg)}
+.cj input{font:600 19px var(--mono);letter-spacing:.06em;text-transform:uppercase;flex:1 1 9em;width:9em;min-height:48px;padding:0 12px;border-radius:6px;border:1px solid var(--line-ctl);background:var(--bg);color:var(--fg)}
 .cj form .btn{min-height:48px;font-size:16px}
 .cj input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cj .err{flex:0 0 100%;color:var(--fg);font-size:14px;margin:0}.cj .err:empty{display:none}
@@ -108,7 +113,7 @@ const CSS = `
 .cj ol li:nth-child(-n+3)::before{color:var(--accent)}
 .cj ol li:nth-child(odd){background:var(--surface-2)}
 .cj ol li.me{outline:2px solid var(--accent);outline-offset:-2px}
-.cj ol li b{font:600 17px var(--pix);letter-spacing:.12em;color:var(--fg)}.cj ol li span{color:var(--fg);font-variant-numeric:tabular-nums}
+.cj ol li b{font:600 16px var(--mono);letter-spacing:.06em;color:var(--fg);overflow-wrap:anywhere}.cj ol li span{color:var(--fg);font-variant-numeric:tabular-nums}
 .cj .cjtop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,calc(100% - 32px));max-height:calc(100dvh - 120px);overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:6px 18px 18px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
 .cj .cjpz{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;background:color-mix(in srgb,var(--bg) 45%,transparent);text-align:center}
 .cj .cjpz h3{font-size:36px}.cj .cjpz .row{justify-content:center;margin:0}.cj .cjpz .row .btn{flex:0 0 auto}
@@ -142,7 +147,7 @@ const HTML = `
   <h3 id="cjoh">Stella floated home</h3>
   <p class="big"><span id="cjfs">0</span><span class="new" id="cjnew" hidden>new best</span></p>
   <ul class="brk" id="cjbreak"></ul>
-  <form id="cjform" hidden novalidate><label for="cjin">Top 10! Your initials:</label><input id="cjin" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="cjerr"><button class="btn pri" type="submit">Save</button><p class="err" id="cjerr" aria-live="polite"></p></form>
+  <form id="cjform" hidden novalidate><label for="cjin">Top 10! Your name:</label><input id="cjin" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="cjerr"><button class="btn pri" type="submit">Save</button><p class="err" id="cjerr" aria-live="polite"></p></form>
   <div class="row"><button class="btn" type="button" id="cjagain">Jump again</button><button class="btn" type="button" id="cjback">Back to the site</button></div>
   <div id="cjlbw2"></div>
 </div>
@@ -163,7 +168,7 @@ function build(){
   $('cjx').onclick = $('cjquit').onclick = $('cjback').onclick = close;
   $('cjlb1').onclick = () => toggleTop(true); $('cjtopx').onclick = () => toggleTop(false);
   $('cjform').onsubmit = e => { e.preventDefault(); save(); };
-  $('cjin').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3); $('cjerr').textContent = ''; });
+  $('cjin').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/ +/g, ' ').replace(/^ /, '').slice(0, NAME_MAX); $('cjerr').textContent = ''; });
   dlg.addEventListener('cancel', e => { e.preventDefault(); if (!$('cjtop').hidden) toggleTop(false); else if (S.phase === 'play') pause(); else close(); });
   addEventListener('keydown', e => {
     if (!dlg.open) return;
@@ -521,16 +526,16 @@ function showOver(){
   show('cjover');
   countUp($('cjfs'), s);
   if (fits){ $('cjin').value = store.get(INITKEY) || ''; if (!COARSE) $('cjin').focus({ preventScroll: true }); }   // phones: no surprise keyboard over the score else $('cjagain').focus({ preventScroll: true });
-  live(`Run over. Score ${s}.${fits ? ' You made the top 10. Type your initials to save it.' : ''}`);
+  live(`Run over. Score ${s}.${fits ? ' You made the top 10. Type your name to save it.' : ''}`);
 }
 function countUp(el, to){
   if (REDUCED || to < 10){ el.textContent = to; return; }
   const t0 = performance.now(); (function f(now){ const t = clamp((now - t0) / 700, 0, 1); el.textContent = Math.round(to * ease(t)); if (t < 1) requestAnimationFrame(f); })(t0);
 }
 async function save(){
-  const v = $('cjin').value.trim().toUpperCase();
-  if (!/^[A-Z]{1,3}$/.test(v)){ $('cjerr').textContent = 'Use 1 to 3 letters.'; $('cjin').focus(); return; }
-  if (BAD.test(v)){ $('cjerr').textContent = 'Try different letters.'; $('cjin').focus(); return; }
+  const v = $('cjin').value.toUpperCase().replace(/[^A-Z0-9 ]/g, '').replace(/ +/g, ' ').trim();
+  if (!v || v.length > NAME_MAX || !NAME_RE.test(v)){ $('cjerr').textContent = `Use 1 to ${NAME_MAX} letters or numbers.`; $('cjin').focus(); return; }
+  if (rude(v)){ $('cjerr').textContent = 'Try a different name.'; $('cjin').focus(); return; }
   if (S.saved) return; S.saved = true;
   store.set(INITKEY, v);
   const btn = $('cjform').querySelector('.btn'); btn.disabled = true; $('cjerr').textContent = 'Saving…';

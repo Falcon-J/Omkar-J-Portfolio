@@ -100,11 +100,11 @@ section{margin-bottom:56px}
 
 .pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;max-width:420px;min-height:220px}
 .pod>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-.pod .who{font:600 18px var(--head)}.pod .sc{font-size:12px;color:var(--mute);margin-bottom:6px}
+.pod .who{font:600 15px var(--mono);letter-spacing:.04em;text-align:center;overflow-wrap:anywhere;line-height:1.15;max-width:100%}.pod .sc{font-size:12px;color:var(--mute);margin-bottom:6px}
 .pod .blk{flex:none;width:100%;border:2px solid var(--fg);border-bottom:0;border-radius:6px 6px 0 0;display:flex;justify-content:center;padding-top:8px;font:600 26px var(--pix);background:var(--bg2);height:0;transition:height .9s var(--out)}
 .pod .p1 .blk{border-color:var(--accent);color:var(--accent)}
 .rest{list-style:none;max-width:420px;margin-top:0;border-top:2px solid var(--fg)}
-.rest li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.rest li span:nth-child(2){overflow-wrap:anywhere}.rest li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .rest li span:first-child,.rest li span:last-child{color:var(--mute);font-variant-numeric:tabular-nums}
 .rest li.me{color:var(--accent)}
 .ms{display:grid;gap:12px}
@@ -589,6 +589,7 @@ async function load(){
   $('#sysline').textContent=`writes ${D.sys.writesThisMonth}/${D.sys.writeLimit} this month · last compaction ${t}`;}
 }
 const fmt=n=>n.toLocaleString('en');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 /* rolling digits */
 function odo(el,n){el.textContent='';const s=fmt(n);
@@ -641,9 +642,9 @@ function fun(){if(!D.fun.length||!D.fun[0][1]){$('#fun').innerHTML='<li class="e
 
 /* podium */
 function pod(){const b=D.board,o=[1,0,2].filter(i=>b[i]),hs=[130,96,68];if(!b.length){$('#pod').innerHTML='<p class="empty">No runs yet. Be the first on the board.</p>';$('#rest').innerHTML='';return}
- $('#pod').innerHTML=o.map(i=>`<div class="p${i+1}">${i===0?'<i class="trs"></i>':''}<span class="who">${b[i][0]}</span><span class="sc">${fmt(b[i][1])}</span><span class="blk" data-h="${hs[i]}">${i+1}</span></div>`).join('');
+ $('#pod').innerHTML=o.map(i=>`<div class="p${i+1}">${i===0?'<i class="trs"></i>':''}<span class="who">${esc(b[i][0])}</span><span class="sc">${fmt(b[i][1])}</span><span class="blk" data-h="${hs[i]}">${i+1}</span></div>`).join('');
  $$('#pod .trs').forEach(e=>e.replaceWith(tro()));
- $('#rest').innerHTML=b.slice(3).map(([n,s],i)=>`<li><span>${i+4}</span><span>${n}</span><span>${fmt(s)}</span></li>`).join('');
+ $('#rest').innerHTML=b.slice(3).map(([n,s],i)=>`<li><span>${i+4}</span><span>${esc(n)}</span><span>${fmt(s)}</span></li>`).join('');
  requestAnimationFrame(()=>requestAnimationFrame(()=>$$('#pod .blk').forEach((e,i)=>{e.style.transitionDelay=[150,0,300][i]+'ms';e.style.height=e.dataset.h+'px'})));}
 
 /* milestones */
