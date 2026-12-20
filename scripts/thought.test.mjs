@@ -41,11 +41,21 @@ test("a reader who changes their mind counts once, newest first", () => {
 });
 
 test("gifts: three kinds only, for a real reader", () => {
-  assert.deepEqual(checkGift({ rid: "a1b2c3d4", g: 2, date: T }, T)?.gift.g, 2);
+  assert.deepEqual(checkGift({ rid: "a1b2c3d4", g: 0, date: T }, T)?.gift, { g: 0, date: T, at: 0 });
+  assert.equal(checkGift({ rid: "a1b2c3d4", g: 2, date: T }, T), null, "a pick needs a link");
+  assert.deepEqual(checkGift({ rid: "a1b2c3d4", g: 2, date: T, url: "https://ex.com/a", title: " A read " }, T)?.gift,
+    { g: 2, date: T, at: 0, url: "https://ex.com/a", title: "A read" });
+  assert.equal(checkGift({ rid: "a1b2c3d4", g: 2, date: T, url: "javascript:alert(1)" }, T), null);
+  assert.equal(checkGift({ rid: "a1b2c3d4", g: 2, date: T, url: "http://ex.com" }, T), null);
+  assert.equal(checkGift({ rid: "a1b2c3d4", g: 1, date: T }, T), null, "behind the thought needs a note");
+  assert.equal(checkGift({ rid: "a1b2c3d4", g: 1, date: T, note: "x".repeat(401) }, T), null);
+  assert.deepEqual(checkGift({ rid: "a1b2c3d4", g: 1, date: T, note: "  why I wrote it  " }, T)?.gift.note, "why I wrote it");
   assert.equal(checkGift({ rid: "a1b2c3d4", g: 3, date: T }, T), null);
   assert.equal(checkGift({ rid: "nope", g: 0, date: T }, T), null);
   assert.deepEqual(parseGift({ g: 1, date: T, at: 9 }), { g: 1, date: T, at: 9 });
   assert.equal(parseGift({ g: 1, date: T }), null);
+  assert.deepEqual(parseGift({ g: 1, date: T, at: 9, note: "n" }), { g: 1, date: T, at: 9, note: "n" });
+  assert.deepEqual(parseGift({ g: 2, date: T, at: 9, url: "javascript:x" }), { g: 2, date: T, at: 9 });
 });
 
 test("ping text reads naturally and rolls up reasons", () => {
