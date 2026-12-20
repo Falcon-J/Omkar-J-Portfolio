@@ -1,0 +1,375 @@
+/* Live chat after a gift (reader's side). When Omkar sends this reader a gift, a 10-minute text chat
+   opens for them. A purple chip with a countdown appears in the header; nothing opens by itself.
+   Desktop: a small non-modal panel under the chip. Phone: a bottom sheet.
+   Sync works like a tiny Telegram client: every message has a per-sender number and a client id (so a
+   retry lands once), read state is one "read up to n" mark, and each poll returns the whole short chat.
+   API: /api/chat (see lib/chat.ts). Only the reader's random id (tod-rid) is sent. */
+(() => {
+  const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const rid = ls.get('tod-rid');
+  const head = document.querySelector('header.top'), games = document.getElementById('gbtn');
+  if (!/^[a-f0-9]{8}$/.test(rid || '') || !head || !games) return;
+
+  const MAX = 200, EMAIL = 'omkarjawalikar04@gmail.com', LINKEDIN = 'https://www.linkedin.com/in/omkar-jawalikar';
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phone = () => matchMedia('(max-width:560px)').matches;
+  const coarse = matchMedia('(pointer: coarse)').matches;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // links and email addresses become links; everything else stays text
+  const rich = s => esc(s).replace(/\bhttps:\/\/[^\s<]+[^\s<.,;:!?)'"]/g, u => `<a href="${u}" target="_blank" rel="noopener nofollow ugc">${u}</a>`)
+    .replace(/(^|[\s(])([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi, (m, p, e) => `${p}<a href="mailto:${e}">${e}</a>`);
+  const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const X = I('<path d="M6 6l12 12M18 6 6 18"/>'), SEND = I('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>');
+  const MAIL = I('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/>'), LI = I('<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>');
+  const TICK = I('<path d="M4 12.5 9 17 20 6"/>'), TICK2 = I('<path d="M2 12.5 6.5 17 17 6"/><path d="m12 15.5 1.5 1.5L24 6"/>'), CLOCK = I('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>');
+
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.chchip{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:44px;padding:0 12px 0 10px;border:1px solid var(--chg);border-radius:var(--r);background:var(--chgbg);color:var(--chg);font:500 14px var(--mono);cursor:pointer}
+.chchip,.chp{--chg:#c9a2ff;--chgbg:#2a2140}
+:root[data-theme=light] .chchip,:root[data-theme=light] .chp{--chg:#6b3fb8;--chgbg:#ece3fb}
+.chchip[hidden]{display:none}
+.chchip:hover,.chchip[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--chg)}
+.chchip:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.chchip .chrg{width:22px;height:22px;flex:none}
+.chchip .chrg circle{fill:none;stroke-width:3}
+.chchip .chrg .chb{stroke:color-mix(in srgb,var(--chg) 30%,transparent)}
+.chchip .chrg .chf{stroke:var(--chg);transform:rotate(-90deg);transform-origin:50% 50%}
+.chchip .t{font:600 14px var(--mono);font-variant-numeric:tabular-nums}
+.chchip .un{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.chchip .un[hidden]{display:none}
+.chchip.low{--chg:var(--accent);--chgbg:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+@media (max-width:560px){.chchip{padding:0 10px}}
+.chp{position:fixed;z-index:45;display:flex;flex-direction:column;width:360px;height:min(470px,calc(100dvh - 84px));background:var(--bg2);color:var(--fg);border:2px solid var(--fg);border-radius:8px;box-shadow:6px 6px 0 var(--chg)}
+.chp[hidden]{display:none}
+@media (max-width:560px){.chp{left:8px!important;right:8px;top:auto!important;width:auto;height:min(560px,calc(var(--vvh,100dvh) - 80px));bottom:calc(8px + var(--kb,0px));border-radius:14px;box-shadow:0 -4px 0 var(--chg)}}
+.chp .grab{display:none}
+@media (max-width:560px){.chp .grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line-ctl);margin:8px auto 0}}
+.chp .hd{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 16px;border-bottom:1px solid var(--line)}
+.chp .hd>div{flex:1;min-width:0}
+.chp h2{font:600 18px/1.2 var(--pix);margin:0}
+.chp .sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:13px;color:var(--mute);margin:0}
+.chp .clk{display:inline-flex;padding:2px 8px;border-radius:4px;background:var(--chgbg);color:var(--chg);font:600 13.5px var(--mono);font-variant-numeric:tabular-nums}
+.chp .clk[hidden]{display:none}.chp .clk.low{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.chp .pres{display:inline-flex;align-items:center;gap:6px}
+.chp .pres i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.chp .pres.away i{background:var(--line-ctl)}
+.chp .x{all:unset;box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r);color:var(--mute);cursor:pointer}
+.chp .x:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.chp .x:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.chp .x svg{width:18px;height:18px}
+.chp .ls{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 14px 6px;display:flex;flex-direction:column;gap:8px}
+.chp .note{font-size:12.5px;color:var(--mute);text-align:center;margin:0;padding:0 10px 4px}
+.chp .wel{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--chg);border-radius:var(--r);background:var(--chgbg);font-size:14px;margin:0}
+.chp .wel svg{flex:none;width:22px;height:22px;color:var(--chg);margin-top:1px}
+.chp .wel b{display:block;font-weight:500;color:var(--chg);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.chp .m{max-width:84%;padding:8px 12px;border-radius:12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+.chp .m.o{align-self:flex-start;background:var(--chgbg);border:1px solid color-mix(in srgb,var(--chg) 55%,transparent);border-bottom-left-radius:4px}
+.chp .m.v{align-self:flex-end;background:var(--surface-2);border:1px solid var(--line);border-bottom-right-radius:4px}
+.chp .m.v+.m.v,.chp .m.o+.m.o{margin-top:-4px}
+.chp .m.v+.m.v{border-top-right-radius:4px}.chp .m.o+.m.o{border-top-left-radius:4px}
+.chp .m a{color:inherit;text-underline-offset:3px}
+.chp .w{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11.5px;color:var(--mute);margin-top:2px;white-space:normal}
+.chp .m.o .w{justify-content:flex-start}
+.chp .w svg{width:15px;height:15px}
+.chp .rd{display:inline-flex;color:var(--chg)}
+.chp .m.fail{border-color:var(--bad)}
+.chp .m.fail .w{color:var(--bad)}
+.chp .rt{all:unset;cursor:pointer;color:var(--bad);text-decoration:underline;text-underline-offset:3px;min-height:24px;display:inline-flex;align-items:center}
+.chp .rt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chp .sys{align-self:center;font-size:12.5px;color:var(--mute);margin:0}
+.chp .typ{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;border-bottom-left-radius:4px;background:var(--chgbg);color:var(--chg);font-size:12.5px}
+.chp .typ[hidden]{display:none}
+.chp .dots{display:inline-flex;gap:3px}.chp .dots b{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.4}
+/* pixel motion: every animation moves in hard steps (steps()), like sprite frames; all off for reduced motion */
+.chp .sd{box-shadow:2px 2px 0 var(--fg)}
+.chp .sd:not([aria-disabled=true]):active{transform:translate(2px,2px);box-shadow:none}
+.chp .dots b{border-radius:0}
+.chchip .un{border-radius:0}
+@media (prefers-reduced-motion:no-preference){
+.chchip.arrive{animation:chpop .5s steps(2) both}
+.chchip.arrive::before{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;pointer-events:none;animation:chspark .5s steps(4) both}
+.chchip .un:not([hidden]){animation:chblink .3s steps(1) 4}
+.chp.opening{animation:chpix .26s steps(6) both}
+.chp.closing{animation:chpixout .16s steps(4) both}
+.chp .m.new{animation:chmsg .21s steps(3) both}
+.chp .m.o.new{transform-origin:0 100%}.chp .m.v.new{transform-origin:100% 100%}
+.chp .end>div{animation:chmsg .21s steps(3) both;transform-origin:50% 100%}
+.chp .dots b{animation:chhop .9s steps(1) infinite}.chp .dots b:nth-child(2){animation-delay:.15s}.chp .dots b:nth-child(3){animation-delay:.3s}
+.chp .x svg{transition:transform .16s steps(2)}.chp .x:hover svg{transform:rotate(90deg)}
+.chp .sd svg{transition:transform .16s steps(2)}.chp .sd.go svg{animation:chfly .32s steps(4)}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:560px){.chp.opening{animation:chpixup .26s steps(5) both}.chp.closing{animation:chpixdn .16s steps(4) both}}
+@keyframes chpop{0%{transform:scale(0)}45%{transform:scale(1.2)}75%{transform:scale(.92)}100%{transform:none}}
+@keyframes chspark{0%{opacity:1;box-shadow:-8px -8px 0 var(--chg),8px -8px 0 var(--chg),-8px 8px 0 var(--chg),8px 8px 0 var(--chg),0 -12px 0 var(--accent),0 12px 0 var(--accent)}100%{opacity:0;box-shadow:-26px -18px 0 var(--chg),26px -18px 0 var(--chg),-26px 18px 0 var(--chg),26px 18px 0 var(--chg),0 -28px 0 var(--accent),0 28px 0 var(--accent)}}
+@keyframes chblink{50%{opacity:0}}
+@keyframes chpix{0%{clip-path:inset(0 0 100% 100%)}100%{clip-path:inset(-4px -10px -10px -4px)}}
+@keyframes chpixout{0%{clip-path:inset(-4px -10px -10px -4px)}100%{clip-path:inset(0 0 100% 100%)}}
+@keyframes chpixup{0%{transform:translateY(105%)}100%{transform:none}}
+@keyframes chpixdn{100%{transform:translateY(105%)}}
+@keyframes chmsg{0%{opacity:0;transform:scale(.5) translateY(8px)}100%{opacity:1;transform:none}}
+@keyframes chhop{0%{transform:translateY(-3px);opacity:1}34%{transform:none;opacity:.45}}
+@keyframes chfly{0%{transform:none}50%{transform:translate(6px,-6px);opacity:0}51%{transform:translate(-6px,6px);opacity:0}100%{transform:none;opacity:1}}
+.chp .ft{border-top:1px solid var(--line);padding:10px 10px 10px 12px}
+.chp form{display:flex;gap:8px;align-items:flex-end;margin:0}
+.chp textarea{flex:1;min-width:0;min-height:44px;max-height:96px;resize:none;padding:10px 12px;border:1px solid var(--line-ctl);border-radius:8px;background:var(--bg);color:var(--fg);font:16px/1.4 var(--mono)}
+@media (min-width:561px){.chp textarea{font-size:14px}}
+.chp textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.chp .sd{all:unset;box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.chp .sd[aria-disabled=true]{opacity:.45;cursor:default}
+.chp .sd:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.chp .sd svg{width:18px;height:18px}
+.chp .cnt{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute);margin:4px 2px 0}.chp .cnt:has(span:last-child:empty){display:none}
+.chp .cnt .over{color:var(--bad)}
+.chp .end{padding:14px 16px 16px;border-top:1px solid var(--line)}
+.chp .end p{font-size:14px;margin:0 0 10px}
+.chp .end div{display:flex;flex-wrap:wrap;gap:8px}
+.chp .end .btn svg{width:16px;height:16px}
+.chp .end .btn{text-decoration:none;color:inherit}
+.chp .end .btn.pri{color:var(--accent-ink)}
+.todp .tchat{margin:8px 0 0;font-size:13.5px}
+.todp .tchat button{all:unset;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:3px;min-height:24px}
+.todp .tchat button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>`);
+
+  // ---- the header chip ----
+  const C = 2 * Math.PI * 9;
+  const chip = document.createElement('button');
+  chip.type = 'button'; chip.className = 'chchip'; chip.hidden = true;
+  chip.setAttribute('aria-expanded', 'false'); chip.setAttribute('aria-controls', 'chp');
+  chip.innerHTML = `<svg class="chrg" viewBox="0 0 22 22" aria-hidden="true"><circle class="chb" cx="11" cy="11" r="9"/><circle class="chf" cx="11" cy="11" r="9" stroke-dasharray="${C} ${C}"/></svg><span class="t" aria-hidden="true">10:00</span><i class="un" aria-hidden="true" hidden></i>`;
+  games.before(chip);
+
+  // ---- the panel ----
+  const p = document.createElement('div');
+  p.className = 'chp'; p.id = 'chp'; p.hidden = true;
+  p.setAttribute('role', 'dialog'); p.setAttribute('aria-labelledby', 'chph');
+  p.innerHTML = `<span class="grab" aria-hidden="true"></span><div class="hd"><div><h2 id="chph" class="sr">Live chat</h2><p class="sub"><span class="clk">10:00</span><span class="pres away"><i aria-hidden="true"></i><span></span></span></p></div><button class="x" type="button" aria-label="Close chat">${X}</button></div>`
+    + `<div class="ls" role="log" aria-live="polite" aria-label="Messages"></div><div class="tail"></div>`;
+  document.body.append(p);
+  const live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); document.body.append(live);
+  const say = m => { live.textContent = ''; setTimeout(() => { live.textContent = m; }, 60); };
+
+  // ---- state ----
+  let chat = null, off = 0, pending = [], opened = false, pollT = 0, tickT = 0, watchEnd = 0, lastTyping = 0, failNote = '', lastLabelMin = -1, animNew = false, shutT = 0;
+  const seen = new Set(); // lines already drawn once; only new ones get the pop-in
+  const now = () => Date.now() + off;
+  const left = () => chat ? Math.max(0, chat.end - now()) : 0;
+  const fmt = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  const readKey = () => 'chat-read-' + (chat ? chat.start : 0);
+  const omkarN = () => chat ? chat.lines.filter(l => l.w === 'o').reduce((a, l) => Math.max(a, l.n), 0) : 0;
+  const unread = () => omkarN() > (ls.get(readKey()) || 0);
+  const isLive = () => !!chat && chat.live && left() > 0;
+  const mine = () => chat ? chat.lines.filter(l => l.w === 'v').length + pending.filter(x => !x.n).length : 0;
+
+  const cid = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 12);
+  const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+
+  function paintChip() {
+    if (!chat) { chip.hidden = true; return; }
+    const ms = left(), ended = !isLive(), low = !ended && ms <= 120_000;
+    // an ended chip stays a minute (longer while the panel is open), then goes
+    if (ended && !opened && now() - chat.end > 60_000) { chip.hidden = true; return; }
+    if (chip.hidden) { chip.hidden = false; if (!REDUCED) { chip.classList.add('arrive'); setTimeout(() => chip.classList.remove('arrive'), 600); } }
+    chip.classList.toggle('low', low);
+    chip.querySelector('.t').textContent = ended ? 'ended' : fmt(ms);
+    chip.querySelector('.chf').setAttribute('stroke-dasharray', `${(C * (ended ? 0 : ms / (chat.end - chat.start))).toFixed(2)} ${C.toFixed(2)}`);
+    const un = unread() && !opened;
+    chip.querySelector('.un').hidden = !un;
+    const min = ended ? -2 : Math.ceil(ms / 60000);
+    if (min !== lastLabelMin || chip.dataset.un !== String(un)) { // the spoken label changes once a minute, not every second
+      lastLabelMin = min; chip.dataset.un = un;
+      chip.setAttribute('aria-label', 'Live chat, ' + (ended ? 'ended' : min + (min === 1 ? ' minute' : ' minutes') + ' left') + (un ? ', new message' : ''));
+    }
+    const c = p.querySelector('.clk'); c.textContent = fmt(ms); c.hidden = ended; c.classList.toggle('low', low);
+  }
+
+  function lines() {
+    const server = chat ? chat.lines : [];
+    const known = new Set(server.filter(l => l.c).map(l => l.c));
+    pending = pending.filter(x => !known.has(x.c));
+    return [...server, ...pending.map(x => ({ w: 'v', t: x.t, at: x.at, c: x.c, st: x.st }))];
+  }
+
+  function paintList(stick) {
+    const box = p.querySelector('.ls'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    const L = lines(), readO = chat ? chat.read.o : 0;
+    let h = '';
+    if (!L.length && isLive()) h += `<p class="note">Say hi. Chats are saved.</p>`;
+    const fresh = new Set();
+    for (const l of L) {
+      const k = l.c || l.w + l.n;
+      if (!seen.has(k)) { seen.add(k); if (animNew) fresh.add(k); }
+      let w = '';
+      if (l.w === 'o') w = `<span class="w"><span class="sr">Omkar, </span>${clock(l.at)}</span>`;
+      else if (l.st === 'f') w = `<span class="w"><button class="rt" type="button" data-retry="${l.c}">retry</button></span>`;
+      else if (l.st === 'p') w = `<span class="w">${CLOCK}<span class="sr">sending</span></span>`;
+      else w = `<span class="w">${clock(l.at)}${l.n && l.n <= readO ? `<span class="rd">${TICK2}</span><span class="sr">read</span>` : `${TICK}<span class="sr">sent</span>`}</span>`;
+      h += `<p class="m ${l.w}${l.st === 'f' ? ' fail' : ''}${fresh.has(k) ? ' new' : ''}">${l.w === 'o' ? rich(l.t) : esc(l.t)}${w}</p>`;
+    }
+    if (failNote) h += `<p class="sys">${esc(failNote)}</p>`;
+    h += `<p class="typ" aria-hidden="true" ${chat && chat.typing && chat.typing.o && isLive() ? '' : 'hidden'}><span class="dots"><b></b><b></b><b></b></span><span class="sr">Omkar is typing</span></p>`;
+    animNew = true;
+    const plain = h.replace(/ new"/g, '"');
+    if (box.dataset.h !== plain) { box.innerHTML = h; box.dataset.h = plain; if (stick || atEnd) box.scrollTop = box.scrollHeight; }
+    const pr = p.querySelector('.pres'), here = isLive() && chat.here;
+    pr.classList.toggle('away', !here);
+    pr.lastElementChild.textContent = !chat || !isLive() ? 'ended' : here ? 'here' : 'away';
+  }
+
+  function paintTail() {
+    const tail = p.querySelector('.tail'), want = isLive() ? 'form' : 'end';
+    if (tail.dataset.k === want) return;
+    const had = tail.contains(document.activeElement);
+    tail.dataset.k = want;
+    if (want === 'end') {
+      tail.innerHTML = `<div class="end"><div><a class="btn pri" href="mailto:${EMAIL}?subject=${encodeURIComponent('Following up on our chat')}">${MAIL}email</a><a class="btn" href="${LINKEDIN}" target="_blank" rel="noopener">${LI}LinkedIn</a></div></div>`;
+      if (had) tail.querySelector('a').focus({ preventScroll: true });
+      return;
+    }
+    tail.innerHTML = `<div class="ft"><form><label class="sr" for="chin">Message to Omkar</label><textarea id="chin" rows="1" maxlength="${MAX}" placeholder="Say something" enterkeyhint="send"></textarea><button class="sd" type="submit" aria-label="Send" aria-disabled="true">${SEND}</button></form><p class="cnt"><span></span><span aria-live="polite"></span></p></div>`;
+    const ta = tail.querySelector('textarea');
+    ta.value = ls.get('chat-draft') || '';
+    count();
+    ta.addEventListener('input', () => {
+      ls.set('chat-draft', ta.value); count(); grow();
+      if (ta.value.trim() && Date.now() - lastTyping > 4000 && isLive()) { lastTyping = Date.now(); post({ rid, typing: 1 }).catch(() => {}); }
+    });
+    ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !coarse && !e.isComposing) { e.preventDefault(); submit(); } });
+    tail.querySelector('form').addEventListener('submit', e => { e.preventDefault(); submit(); });
+  }
+  const grow = () => { const ta = p.querySelector('textarea'); if (!ta) return; ta.style.height = 'auto'; ta.style.height = Math.min(96, ta.scrollHeight + 2) + 'px'; };
+  function count() {
+    const ta = p.querySelector('textarea'); if (!ta) return;
+    const n = [...ta.value].length, c = p.querySelector('.cnt span:last-child');
+    p.querySelector('.sd').setAttribute('aria-disabled', !ta.value.trim() || n > MAX);
+    c.textContent = n >= 150 ? n + ' / ' + MAX : ''; c.className = n >= 195 ? 'over' : '';
+  }
+
+  function paint(stick) { paintChip(); if (opened) { paintTail(); paintList(stick); } }
+
+  // ---- talking to the site ----
+  const post = body => fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  async function poll() {
+    clearTimeout(pollT); pollT = 0;
+    let q = '/api/chat?rid=' + rid;
+    const n = omkarN();
+    if (opened && !document.hidden && n > (ls.get(readKey()) || 0)) { ls.set(readKey(), n); q += '&read=' + n; }
+    else if (opened && !document.hidden && chat && n && chat.read.v < n) q += '&read=' + n; // let Omkar's side catch up
+    try {
+      const r = await fetch(q, { cache: 'no-store' }), j = await r.json();
+      if (typeof j.now === 'number') off = j.now - Date.now();
+      const was = chat, prevN = omkarN();
+      chat = j.chat && j.chat.rid === rid ? j.chat : null;
+      if (chat && (!was || was.start !== chat.start)) { // a chat just appeared
+        pending = []; failNote = '';
+        if (isLive()) { say('Omkar sent you a gift and opened a 10-minute chat with you. Use the chat button at the top of the page.'); if (window.__todGiftCheck) window.__todGiftCheck(); }
+      } else if (chat && omkarN() > prevN && !opened) say('New message from Omkar in the chat.');
+      paint(!!(was && was.live && chat && !chat.live));
+    } catch (e) {}
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(pollT);
+    if (document.hidden) return; // the tab coming back polls right away
+    let ms = 0;
+    if (isLive()) ms = opened ? 2500 : 10_000;
+    else if (!chat && Date.now() < watchEnd) ms = 15_000; // just reacted: watch for Omkar's gift + chat
+    if (ms) pollT = setTimeout(poll, ms);
+  }
+  function tick() {
+    clearInterval(tickT);
+    tickT = setInterval(() => {
+      if (!chat) return;
+      const was = chip.dataset.live === '1', nowLive = isLive();
+      chip.dataset.live = nowLive ? '1' : '0';
+      paintChip();
+      if (opened) { if (was && !nowLive) { paintTail(); paintList(true); poll(); } }
+      if (!nowLive && !opened && chip.hidden) { clearInterval(tickT); tickT = 0; }
+    }, 1000);
+  }
+
+  async function submit() {
+    const ta = p.querySelector('textarea'); if (!ta || !isLive()) return;
+    const t = ta.value.trim();
+    if (!t || [...t].length > MAX) return;
+    if (mine() >= 20) { failNote = 'Message limit reached.'; paintList(true); return; }
+    const x = { c: cid(), t, at: now(), st: 'p' };
+    const sd = p.querySelector('.sd'); if (sd && !REDUCED) { sd.classList.remove('go'); void sd.offsetWidth; sd.classList.add('go'); }
+    pending.push(x); ta.value = ''; ls.set('chat-draft', ''); count(); grow(); failNote = '';
+    paintList(true);
+    await deliver(x);
+  }
+  async function deliver(x) {
+    try {
+      const r = await post({ rid, t: x.t, c: x.c }), j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { x.st = 's'; x.n = j.msg.n; x.at = j.msg.at; poll(); return; }
+      if (j.why === 'slow') { setTimeout(() => deliver(x), 2100); return; } // the 2 s gap: send it a moment later
+      x.st = 'f';
+      failNote = j.why === 'full' ? 'Message limit reached.' : '';
+    } catch (e) { x.st = 'f'; }
+    paintList(true);
+  }
+
+  // ---- open / close ----
+  const place = () => {
+    if (phone()) { p.style.left = p.style.top = ''; return; }
+    const r = chip.getBoundingClientRect();
+    p.style.top = (r.bottom + 10) + 'px';
+    p.style.left = Math.max(12, Math.min(r.right - p.offsetWidth, innerWidth - p.offsetWidth - 12)) + 'px';
+  };
+  const kb = () => { // phones: keep the sheet above the on-screen keyboard
+    const v = window.visualViewport; if (!v) return;
+    p.style.setProperty('--kb', Math.max(0, innerHeight - v.height - v.offsetTop) + 'px');
+    p.style.setProperty('--vvh', v.height + 'px');
+  };
+  function open() {
+    if (!chat) return;
+    clearTimeout(shutT); p.classList.remove('closing');
+    opened = true; p.hidden = false; chip.setAttribute('aria-expanded', 'true');
+    animNew = false; // lines already there arrive with the panel, not one by one
+    p.classList.remove('opening'); void p.offsetWidth; p.classList.add('opening');
+    paintTail(); paintList(true); paintChip(); place(); kb();
+    const ta = p.querySelector('textarea');
+    (ta && !coarse ? ta : p.querySelector('.x')).focus({ preventScroll: true });
+    poll();
+    try { window.__track && window.__track('open', 'chat'); } catch (e) {}
+  }
+  function close(back = true) {
+    if (!opened) return;
+    opened = false; chip.setAttribute('aria-expanded', 'false');
+    p.classList.remove('opening');
+    if (REDUCED) p.hidden = true;
+    else { p.classList.add('closing'); shutT = setTimeout(() => { p.hidden = true; p.classList.remove('closing'); }, 170); }
+    if (back && !chip.hidden) chip.focus({ preventScroll: true });
+    paintChip(); schedule();
+  }
+  chip.addEventListener('click', () => (opened ? close() : open()));
+  p.querySelector('.x').addEventListener('click', () => close());
+  p.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && opened && document.activeElement === document.body) close(); });
+  p.addEventListener('click', e => {
+    const b = e.target.closest('[data-retry]'); if (!b) return;
+    const x = pending.find(y => y.c === b.dataset.retry); if (!x || !isLive()) return;
+    x.st = 'p'; failNote = ''; paintList(true); deliver(x);
+  });
+  addEventListener('resize', () => { if (opened) place(); });
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (opened) kb(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (chat || Date.now() < watchEnd)) poll(); else clearTimeout(pollT); });
+
+  // ---- the thought of the day sheet: one line under the gift ----
+  const tgift = document.getElementById('tgift');
+  if (tgift) {
+    const line = document.createElement('p'); line.className = 'tchat'; line.hidden = true;
+    line.innerHTML = '<button type="button">chat · <span>10</span> min left</button>';
+    tgift.after(line);
+    line.querySelector('button').addEventListener('click', () => { const pop = document.getElementById('todp'); try { pop && pop.hidePopover(); } catch (e) {} setTimeout(open, 60); });
+    setInterval(() => { const on = isLive(); line.hidden = !on || tgift.hidden; if (on) line.querySelector('span').textContent = Math.max(1, Math.ceil(left() / 60000)); }, 1000);
+  }
+
+  // ---- when to look ----
+  // right after a reaction: watch for 30 minutes (Omkar gets a ping and may answer with a gift + chat)
+  window.__chatWatch = () => { watchEnd = Date.now() + 30 * 60_000; tick(); poll(); };
+  const rx = ls.get('tod-react');
+  if (rx && rx.sent) { tick(); poll(); } // a reader who reacted before: one look on each visit
+  if (!tickT) tick();
+})();

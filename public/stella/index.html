@@ -3503,6 +3503,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
 </script>
 
 <script src="/stella/thought-day.js"></script>
+<script src="/stella/chat.js" defer></script>
 <script>
 /* thought of the day: list lives in /stella/thoughts.json. A thought dated today wins, otherwise the pool
    gives today's (see thought-day.js). The card swaps itself at midnight if the page stays open.
@@ -3546,6 +3547,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
       if (g && (!had || had.at !== g.at)) { ls.set('tod-gift', g); showGift(g, true); stopPoll(); }
     } catch (e) {}
   };
+  window.__todGiftCheck = checkGift; // the live chat asks for a fresh look when Omkar opens one
   const stopPoll = () => { clearInterval(pollT); pollT = 0; };
   const poll = () => { // while the page is open: every 45 s for 10 minutes after a reaction
     pollEnd = Date.now() + 600_000; if (pollT) return;
@@ -3574,6 +3576,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     rx.sent = true; ls.set('tod-react', rx);
     fetch('/api/thought/react', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: rx.date, rid, r: rx.r, reason: rx.reason }), keepalive: true }).catch(() => {});
     poll();
+    if (window.__chatWatch) window.__chatWatch(); // Omkar may answer with a gift and a 10-minute chat
   };
   p.addEventListener('click', e => {
     const tr = e.target.closest('.tr'), tc = e.target.closest('.tc');
