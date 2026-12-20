@@ -14,7 +14,32 @@ export const R_PREFIX = "tod/r/";
 export const G_PREFIX = "tod/g/";
 
 export type Reaction = { date: string; rid: string; r: "agree" | "push"; reason: number | null; at: number };
-export type Gift = { g: number; date: string; at: number };
+// Gift 1 ("Behind the thought") carries Omkar's note; gift 2 ("My pick to read") carries a link.
+// Both are written in the /me app when sending, so pool thoughts don't need extra fields.
+export type Gift = { g: number; date: string; at: number; note?: string; url?: string; title?: string };
+
+const clean = (v: unknown, max: number): string | null => {
+  if (typeof v !== "string") return null;
+  const t = v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim();
+  return t && t.length <= max ? t : null;
+};
+export function safeUrl(v: unknown): string | null {
+  const t = clean(v, 500);
+  if (!t) return null;
+  try { const u = new URL(t); return u.protocol === "https:" && u.hostname.includes(".") ? u.href : null; } catch { return null; }
+}
+/** Adds the note or link a gift needs; null when gift 1/2 lacks it. */
+function giftExtras(b: Record<string, unknown>, g: number): Pick<Gift, "note" | "url" | "title"> | null {
+  if (g === 1) { const note = clean(b.note, 400); return note ? { note } : null; }
+  if (g === 2) {
+    const url = safeUrl(b.url);
+    if (!url) return null;
+    const title = b.title === undefined || b.title === "" ? null : clean(b.title, 100);
+    if (b.title !== undefined && b.title !== "" && !title) return null;
+    return title ? { url, title } : { url };
+  }
+  return {};
+}
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const RID = /^[a-f0-9]{8}$/;
@@ -61,14 +86,18 @@ export function checkGift(body: unknown, today: string): { rid: string; gift: Gi
   const b = (body ?? {}) as Record<string, unknown>;
   if (!isRid(b.rid) || !Number.isInteger(b.g) || (b.g as number) < 0 || (b.g as number) >= GIFTS.length) return null;
   if (typeof b.date !== "string" || !DATE.test(b.date) || b.date > today) return null;
-  return { rid: b.rid, gift: { g: b.g as number, date: b.date, at: 0 } };
+  const extra = giftExtras(b, b.g as number);
+  if (!extra) return null;
+  return { rid: b.rid, gift: { g: b.g as number, date: b.date, at: 0, ...extra } };
 }
 
 export function parseGift(raw: unknown): Gift | null {
   const b = (raw ?? {}) as Record<string, unknown>;
   if (!Number.isInteger(b.g) || (b.g as number) < 0 || (b.g as number) >= GIFTS.length) return null;
   if (typeof b.date !== "string" || !DATE.test(b.date) || typeof b.at !== "number") return null;
-  return { g: b.g as number, date: b.date, at: b.at };
+  // Older gift files have no note/url: the reader page falls back to the thought's own fields.
+  const extra = giftExtras(b, b.g as number) ?? {};
+  return { g: b.g as number, date: b.date, at: b.at, ...extra };
 }
 
 // Every reaction pings at once. The ping sums up the last half hour (per server instance) and uses
