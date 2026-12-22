@@ -1,5 +1,7 @@
 /* Live chat after a gift (reader's side). When Omkar sends this reader a gift, a 10-minute text chat
-   opens for them. A purple chip with a countdown appears in the header; nothing opens by itself.
+   opens for them. A purple chip with a countdown appears in the header; nothing opens by itself. Once
+   there is a gift or a chat the chip stays (as a plain speech bubble when nothing is live), so the gift
+   and every message can be found again, and the reader can ask for another chat.
    Desktop: a small non-modal panel under the chip. Phone: a bottom sheet.
    Sync works like a tiny Telegram client: every message has a per-sender number and a client id (so a
    retry lands once), read state is one "read up to n" mark, and each poll returns the whole short chat.
@@ -23,6 +25,7 @@
   const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const X = I('<path d="M6 6l12 12M18 6 6 18"/>'), SEND = I('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>');
   const MAIL = I('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/>'), LI = I('<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>');
+  const BUB = I('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'), GIFT = I('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>');
   const TICK = I('<path d="M4 12.5 9 17 20 6"/>'), TICK2 = I('<path d="M2 12.5 6.5 17 17 6"/><path d="m12 15.5 1.5 1.5L24 6"/>'), CLOCK = I('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>');
 
   document.head.insertAdjacentHTML('beforeend', `<style>
@@ -36,11 +39,13 @@
 .chchip .chrg circle{fill:none;stroke-width:3}
 .chchip .chrg .chb{stroke:color-mix(in srgb,var(--chg) 30%,transparent)}
 .chchip .chrg .chf{stroke:var(--chg);transform:rotate(-90deg);transform-origin:50% 50%}
+.chchip>svg:not(.chrg){width:20px;height:20px;display:none}.chchip.idle{padding:0;width:44px;justify-content:center;border-color:var(--line-ctl);background:none}.chchip.idle>svg:not(.chrg){display:block}.chchip.idle .chrg,.chchip.idle .t{display:none}
 .chchip .t{font:600 14px var(--mono);font-variant-numeric:tabular-nums}
 .chchip .un{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
 .chchip .un[hidden]{display:none}
 .chchip.low{--chg:var(--accent);--chgbg:color-mix(in srgb,var(--accent) 14%,var(--bg))}
 @media (max-width:560px){.chchip{padding:0 10px}}
+@media (max-width:350px){.chchip:not([hidden])+#gbtn{font-size:0;gap:0;min-width:44px;padding:0 10px}.chchip:not([hidden])+#gbtn *{font-size:0}header.top:has(.chchip:not([hidden])) button{flex-shrink:0}}
 .chp{position:fixed;z-index:45;display:flex;flex-direction:column;width:360px;height:min(470px,calc(100dvh - 84px));background:var(--bg2);color:var(--fg);border:2px solid var(--fg);border-radius:8px;box-shadow:6px 6px 0 var(--chg)}
 .chp[hidden]{display:none}
 @media (max-width:560px){.chp{left:8px!important;right:8px;top:auto!important;width:auto;height:min(560px,calc(var(--vvh,100dvh) - 80px));bottom:calc(8px + var(--kb,0px));border-radius:14px;box-shadow:0 -4px 0 var(--chg)}}
@@ -54,7 +59,7 @@
 .chp .clk[hidden]{display:none}.chp .clk.low{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .chp .pres{display:inline-flex;align-items:center;gap:6px}
 .chp .pres i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.chp .pres.away i{background:var(--line-ctl)}
+.chp .pres.off i{display:none}.chp .pres.away i{background:var(--line-ctl)}
 .chp .x{all:unset;box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r);color:var(--mute);cursor:pointer}
 .chp .x:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 8%,transparent)}
 .chp .x:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -124,7 +129,7 @@
 .chp .cnt .over{color:var(--bad)}
 .chp .end{padding:14px 16px 16px;border-top:1px solid var(--line)}
 .chp .end p{font-size:14px;margin:0 0 10px}
-.chp .end div{display:flex;flex-wrap:wrap;gap:8px}
+.chp .end div{display:flex;flex-wrap:wrap;gap:8px}.chp .end .btn{flex:1}.chp .end .btn.pri{flex:1 0 100%}
 .chp .end .btn svg{width:16px;height:16px}
 .chp .end .btn{text-decoration:none;color:inherit}
 .chp .end .btn.pri{color:var(--accent-ink)}
@@ -138,7 +143,7 @@
   const chip = document.createElement('button');
   chip.type = 'button'; chip.className = 'chchip'; chip.hidden = true;
   chip.setAttribute('aria-expanded', 'false'); chip.setAttribute('aria-controls', 'chp');
-  chip.innerHTML = `<svg class="chrg" viewBox="0 0 22 22" aria-hidden="true"><circle class="chb" cx="11" cy="11" r="9"/><circle class="chf" cx="11" cy="11" r="9" stroke-dasharray="${C} ${C}"/></svg><span class="t" aria-hidden="true">10:00</span><i class="un" aria-hidden="true" hidden></i>`;
+  chip.innerHTML = `<svg class="chrg" viewBox="0 0 22 22" aria-hidden="true"><circle class="chb" cx="11" cy="11" r="9"/><circle class="chf" cx="11" cy="11" r="9" stroke-dasharray="${C} ${C}"/></svg>${BUB}<span class="t" aria-hidden="true">10:00</span><i class="un" aria-hidden="true" hidden></i>`;
   games.before(chip);
 
   // ---- the panel ----
@@ -152,7 +157,14 @@
   const say = m => { live.textContent = ''; setTimeout(() => { live.textContent = m; }, 60); };
 
   // ---- state ----
-  let chat = null, off = 0, pending = [], opened = false, pollT = 0, tickT = 0, watchEnd = 0, watchGap = 15_000, reqN = 0, doneN = 0, misses = 0, sending = false, lastTyping = 0, failNote = '', lastLabelMin = -1, animNew = false, shutT = 0;
+  // The last chat and the gift are kept on this device for a month, so they're still here after the site let go of them.
+  const KEEP = 30 * 864e5, TEN = 600_000;
+  const kept = ls.get('chat-keep'), old = kept && kept.rid === rid && Array.isArray(kept.lines) && Date.now() - kept.end < KEEP ? { read: { v: 0, o: 0 }, typing: {}, ...kept, live: false } : null;
+  const gift = () => { const g = ls.get('tod-gift'); return g && Date.now() - g.at < KEEP ? g : null; };
+  const giftNew = () => { const g = gift(); return !!g && ls.get('tod-gift-seen') !== g.at; };
+  const TITLE = document.title;
+  let asking = false, askNote = '';
+  let chat = old, off = 0, pending = [], opened = false, pollT = 0, tickT = 0, watchEnd = 0, watchGap = 15_000, reqN = 0, doneN = 0, misses = 0, sending = false, lastTyping = 0, failNote = '', lastLabelMin = -1, animNew = false, shutT = 0;
   const seen = new Set(); // lines already drawn once; only new ones get the pop-in
   const now = () => Date.now() + off;
   const left = () => chat ? Math.max(0, chat.end - now()) : 0;
@@ -161,31 +173,30 @@
   const omkarN = () => chat ? chat.lines.filter(l => l.w === 'o').reduce((a, l) => Math.max(a, l.n), 0) : 0;
   const unread = () => omkarN() > (ls.get(readKey()) || 0);
   const isLive = () => !!chat && chat.live && left() > 0;
-  const mine = () => chat ? chat.lines.filter(l => l.w === 'v').length + pending.filter(x => !x.n).length : 0;
+  const mine = () => chat ? chat.lines.filter(l => l.w === 'v' && l.at >= (chat.from || 0)).length + pending.filter(x => !x.n).length : 0;
 
   const cid = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 12);
   const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
   function paintChip() {
-    if (!chat) { chip.hidden = true; return; }
+    if (!chat && !gift()) { chip.hidden = true; return; }
     const ms = left(), ended = !isLive(), low = !ended && ms <= 120_000;
-    // an ended chip stays a minute (longer while the panel is open), then goes
-    if (ended && !opened && now() - chat.end > 60_000) { chip.hidden = true; return; }
     if (chip.hidden) { chip.hidden = false; if (!REDUCED) { chip.classList.add('arrive'); setTimeout(() => chip.classList.remove('arrive'), 600); } }
-    chip.classList.toggle('low', low);
-    chip.querySelector('.t').textContent = ended ? 'ended' : fmt(ms);
-    chip.querySelector('.chf').setAttribute('stroke-dasharray', `${(C * (ended ? 0 : ms / (chat.end - chat.start))).toFixed(2)} ${C.toFixed(2)}`);
-    const un = unread() && !opened;
+    chip.classList.toggle('low', low); chip.classList.toggle('idle', ended);
+    chip.querySelector('.t').textContent = fmt(ms);
+    chip.querySelector('.chf').setAttribute('stroke-dasharray', `${(C * (ended ? 0 : Math.min(1, ms / TEN))).toFixed(2)} ${C.toFixed(2)}`);
+    const un = (unread() || giftNew()) && !opened;
     chip.querySelector('.un').hidden = !un;
     const min = ended ? -2 : Math.ceil(ms / 60000);
     if (min !== lastLabelMin || chip.dataset.un !== String(un)) { // the spoken label changes once a minute, not every second
       lastLabelMin = min; chip.dataset.un = un;
-      chip.setAttribute('aria-label', 'Live chat, ' + (ended ? 'ended' : min + (min === 1 ? ' minute' : ' minutes') + ' left') + (un ? ', new message' : ''));
+      chip.setAttribute('aria-label', (ended ? 'Your messages from Omkar' : 'Live chat, ' + min + (min === 1 ? ' minute' : ' minutes') + ' left') + (un ? ', new' : ''));
     }
     const c = p.querySelector('.clk'); c.textContent = fmt(ms); c.hidden = ended; c.classList.toggle('low', low);
   }
 
   const reacted = () => { const x = ls.get('tod-react'); return !!(x && x.sent); };
+  const giftRead = () => { const g = gift(); if (!g || !opened || document.hidden || !giftNew()) return; ls.set('tod-gift-seen', g.at); const tag = document.getElementById('todgift'); if (tag) tag.hidden = true; };
   const markRead = () => { const n = omkarN(); if (opened && !document.hidden && n > (ls.get(readKey()) || 0)) ls.set(readKey(), n); };
 
   function lines() {
@@ -198,10 +209,15 @@
   function paintList(stick) {
     const box = p.querySelector('.ls'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     const L = lines(), readO = chat ? chat.read.o : 0;
-    let h = '';
+    let h = '', day = '';
+    const dated = at => { const d = new Date(at).toDateString(); if (d === day) return ''; const first = !day; day = d; return first && d === new Date().toDateString() ? '' : `<p class="note">${d === new Date().toDateString() ? 'today' : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>`; };
+    let g = gift(); // the gift sits where it was sent, between the messages
+    const giftBox = () => { const v = window.__todGiftView && window.__todGiftView(g), s = v ? `${dated(g.at)}<div class="wel">${GIFT}<div><b>${esc(v.k)}</b>${v.h}</div></div>` : ''; g = null; return s; };
     if (!L.length && isLive()) h += `<p class="note">Say hi. Chats are saved.</p>`;
     const fresh = new Set();
     for (const l of L) {
+      if (g && g.at <= l.at) h += giftBox();
+      h += dated(l.at);
       const k = l.c || l.w + l.n;
       if (!seen.has(k)) { seen.add(k); if (animNew) fresh.add(k); }
       let w = '';
@@ -212,24 +228,25 @@
       else w = `<span class="w">${clock(l.at)}${l.n && l.n <= readO ? `<span class="rd">${TICK2}</span><span class="sr">read</span>` : `${TICK}<span class="sr">sent</span>`}</span>`;
       h += `<p class="m ${l.w}${l.st === 'f' || l.st === 'x' ? ' fail' : ''}${fresh.has(k) ? ' new' : ''}">${l.w === 'o' ? rich(l.t) : esc(l.t)}${w}</p>`;
     }
+    if (g) h += giftBox();
     if (failNote) h += `<p class="sys">${esc(failNote)}</p>`;
     h += `<p class="typ" aria-hidden="true" ${chat && chat.typing && chat.typing.o && isLive() ? '' : 'hidden'}><span class="dots"><b></b><b></b><b></b></span><span class="sr">Omkar is typing</span></p>`;
     animNew = true;
     const plain = h.replace(/ new"/g, '"');
     if (box.dataset.h !== plain) { box.innerHTML = h; box.dataset.h = plain; if (stick || atEnd) box.scrollTop = box.scrollHeight; }
     const pr = p.querySelector('.pres'), here = isLive() && chat.here;
-    pr.classList.toggle('away', !here);
-    pr.lastElementChild.textContent = !chat || !isLive() ? 'ended' : here ? 'here' : 'away';
+    pr.classList.toggle('away', !here); pr.classList.toggle('off', !isLive());
+    pr.lastElementChild.textContent = !isLive() ? 'from Omkar' : here ? 'here' : 'away';
   }
 
   function paintTail() {
-    const tail = p.querySelector('.tail'), want = isLive() ? 'form' : 'end';
+    const tail = p.querySelector('.tail'), asked = !!(chat && chat.asked) || (ls.get('chat-asked') || 0) > Math.max(chat ? chat.end : 0, Date.now() - 432e5), want = isLive() ? 'form' : 'end' + asked + asking + askNote;
     if (tail.dataset.k === want) return;
     const had = tail.contains(document.activeElement);
     tail.dataset.k = want;
-    if (want === 'end') {
-      tail.innerHTML = `<div class="end"><div><a class="btn pri" href="mailto:${EMAIL}?subject=${encodeURIComponent('Following up on our chat')}">${MAIL}email</a><a class="btn" href="${LINKEDIN}" target="_blank" rel="noopener">${LI}LinkedIn</a></div></div>`;
-      if (had) tail.querySelector('a').focus({ preventScroll: true });
+    if (want !== 'form') {
+      tail.innerHTML = `<div class="end">${askNote || asked ? `<p role="status">${askNote || 'Asked. The chat opens here when Omkar is free.'}</p>` : ''}<div>${asked ? '' : `<button class="btn pri" type="button" data-ask${asking ? ' aria-disabled="true"' : ''}>${BUB}${chat ? 'chat again' : 'ask to chat'}</button>`}<a class="btn" href="mailto:${EMAIL}?subject=${encodeURIComponent('Following up on our chat')}">${MAIL}email</a><a class="btn" href="${LINKEDIN}" target="_blank" rel="noopener">${LI}LinkedIn</a></div></div>`;
+      if (had) tail.querySelector('button,a').focus({ preventScroll: true });
       return;
     }
     tail.innerHTML = `<div class="ft"><form><label class="sr" for="chin">Message to Omkar</label><textarea id="chin" rows="1" maxlength="${MAX}" placeholder="Say something" enterkeyhint="send"></textarea><button class="sd" type="submit" aria-label="Send" aria-disabled="true">${SEND}</button></form><p class="cnt"><span></span><span aria-live="polite"></span></p></div>`;
@@ -251,7 +268,11 @@
     c.textContent = n >= 150 ? n + ' / ' + MAX : ''; c.className = n >= 195 ? 'over' : '';
   }
 
-  function paint(stick) { paintChip(); if (opened) { markRead(); paintTail(); paintList(stick); } }
+  function paint(stick) { paintChip(); if (opened) { giftRead(); markRead(); paintTail(); paintList(stick); } }
+
+  const keep = () => { if (chat && (chat.lines.length || chat.live)) ls.set('chat-keep', { rid, start: chat.start, from: chat.from, end: chat.end, lines: chat.lines, read: chat.read }); };
+  // in another tab, the page title says there is something new
+  const flag = on => { document.title = (on ? '(1) ' : '') + TITLE; };
 
   // ---- talking to the site ----
   const post = body => fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -272,17 +293,20 @@
       const next = j.chat && j.chat.rid === rid ? j.chat : null;
       if (!next && isLive() && ++misses < 4) throw 0; // the store can miss a read; believe it only when it keeps saying so
       misses = 0;
-      const was = chat, prevN = omkarN();
-      chat = next;
+      const was = chat, prevN = omkarN(), wasLive = !!was && was.live;
+      chat = next || (was ? { ...was, live: false, end: Math.min(was.end, now()) } : null); // the site forgets a chat after a week; this device keeps it
+      const back = !!was && !!chat && was.start === chat.start && !wasLive && chat.live; // Omkar restarted it
+      if (back) { failNote = askNote = ''; pending = pending.filter(x => x.st !== 'x'); if (document.hidden) flag(true); say('Omkar opened the chat again for 10 minutes.'); }
       if (chat && (!was || was.start !== chat.start)) { // a chat just appeared
-        pending = []; failNote = ''; seen.clear(); animNew = false;
+        pending = []; failNote = askNote = ''; seen.clear(); animNew = false;
         if (!tickT) tick();
-        if (isLive()) { say('Omkar sent you a gift and opened a 10-minute chat with you. Use the chat button at the top of the page.'); if (window.__todGiftCheck) window.__todGiftCheck(); }
-      } else if (chat && omkarN() > prevN && !opened) say('New message from Omkar in the chat.');
-      if (was && was.live && !(chat && chat.live)) watch(10, 20_000); // it just ended; Omkar may open another
+        if (isLive()) { if (document.hidden) flag(true); say('Omkar sent you a gift and opened a 10-minute chat with you. Use the chat button at the top of the page.'); if (window.__todGiftCheck) window.__todGiftCheck(); }
+      } else if (chat && omkarN() > prevN) { if (document.hidden) flag(true); if (!opened) say('New message from Omkar in the chat.'); }
+      keep();
+      if (wasLive && !(chat && chat.live)) watch(10, 20_000); // it just ended; Omkar may open another
       const known = new Set(chat ? chat.lines.map(l => l.c) : []);
       for (const x of pending) if (x.st === 's' && !known.has(x.c) && ++x.miss > 2) { x.st = 'p'; x.miss = 0; } // said sent but never arrived: send it again
-      paint(!!(was && was.live && chat && !chat.live));
+      paint(back || !!(wasLive && chat && !chat.live));
       flush();
     } catch (e) {}
     schedule();
@@ -290,21 +314,19 @@
   const watch = (min, gap) => { watchEnd = Math.max(watchEnd, Date.now() + min * 60_000); watchGap = gap; };
   function schedule() {
     clearTimeout(pollT);
-    if (document.hidden) return; // the tab coming back polls right away
     let ms = 0;
     if (isLive()) ms = opened ? 2500 : 10_000;
     else if (Date.now() < watchEnd) ms = watchGap; // watching for Omkar's gift + chat, a second one included
+    if (ms && document.hidden) ms = 30_000; // slower in another tab; coming back polls right away
     if (ms) pollT = setTimeout(poll, ms);
   }
   function tick() {
     clearInterval(tickT);
     tickT = setInterval(() => {
-      if (!chat) return;
       const was = chip.dataset.live === '1', nowLive = isLive();
       chip.dataset.live = nowLive ? '1' : '0';
       paintChip();
       if (opened) { if (was && !nowLive) { paintTail(); paintList(true); poll(); } }
-      if (!nowLive && !opened && chip.hidden) { clearInterval(tickT); tickT = 0; }
     }, 1000);
   }
 
@@ -341,6 +363,18 @@
   }
   const wait = ms => new Promise(ok => setTimeout(ok, ms));
 
+  // "Chat again": Omkar gets a ping, and the chat opens right here if the answer is yes.
+  async function ask() {
+    if (asking) return;
+    asking = true; askNote = ''; paintTail();
+    try {
+      const r = await post({ rid, ask: 1 }), j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok || j.why === 'asked') { ls.set('chat-asked', now()); say('Asked. The chat opens here when Omkar is free.'); watch(30, 15_000); schedule(); }
+      else askNote = j.why === 'none' ? 'Email works best for this one.' : "That didn't go through. Try again.";
+    } catch (e) { askNote = "That didn't go through. Try again."; }
+    asking = false; paintTail();
+  }
+
   // ---- open / close ----
   const place = () => {
     if (phone()) { p.style.left = p.style.top = ''; return; }
@@ -354,12 +388,12 @@
     p.style.setProperty('--vvh', v.height + 'px');
   };
   function open() {
-    if (!chat) return;
+    if (!chat && !gift()) return;
     clearTimeout(shutT); p.classList.remove('closing');
     opened = true; p.hidden = false; chip.setAttribute('aria-expanded', 'true');
     animNew = false; // lines already there arrive with the panel, not one by one
     p.classList.remove('opening'); void p.offsetWidth; p.classList.add('opening');
-    markRead(); paintTail(); paintList(true); paintChip(); place(); kb();
+    giftRead(); markRead(); paintTail(); paintList(true); paintChip(); place(); kb();
     const ta = p.querySelector('textarea');
     (ta && !coarse ? ta : p.querySelector('.x')).focus({ preventScroll: true });
     poll();
@@ -379,23 +413,26 @@
   p.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && opened && document.activeElement === document.body) close(); });
   p.addEventListener('click', e => {
+    if (e.target.closest('[data-ask]')) { ask(); return; }
     const b = e.target.closest('[data-retry]'); if (!b) return;
     const x = pending.find(y => y.c === b.dataset.retry); if (!x || !isLive()) return;
     x.st = 'p'; failNote = ''; paintList(true); flush();
   });
   addEventListener('resize', () => { if (opened) place(); });
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (opened) kb(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && (chat || reacted() || Date.now() < watchEnd)) poll(); else clearTimeout(pollT); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { schedule(); return; } flag(false); if (chat || reacted() || Date.now() < watchEnd) poll(); });
 
   // ---- the thought of the day sheet: one line under the gift ----
   const tgift = document.getElementById('tgift');
   if (tgift) {
     const line = document.createElement('p'); line.className = 'tchat'; line.hidden = true;
-    line.innerHTML = '<button type="button">chat · <span>10</span> min left</button>';
+    line.innerHTML = '<button type="button">your messages</button>';
     tgift.after(line);
     line.querySelector('button').addEventListener('click', () => { const pop = document.getElementById('todp'); try { pop && pop.hidePopover(); } catch (e) {} setTimeout(open, 60); });
-    setInterval(() => { const on = isLive(); line.hidden = !on || tgift.hidden; if (on) line.querySelector('span').textContent = Math.max(1, Math.ceil(left() / 60000)); }, 1000);
+    setInterval(() => { line.hidden = chip.hidden || tgift.hidden; const s = isLive() ? `chat · ${Math.max(1, Math.ceil(left() / 60000))} min left` : 'your messages', b = line.firstChild; if (b.textContent !== s) b.textContent = s; }, 1000);
   }
+
+  window.__chatGift = () => { paint(); }; // a gift arrived or was opened on the thought card
 
   // ---- when to look ----
   // right after a reaction: watch for 30 minutes (Omkar gets a ping and may answer with a gift + chat)
@@ -403,5 +440,7 @@
   // a reader who reacted before: one look on each visit; within a week of it, keep an eye out for half an hour
   const rx = ls.get('tod-react');
   if (reacted()) { if (Date.now() - Date.parse(rx.date) < 7 * 864e5) watch(30, 30_000); tick(); poll(); }
+  if (Date.now() - (ls.get('chat-asked') || 0) < 432e5) { watch(30, 30_000); poll(); }
   if (!tickT) tick();
+  paint();
 })();

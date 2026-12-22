@@ -3,7 +3,7 @@
 //
 // Live messages sit in Vercel Runtime Cache (shared by every function instance in the region, built in,
 // no setup), so the polling on both sides never spends the Hobby Blob quota. When a chat ends, one
-// transcript is written to Blob (tod/c/<rid>.json) so contact details people share aren't lost.
+// transcript is written to Blob (tod/c/<rid>-<start>.json) so contact details people share aren't lost.
 //
 // Keys (all expire on their own):
 //   chat:v1:<rid>      -> Meta   when the chat started and ends, whether it was ended early or saved
@@ -12,6 +12,7 @@
 //   chat:v1:<rid>:seen -> number when Omkar last had this chat open (decides "here" and whether to ping)
 //   chat:v1:<rid>:rv / :ro -> number  read marks: how far the reader / Omkar has read the other side
 //   chat:v1:<rid>:tv / :to -> number  when the reader / Omkar last said "typing"
+//   chat:v1:<rid>:q    -> number when the reader last asked to chat again (only the reader's requests write it)
 //   chat:v1:open       -> string[] rids with a chat open now, or ended and not saved yet (only /me writes it)
 // Each key has a single writer, so two people typing at once can't overwrite each other. One person
 // sending twice at once is handled by the clients (they send one at a time) and by withLock below.
@@ -37,7 +38,10 @@ export const MAX_READER_MSGS = 20;
 export const MAX_OWNER_MSGS = 60;
 export const MIN_GAP_MS = 2_000; // between two reader messages
 export const MAX_OPEN = 3;
-export const TTL_S = 24 * 60 * 60; // outlives the chat by a day, so a chat nobody was watching when it ended is still saved the next time /me opens
+export const MAX_KEPT = 160; // past this many messages a reopened chat starts clean instead
+export const TTL_S = 7 * 24 * 60 * 60; // outlives the chat by a week: the reader can come back to it, and one nobody was watching when it ended is still saved the next time /me opens
+export const RESUME_MS = 24 * 60 * 60_000; // a chat reopened within a day of its end carries on with the same messages
+export const ASK_GAP_MS = 12 * 60 * 60_000; // a reader can ask to chat again this often, or once more after another chat
 export const SEEN_MS = 20_000; // Omkar had this chat open this recently: he is "here", and a new reader message doesn't ping
 export const TYPING_MS = 6_000;
 
@@ -47,13 +51,14 @@ export type Store = {
   delete: (k: string) => Promise<void>;
 };
 export type Msg = { n: number; t: string; at: number; c?: string };
-export type Meta = { rid: string; start: number; end: number; ended?: number; saved?: boolean };
+export type Meta = { rid: string; start: number; end: number; ended?: number; saved?: boolean; from?: number }; // from: when the last restart began (limits count from there)
 export type Line = { w: "o" | "v"; n: number; t: string; at: number; c?: string };
 export type View = {
-  rid: string; start: number; end: number; live: boolean; lines: Line[];
+  rid: string; start: number; from: number; end: number; live: boolean; lines: Line[];
   read: { v: number; o: number }; // v: the reader has read Omkar's messages up to n; o: Omkar has read the reader's up to n
   typing: { v: boolean; o: boolean };
   here: boolean; // Omkar had this chat open in the last SEEN_MS
+  asked: boolean; // the reader asked for another one since it ended
 };
 
 const RID = /^[a-f0-9]{8}$/;
@@ -106,6 +111,7 @@ const num = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : 0
 const asRids = (x: unknown): string[] => (Array.isArray(x) ? x.filter(isRid) : []);
 
 export const isLive = (m: Meta, now: number) => !m.ended && now < m.end;
+const endOf = (m: Meta) => (m.ended ? Math.min(m.ended, m.end) : m.end);
 
 export function merge(v: Msg[], o: Msg[]): Line[] {
   return [...v.map(m => ({ w: "v" as const, ...m })), ...o.map(m => ({ w: "o" as const, ...m }))].sort((a, b) => a.at - b.at || (a.w === "o" ? -1 : 1));
@@ -115,11 +121,12 @@ export async function read(s: Store, rid: string, now: number): Promise<View | n
   const meta = asMeta(await look(s, K(rid))); // most polls find no chat: one key read twice, not eight
   if (!meta) return null;
   const live = isLive(meta, now);
-  const [v, o, rv, ro, tv, to, seen] = await Promise.all([look(s, K(rid, ":v")), look(s, K(rid, ":o")), ...[":rv", ":ro", ":tv", ":to", ":seen"].map(x => s.get(K(rid, x)))]);
+  const [v, o, rv, ro, tv, to, seen, q] = await Promise.all([look(s, K(rid, ":v")), look(s, K(rid, ":o")), ...[":rv", ":ro", ":tv", ":to", ":seen", ":q"].map(x => s.get(K(rid, x)))]);
   if (live && (!Array.isArray(v) || !Array.isArray(o))) throw new StoreDown(rid);
   const here = live && now - num(seen) < SEEN_MS;
+  const end = endOf(meta);
   return {
-    rid, start: meta.start, end: meta.ended ? Math.min(meta.ended, meta.end) : meta.end, live, lines: merge(asMsgs(v), asMsgs(o)),
+    rid, start: meta.start, from: meta.from ?? meta.start, end, live, asked: !live && num(q) >= end, lines: merge(asMsgs(v), asMsgs(o)),
     read: { v: num(rv), o: num(ro) },
     typing: { v: live && now - num(tv) < TYPING_MS, o: here && now - num(to) < TYPING_MS },
     here,
@@ -139,7 +146,11 @@ export const openRids = async (s: Store, now: number): Promise<string[]> => (awa
 
 export type OpenResult = { ok: true; meta: Meta } | { ok: false; why: "full" | "bad" };
 
-/** Omkar opens (or restarts) a chat with a reader he just gifted. Save an ended chat with them first: this clears it. */
+/**
+ * Omkar opens a chat with a reader. A live one gets a fresh 10 minutes; one that ended within a day carries on with
+ * its messages (both sides keep seeing them, and its transcript is written again when it ends). Anything older starts
+ * clean, so save an ended chat first.
+ */
 export async function openChat(s: Store, rid: string, now: number): Promise<OpenResult> {
   if (!isRid(rid)) return { ok: false, why: "bad" };
   return withLock(OPEN, async () => {
@@ -147,10 +158,16 @@ export async function openChat(s: Store, rid: string, now: number): Promise<Open
     const others = live.filter(r => r !== rid);
     if (others.length >= MAX_OPEN) return { ok: false, why: "full" };
     const old = asMeta(await look(s, K(rid)));
-    // reopening a live chat keeps its messages and start, and gives it a fresh 10 minutes
-    const on = old && isLive(old, now);
-    const meta: Meta = { rid, start: on ? old.start : now, end: now + CHAT_MS };
-    if (!on) await Promise.all([
+    const on = !!old && isLive(old, now);
+    let kept: unknown[] | null = null;
+    if (old && !on && now - endOf(old) < RESUME_MS) {
+      kept = await Promise.all([":v", ":o"].map(x => look(s, K(rid, x))));
+      if (!kept.every(Array.isArray)) { if (!old.saved) throw new StoreDown(rid); kept = null; } // never start over on top of messages that aren't saved
+      else if (kept.flat().length > MAX_KEPT) kept = null;
+    }
+    const meta: Meta = on ? { ...old, end: now + CHAT_MS } : kept ? { rid, start: old!.start, from: now, end: now + CHAT_MS } : { rid, start: now, end: now + CHAT_MS };
+    if (kept) await Promise.all([":v", ":o"].map((x, i) => setSure(s, K(rid, x), kept![i], Array.isArray))); // so they last as long as the chat
+    else if (!on) await Promise.all([
       ...[":v", ":o"].map(x => setSure(s, K(rid, x), [], v => Array.isArray(v) && !v.length)),
       ...[":rv", ":ro", ":tv", ":to", ":seen"].map(x => s.delete(K(rid, x))),
     ]);
@@ -187,7 +204,7 @@ async function append(s: Store, who: "v" | "o", rid: string, t: string, now: num
   const list = asMsgs(raw);
   const dup = c && list.find(m => m.c === c);
   if (dup) return { ok: true, msg: dup }; // a retry of a message that already landed
-  if (list.length >= (who === "v" ? MAX_READER_MSGS : MAX_OWNER_MSGS)) return { ok: false, why: "full" };
+  if (list.filter(m => m.at >= (meta.from ?? 0)).length >= (who === "v" ? MAX_READER_MSGS : MAX_OWNER_MSGS)) return { ok: false, why: "full" };
   const last = list[list.length - 1];
   if (who === "v" && last && now - last.at < MIN_GAP_MS) return { ok: false, why: "slow" };
   const msg: Msg = { n: (last ? last.n : 0) + 1, t, at: Math.max(now, last ? last.at + 1 : 0), ...(c ? { c } : {}) };
@@ -197,7 +214,7 @@ async function append(s: Store, who: "v" | "o", rid: string, t: string, now: num
 
 /** "I've read the other side's messages up to n." Only moves forward; written only when it changes. */
 export async function markRead(s: Store, who: "v" | "o", rid: string, n: unknown, now: number): Promise<void> {
-  if (!isRid(rid) || typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > 200) return;
+  if (!isRid(rid) || typeof n !== "number" || !Number.isInteger(n) || n < 1 || n > 500) return;
   const meta = asMeta(await s.get(K(rid)));
   if (!meta || now > meta.end + TTL_S * 1000) return;
   const cur = num(await s.get(K(rid, ":r" + who)));
@@ -224,6 +241,20 @@ export async function ownerSeenRecently(s: Store, rid: string, now: number): Pro
   return now - (Number(await s.get(K(rid, ":seen"))) || 0) < SEEN_MS;
 }
 
+/** Can this reader ask Omkar for another chat now? One ask per chat that ended, and otherwise one every ASK_GAP_MS. */
+export async function canAsk(s: Store, rid: string, now: number): Promise<{ ok: boolean; had: boolean }> {
+  if (!isRid(rid)) return { ok: false, had: false };
+  const [m, q] = await Promise.all([look(s, K(rid)).then(asMeta), s.get(K(rid, ":q")).then(num)]);
+  if (m && isLive(m, now)) return { ok: false, had: true };
+  return { ok: !(q && now - q < ASK_GAP_MS && (!m || q >= endOf(m))), had: !!m };
+}
+export async function markAsked(s: Store, rid: string, now: number): Promise<void> {
+  await s.set(K(rid, ":q"), now, { ttl: TTL_S });
+}
+export const Q_PREFIX = "tod/q/"; // one small file per reader who asked, so /me still shows it if the ping was missed
+export const askPath = (rid: string) => `${Q_PREFIX}${rid}.json`;
+export const pingForAsk = (rid: string) => ({ title: `Reader ${rid.slice(0, 3)} wants to chat again`, body: "Open the inbox to start 10 minutes.", tag: "chat-" + rid, url: "/me#chat-" + rid });
+
 /** What to write for a chat that ended and has no saved copy yet. Call markSaved once it is written. */
 export async function transcriptOf(s: Store, rid: string, now: number): Promise<{ path: string; body: string; start: number } | null> {
   const m = asMeta(await look(s, K(rid)));
@@ -232,7 +263,7 @@ export async function transcriptOf(s: Store, rid: string, now: number): Promise<
   if (!Array.isArray(v) || !Array.isArray(o)) return null; // couldn't read it: try again on the next look
   const lines = merge(asMsgs(v), asMsgs(o));
   if (!lines.length) { await markSaved(s, rid, m.start); return null; } // nothing was said
-  const end = m.ended ? Math.min(m.ended, m.end) : m.end;
+  const end = endOf(m);
   return { path: transcriptPath(rid, m.start), start: m.start, body: JSON.stringify({ rid, start: m.start, end, lines: lines.map(({ w, t, at }) => ({ w, t, at })) }) };
 }
 export async function markSaved(s: Store, rid: string, start: number): Promise<void> {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CHAT_MS, MAX_LEN, MAX_OPEN, MAX_READER_MSGS, TYPING_MS, cleanText, endChat, markRead, markSeen, openChat, openRids, ownerSeenRecently, pingFor, parseTranscriptPath, read, send, setTyping, transcriptOf, markSaved, leave, openState } from "../lib/chat.ts";
+import { CHAT_MS, MAX_LEN, MAX_OPEN, MAX_READER_MSGS, TYPING_MS, cleanText, endChat, markRead, markSeen, openChat, openRids, ownerSeenRecently, pingFor, parseTranscriptPath, read, send, setTyping, transcriptOf, markSaved, leave, openState, canAsk, markAsked, RESUME_MS, ASK_GAP_MS } from "../lib/chat.ts";
 
 const mem = () => { const m = new Map(); return { m, get: async k => (m.has(k) ? structuredClone(m.get(k)) : null), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async k => { m.delete(k); } }; };
 const A = "a1b2c3d4", B = "b2c3d4e5";
@@ -54,11 +54,44 @@ test("at most 3 chats at once; ended or expired ones free a slot; reopening keep
   assert.equal((await read(s, ids[3], t0 + 300)).lines.length, 1);
 });
 
-test("a new chat with the same reader starts clean", async () => {
+test("a chat restarted within a day carries on; a later one starts clean", async () => {
   const s = mem();
-  await openChat(s, A, 0); await send(s, "v", A, "old", 1);
-  await openChat(s, A, CHAT_MS + 5);
-  assert.equal((await read(s, A, CHAT_MS + 6)).lines.length, 0);
+  await openChat(s, A, 0);
+  for (let i = 0; i < MAX_READER_MSGS; i++) await send(s, "v", A, "m" + i, i * 2000);
+  await endChat(s, A, 50_000); await markSaved(s, A, 0);
+  await openChat(s, A, 60_000);
+  let v = await read(s, A, 60_001);
+  assert.equal(v.live, true); assert.equal(v.start, 0); assert.equal(v.from, 60_000); assert.equal(v.end, 60_000 + CHAT_MS);
+  assert.equal(v.lines.length, MAX_READER_MSGS);
+  assert.equal((await send(s, "v", A, "after the restart", 61_000)).msg.n, MAX_READER_MSGS + 1); // limits count from the restart
+  await endChat(s, A, 62_000);
+  const t = await transcriptOf(s, A, 62_001); // due again, same file, with everything in it
+  assert.equal(t.path, "tod/c/a1b2c3d4.json"); assert.equal(JSON.parse(t.body).lines.length, MAX_READER_MSGS + 1);
+  await openChat(s, A, 62_000 + RESUME_MS);
+  v = await read(s, A, 62_001 + RESUME_MS);
+  assert.equal(v.lines.length, 0); assert.equal(v.start, 62_000 + RESUME_MS);
+});
+
+test("restarting never wipes messages that aren't saved yet", async () => {
+  const m = mem(); let down = false;
+  const s = { ...m, get: async k => (down && k.endsWith(":v") ? null : m.get(k)) };
+  await openChat(s, A, 5); await send(s, "v", A, "keep me", 6); await endChat(s, A, 7);
+  down = true; await assert.rejects(openChat(s, A, 8));
+  down = false; await openChat(s, A, 9);
+  assert.deepEqual((await read(s, A, 10)).lines.map(l => l.t), ["keep me"]);
+});
+
+test("asking for another chat: once per ended chat, never while one is live", async () => {
+  const s = mem();
+  assert.deepEqual(await canAsk(s, A, 1), { ok: true, had: false }); // the route also wants a gift from these
+  await openChat(s, A, 10); assert.equal((await canAsk(s, A, 11)).ok, false);
+  await endChat(s, A, 20); assert.equal((await read(s, A, 21)).asked, false);
+  assert.deepEqual(await canAsk(s, A, 21), { ok: true, had: true });
+  await markAsked(s, A, 22);
+  assert.equal((await read(s, A, 23)).asked, true); assert.equal((await canAsk(s, A, 23)).ok, false);
+  await openChat(s, A, 30); assert.equal((await read(s, A, 31)).asked, false);
+  await endChat(s, A, 40); assert.equal((await canAsk(s, A, 41)).ok, true); // another chat, another ask
+  await markAsked(s, A, 42); assert.equal((await canAsk(s, A, 43 + ASK_GAP_MS)).ok, true);
 });
 
 test("ending early stops the chat; the transcript stays due until it is marked saved", async () => {

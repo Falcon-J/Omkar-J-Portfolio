@@ -90,6 +90,8 @@
     onchange: null, ontick: null, onnote: null,
     /** The newest chat with this reader that the live store still has: live, or ended within a day. */
     get: byRid,
+    /** It ended less than a day ago, so opening it again carries on with the same messages. */
+    canResume: rid => { const c = byRid(rid); return !!c && !live(c) && now() - c.end < 864e5; },
     all: () => chats,
     isLive: rid => live(byRid(rid)),
     left: rid => { const c = byRid(rid); return c ? left(c) : 0; },
@@ -129,10 +131,12 @@
       if (savedCopies[k]) return savedCopies[k];
       try {
         const r = await fetch('/api/chat-admin?saved=' + rid + '&start=' + start, { cache: 'no-store' }), j = await r.json();
-        if (r.ok && j.saved && Array.isArray(j.saved.lines)) return (savedCopies[k] = j.saved);
+        if (r.ok && j.saved && Array.isArray(j.saved.lines)) return (savedCopies[k] = { ...j.saved, got: now() });
       } catch (e) {}
       return null;
     },
+    /** Drops kept copies saved again since (a chat that was restarted). */
+    stale(rid, start, at) { const k = rid + '/' + start; if (savedCopies[k] && savedCopies[k].got < at) delete savedCopies[k]; },
     savedNow: (rid, start) => savedCopies[rid + '/' + start] || null,
     refresh: poll,
   };

@@ -3607,6 +3607,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     $('tgk').textContent = 'a gift from Omkar · ' + v.k; $('tgt').innerHTML = v.h; $('tgift').hidden = false;
     const seen = ls.get('tod-gift-seen') === g.at;
     $('todgift').hidden = seen; if (!seen) $('todnew').hidden = true;
+    if (window.__chatGift) window.__chatGift();
     if (fresh) { live('Omkar sent you a gift: ' + v.k + '. Open the thought of the day to see it.'); if (g.g === 0 && window.__stellaTrick) window.__stellaTrick('thanks for reading!'); }
   };
   const checkGift = async () => {
@@ -3616,6 +3617,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
       if (g && (!had || had.at !== g.at)) { ls.set('tod-gift', g); showGift(g, true); stopPoll(); }
     } catch (e) {}
   };
+  window.__todGiftView = giftView; // the messages panel shows the gift too (chat.js)
   window.__todGiftCheck = checkGift; // the live chat asks for a fresh look when Omkar opens one
   const stopPoll = () => { clearInterval(pollT); pollT = 0; };
   const poll = () => { // while the page is open: every 45 s for 10 minutes after a reaction
@@ -3629,7 +3631,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     p.querySelectorAll('.tr').forEach(x => x.setAttribute('aria-pressed', !!r && r.r === x.dataset.r));
     $('tch').hidden = !(r && r.r === 'push');
     p.querySelectorAll('.tc').forEach(x => x.setAttribute('aria-pressed', !!r && r.reason === +x.dataset.c));
-    $('tmsg').hidden = !r; if (r) $('tmsg').textContent = (r.r === 'agree' ? 'Glad it landed.' : 'Thanks for pushing back.') + ' Omkar sees your reaction, not who you are.';
+    $('tmsg').hidden = !r; if (r) $('tmsg').textContent = (r.r === 'agree' ? 'Glad it landed.' : 'Thanks for pushing back.') + ' Omkar sees your reaction, not who you are. A reply shows up at the top of this page.';
     $('tsp').hidden = !r;
     // "show me an example": hand the thought to Google AI Mode (udm=50) for a worked example. Only the thought's text is sent.
     const ai = !!r && r.r === 'push' && r.reason === 2; $('taib').hidden = !ai;
