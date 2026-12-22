@@ -5,9 +5,9 @@
 
 export const PATH = "site/seasons.json";
 export const PIECES = {
-  sky: ["none", "snow", "fireworks", "kites", "tricolour", "gulal", "lanterns", "petals", "crescent"],
-  stella: ["none", "santa", "party", "garland", "splash", "rakhi", "feather"],
-  patio: ["none", "snowlights", "lights", "diyas", "rangoli", "pookalam", "toran", "splash", "handi"],
+  sky: ["none", "snow", "fireworks", "kites", "tricolour", "gulal", "lanterns", "petals", "crescent", "moon", "sun"],
+  stella: ["none", "santa", "party", "garland", "splash", "rakhi", "feather", "dandiya"],
+  patio: ["none", "snowlights", "lights", "trilights", "diyas", "kandil", "rangoli", "pookalam", "toran", "gudi", "modak", "bonfire", "wheat", "splash", "handi"],
 } as const;
 export const MAX_SEASONS = 60;
 

@@ -59,3 +59,12 @@ test("rejects what /me should never save", () => {
   assert.deepEqual(checkConfig({ on: false, seasons: null }), { on: false, seasons: null });
   assert.deepEqual(parseStored("junk"), { on: true, seasons: null });
 });
+
+test("every built-in season shows on the first screen, and only sister festivals look alike", () => {
+  const seen = {};
+  for (const s of D.DEFAULTS) {
+    assert.ok(s.sky !== "none" || s.stella !== "none", s.id + " shows nothing until the patio");
+    (seen[[s.sky, s.stella, s.patio]] ||= []).push(s.id);
+  }
+  assert.deepEqual(Object.values(seen).filter(v => v.length > 1).map(v => v.join()).sort(), ["eid-fitr,eid-adha", "republic,independence"].sort());
+});
