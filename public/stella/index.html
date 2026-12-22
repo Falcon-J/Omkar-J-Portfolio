@@ -579,6 +579,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 .sm-back:hover{color:var(--fg)}.sm-back:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
 .sm-gp h2{font:600 24px var(--pix);margin:0 0 10px;max-width:none}.sm-gp h2:focus{outline:none}
 .sm-more .tbtn{margin-left:auto}
+.sm-more .fxt{min-height:44px;padding:0 12px;font-size:13px;gap:0}.sm-more .fxt[hidden]{display:none}
 .sm-grow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto 1fr auto auto;gap:8px 12px;align-items:center;margin-top:22px;padding:16px;border:1px solid var(--line);border-radius:10px;cursor:pointer;opacity:0;transition:opacity .4s,border-color var(--fast)}
 .sm-grow:hover{border-color:var(--accent)}.sm-grow:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sm-grow canvas{width:21px;height:15px}
@@ -1038,7 +1039,7 @@ dialog.stkd[open]{animation:stkup .32s var(--out)}
       <a href="#projects" style="--k:0">projects</a><a href="#work" style="--k:1">work</a><a href="#learn" style="--k:2">education</a><a href="#beyond" style="--k:3">beyond</a><a href="#contact" style="--k:4">contact</a>
       <button class="sm-grow" id="smgames" type="button" style="--k:5"><canvas class="paw" width="7" height="5" aria-hidden="true"></canvas><canvas class="tro" width="13" height="13" aria-hidden="true"></canvas><span class="t">Stella's games</span><b class="gcnt">0/9</b><span class="arr" aria-hidden="true">›</span><span class="gprog" aria-hidden="true"></span><i class="sr"> played, open the list</i></button>
       <button class="sm-grow sm-stk" id="smstk" type="button" style="--k:5.5" aria-haspopup="dialog" aria-controls="stkd" hidden><svg class="stki" viewBox="0 0 8 8" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h6v1H1v6h4v1H0z"/><path d="M6 1h1v1H6zM7 2h1v3H7zM5 5h3v1H5zM5 6h1v2H5zM6 6h1v1H6z"/><path d="M2 2h2v2H2zM4 3h1v1H4z" opacity=".55"/></svg><span class="t">Sticker pack</span><b class="new-t">new</b><span class="arr" aria-hidden="true">›</span><small>Unlocked for playing all nine</small></button>
-      <div class="sm-more" style="--k:6"><a href="https://drive.google.com/file/d/1bSWwfai-umu7RCO4fpXjE_EykY1VE2AR/view?usp=drive_link" target="_blank" rel="noopener">resume ↗</a><a href="https://github.com/Falcon-J" target="_blank" rel="noopener">github ↗</a><a href="/analytics">analytics</a></div>
+      <div class="sm-more" style="--k:6"><a href="https://drive.google.com/file/d/1bSWwfai-umu7RCO4fpXjE_EykY1VE2AR/view?usp=drive_link" target="_blank" rel="noopener">resume ↗</a><a href="https://github.com/Falcon-J" target="_blank" rel="noopener">github ↗</a><a href="/analytics">analytics</a><button class="btn fxt" type="button" id="fxt" role="switch" aria-checked="true" hidden></button></div>
     </nav>
     <div class="sm-pane sm-gp" id="smgp" role="group" aria-labelledby="smgh">
       <div class="sm-bar"><button class="sm-back" id="smback" type="button"><span aria-hidden="true">‹</span> menu</button><button class="tbtn" type="button" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
@@ -1538,6 +1539,19 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SC = () => innerWidth < 700 ? 2 : 3;
 const isLight = () => root.dataset.theme === 'light';
+/* ---------- seasons: a small festive layer on a few dates (India time). It only ever draws in the sky behind
+   the page, on Stella and on her patio, never over the page. ?season=christmas previews one, ?season=off hides it,
+   and visitors can switch it off from the menu (kept in their browser). */
+const SEASONS = [{ id: 'christmas', name: 'Christmas', from: '12-20', to: '12-26' }];
+const SEASON = (() => {
+  let q = null; try { q = new URLSearchParams(location.search).get('season'); } catch (e) {}
+  if (q === 'off') return null;
+  if (q) return SEASONS.find(s => s.id === q) || null;
+  const md = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(5, 10);
+  return SEASONS.find(s => s.from <= md && md <= s.to) || null;
+})();
+let fx = null;
+try { fx = SEASON && localStorage.getItem('fx-off') !== '1' ? SEASON.id : null; } catch (e) { fx = SEASON ? SEASON.id : null; }
 const setScale = () => root.style.setProperty('--s', SC());
 setScale();
 
@@ -1743,7 +1757,8 @@ function tick(now){
   const set = now < life.blink ? SPRITES_BLINK : now < life.ear ? SPRITES_EAR : SPRITES;
   const f = (set[st.anim] || set.sit)[st.frame % (set[st.anim] || set.sit).length];
   ctx.clearRect(0, 0, FW, FH); ctx.save(); if (st.face < 0){ ctx.translate(FW, 0); ctx.scale(-1, 1); } ctx.drawImage(f, 0, 0);
-  if (root.classList.contains('champ')) try { wearHat(f); } catch (e) {}
+  if (fx === 'christmas') try { wearSanta(f); } catch (e) {}
+  else if (root.classList.contains('champ')) try { wearHat(f); } catch (e) {}
   ctx.restore();
   place(); requestAnimationFrame(tick);
 }
@@ -1762,6 +1777,18 @@ function wearHat(f){
   const h = skull(f); if (!h) return;
   const x0 = Math.round(h.x - 2), y0 = h.y - 2;   // the brim sits on the skull's top outline, between the ears
   HAT.forEach((row, j) => [...row].forEach((k, i) => { if (HAT_PAL[k]){ ctx.fillStyle = HAT_PAL[k]; ctx.fillRect(x0 + i, y0 + j, 1, 1); } }));
+}
+/* Christmas: a Santa hat, centred on her skull between the ears, its tip and pompom flopping back */
+const SANTA = ['.WW.RR....', '.WWRRRRr..', '...RRRRRr.', '..HHHHHHHH', '..GGGGGGGG'], SANTA_PAL = { R: '#d8433b', r: '#a8302b', W: '#fbf7f0', H: '#fbf7f0', G: '#d9d2c4' };
+const SPANS = new WeakMap();
+function wearSanta(f){
+  const h = skull(f); if (!h) return;
+  let sp = SPANS.get(f);
+  if (!sp){ const d = f.getContext('2d').getImageData(0, h.y, FW, 1).data; let a = Math.round(h.x), b = a;
+    while (a > 0 && d[(a - 1) * 4 + 3] > 0) a--; while (b < FW - 1 && d[(b + 1) * 4 + 3] > 0) b++;
+    sp = (a + b) / 2; SPANS.set(f, sp); }
+  const x0 = Math.round(sp - 5.5), y0 = h.y - 4;
+  SANTA.forEach((row, j) => [...row].forEach((k, i) => { if (SANTA_PAL[k]){ ctx.fillStyle = SANTA_PAL[k]; ctx.fillRect(x0 + i, y0 + j, 1, 1); } }));
 }
 const moveP = m => new Promise(res => { st.move = { ...m, t0: performance.now(), res }; });
 async function walkTo(x){
@@ -2243,6 +2270,7 @@ $$('.bowl').forEach(b => b.addEventListener('click', () => {
 /* ---------- patio ---------- */
 const patio = $('#patio'), pcv = $('#patiocv'), house = $('#house');
 const PDECK = 16, PFENCE = 17;
+const XMAS = ['#ff5b4f', '#5fcf8a', '#ffd98a', '#7fb2ff'];
 let pGeo = {};
 function paintPatio(){
   const sc = SC(), r = patio.getBoundingClientRect(), W = Math.ceil(r.width / sc), H = 96;
@@ -2268,7 +2296,13 @@ function paintPatio(){
   const PARTY = ['#ffdb94', '#ffc978', '#f4b45e', '#e39a3a', '#c97a1f'];
   for (let x0 = 0; x0 < W; x0 += 84) for (let i = 0; i <= 84; i += 2){
     const y = fenceTop - 8 + Math.round(Math.sin(i / 84 * Math.PI) * 4); R(x0 + i, y, 2, 1, C.wire);
-    if (i && i % 14 === 0 && i < 84){ const col = party ? PARTY[(i / 14 + party + (x0 / 84 | 0)) % 5] : C.bulb; R(x0 + i, y + 1, 2, 2, col); g.fillStyle = party ? col + '55' : C.glow; g.fillRect(x0 + i - 2, y - 1, 6, 6); }
+    if (i && i % 14 === 0 && i < 84){ const xm = !party && fx === 'christmas', col = party ? PARTY[(i / 14 + party + (x0 / 84 | 0)) % 5] : xm ? XMAS[(i / 14 + (x0 / 84 | 0)) % 4] : C.bulb; R(x0 + i, y + 1, 2, 2, col); g.fillStyle = party || xm ? col + '44' : C.glow; g.fillRect(x0 + i - 2, y - 1, 6, 6); }
+  }
+  if (fx === 'christmas'){   // snow along the fence rail, on the post caps and the deck edge
+    const SN = isLight() ? '#ffffff' : '#dfe6ea', SN2 = isLight() ? '#e3e8ea' : '#b9c3c9';
+    for (let x = 0; x < W; x++){ if ((x * 7) % 13 > 3) R(x, fenceTop - 1, 1, 1, SN); R(x, fenceTop, 1, 1, (x * 5) % 11 > 6 ? SN2 : SN); }
+    for (let x = 4; x < W; x += 84) R(x - 1, fenceTop - 4, 5, 1, SN);
+    for (let x = 0; x < W; x++) if ((x * 3) % 7 > 1) R(x, deckTop, 1, 1, SN);
   }
   const px0 = 6; R(px0, deckTop - 5, 8, 5, C.pot); R(px0 - 1, deckTop - 6, 10, 2, C.pot);
   for (const [dx, dy, w, h, c] of [[0, -14, 3, 8, C.leaf], [3, -17, 3, 11, C.leaf2], [6, -13, 3, 7, C.leaf], [-2, -10, 3, 4, C.leaf2], [8, -9, 3, 4, C.leaf2]]) R(px0 + dx, deckTop + dy, w, h, c);
@@ -2664,6 +2698,14 @@ function celebrate(){
 
 /* ---------- start ---------- */
 repaints.push(paintDesk, paintJar, paintPatio, paintPaw);
+{ // the menu switch for this season's effects; the choice stays in this browser
+  const b = $('#fxt');
+  if (b && SEASON){
+    const show = () => { b.innerHTML = SEASON.name.toLowerCase() + ' effects<span aria-hidden="true">: ' + (fx ? 'on' : 'off') + '</span>'; b.setAttribute('aria-checked', !!fx); };
+    b.hidden = false; show();
+    b.addEventListener('click', () => { fx = fx ? null : SEASON.id; try { localStorage.setItem('fx-off', fx ? '0' : '1'); } catch (e) {} show(); repaints.forEach(f => f()); });
+  }
+}
 repaints.forEach(f => f());
 requestAnimationFrame(tick);
 const ld = $('#loader');
@@ -2909,7 +2951,7 @@ const PAL = {
   day:   { top: '#d9e7ec', low: '#f3efe6', glow: '#f8e0c4', glow2: '#f7d6b2' }
 };
 const FENCE = 96 - 16 - 17;   // fence line in patio pixels, matches PDECK and PFENCE
-let W = 0, H = 0, sc = 3, stars = [], clouds = [], t = 0, seed = 11;
+let W = 0, H = 0, sc = 3, stars = [], clouds = [], flakes = [], t = 0, seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
@@ -2925,6 +2967,18 @@ function build(){
     for (let bx = 3; bx < w - 6; ){ const pw = 7 + rnd() * 6 | 0, mid = 1 - Math.abs((bx + pw / 2) / w - .5) * 2, ph = 3 + Math.round(mid * 5 + rnd() * 2); puffs.push([bx, -3 - ph, pw, ph + 1]); bx += pw - 2; }
     puffs.push([0, -4, w, 4]);
     clouds.push({ x: rnd() * W, y: rnd() * H * 1.6, w, puffs, v: .04 + rnd() * .07 });
+  }
+  flakes = []; const nf = Math.round(W * H / (innerWidth < 700 ? 380 : 230));
+  for (let i = 0; i < nf; i++) flakes.push({ x: rnd() * W, y: rnd() * H, v: .25 + rnd() * .45, ph: rnd() * 6.3, big: rnd() < .06, a: .35 + rnd() * .45 });
+}
+/* Christmas: pixel snow drifting down behind everything, stopping at the patio. Still under reduced motion. */
+function snow(night, hy){
+  const T = REDUCED ? 0 : t;
+  for (const p of flakes){
+    const y = Math.round((p.y + p.v * T) % (H + 4)) - 2, x = Math.round(((p.x + Math.sin(T * .06 + p.ph) * 2) % W + W) % W);
+    if (y > hy - 2) continue;
+    if (night){ g.fillStyle = `rgba(240,244,250,${p.a.toFixed(2)})`; g.fillRect(x, y, 1, 1); if (p.big){ g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); g.fillRect(x, y + 1, 1, 1); } }
+    else { g.fillStyle = 'rgba(120,145,160,.5)'; g.fillRect(x, y + 1, 1, 1); if (p.big){ g.fillRect(x - 1, y + 1, 1, 1); g.fillRect(x + 1, y + 1, 1, 1); } g.fillStyle = '#fff'; g.fillRect(x, y, 1, 1); if (p.big){ g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); } }
   }
 }
 function puff(x, y, w, h, a){
@@ -2965,6 +3019,7 @@ function drawSky(){
     }
     if (hy < H + 30){ seed = 5; for (let x = -6; x < W; ){ const w = 12 + rnd() * 18 | 0, h = 4 + rnd() * 8 | 0; puff(x, hy - 10 - h, w, h + 12, .9); x += w - 4; } }
   }
+  if (fx === 'christmas') snow(night, hy);
 }
 let raf = 0; const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawSky(); }); };
 addEventListener('scroll', req, { passive: true });
