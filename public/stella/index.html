@@ -1539,19 +1539,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const SC = () => innerWidth < 700 ? 2 : 3;
 const isLight = () => root.dataset.theme === 'light';
-/* ---------- seasons: a small festive layer on a few dates (India time). It only ever draws in the sky behind
-   the page, on Stella and on her patio, never over the page. ?season=christmas previews one, ?season=off hides it,
-   and visitors can switch it off from the menu (kept in their browser). */
-const SEASONS = [{ id: 'christmas', name: 'Christmas', from: '12-20', to: '12-26' }];
-const SEASON = (() => {
-  let q = null; try { q = new URLSearchParams(location.search).get('season'); } catch (e) {}
-  if (q === 'off') return null;
-  if (q) return SEASONS.find(s => s.id === q) || null;
-  const md = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(5, 10);
-  return SEASONS.find(s => s.from <= md && md <= s.to) || null;
-})();
-let fx = null;
-try { fx = SEASON && localStorage.getItem('fx-off') !== '1' ? SEASON.id : null; } catch (e) { fx = SEASON ? SEASON.id : null; }
+/* ---------- seasons: a small festive layer for Indian festivals, Christmas and New Year (India time).
+   It only draws in the sky behind the page, on Stella and on her patio, never over the page.
+   Schedule: /api/season (saved from /me) or the built-in dates in seasons-data.js; pieces: seasons.js, loaded
+   only when a season is showing. ?season=<id> previews one, ?season=off hides it, and visitors can switch it
+   off from the menu (kept in their browser). */
+let fx = null, SEASON = null, fxT = 0;
 const setScale = () => root.style.setProperty('--s', SC());
 setScale();
 
@@ -1757,7 +1750,7 @@ function tick(now){
   const set = now < life.blink ? SPRITES_BLINK : now < life.ear ? SPRITES_EAR : SPRITES;
   const f = (set[st.anim] || set.sit)[st.frame % (set[st.anim] || set.sit).length];
   ctx.clearRect(0, 0, FW, FH); ctx.save(); if (st.face < 0){ ctx.translate(FW, 0); ctx.scale(-1, 1); } ctx.drawImage(f, 0, 0);
-  if (fx === 'christmas') try { wearSanta(f); } catch (e) {}
+  if (fx && fx.stella !== 'none' && window.SeasonFX) try { SeasonFX.stella(ctx, fx.stella, f, headAt(f)); } catch (e) {}
   else if (root.classList.contains('champ')) try { wearHat(f); } catch (e) {}
   ctx.restore();
   place(); requestAnimationFrame(tick);
@@ -1778,17 +1771,15 @@ function wearHat(f){
   const x0 = Math.round(h.x - 2), y0 = h.y - 2;   // the brim sits on the skull's top outline, between the ears
   HAT.forEach((row, j) => [...row].forEach((k, i) => { if (HAT_PAL[k]){ ctx.fillStyle = HAT_PAL[k]; ctx.fillRect(x0 + i, y0 + j, 1, 1); } }));
 }
-/* Christmas: a Santa hat, centred on her skull between the ears, its tip and pompom flopping back */
-const SANTA = ['.WW.RR....', '.WWRRRRr..', '...RRRRRr.', '..HHHHHHHH', '..GGGGGGGG'], SANTA_PAL = { R: '#d8433b', r: '#a8302b', W: '#fbf7f0', H: '#fbf7f0', G: '#d9d2c4' };
+/* where a seasonal hat or garland goes: the centre of her skull's top row, and that row */
 const SPANS = new WeakMap();
-function wearSanta(f){
-  const h = skull(f); if (!h) return;
+function headAt(f){
+  const h = skull(f); if (!h) return null;
   let sp = SPANS.get(f);
-  if (!sp){ const d = f.getContext('2d').getImageData(0, h.y, FW, 1).data; let a = Math.round(h.x), b = a;
+  if (sp === undefined){ const d = f.getContext('2d').getImageData(0, h.y, FW, 1).data; let a = Math.round(h.x), b = a;
     while (a > 0 && d[(a - 1) * 4 + 3] > 0) a--; while (b < FW - 1 && d[(b + 1) * 4 + 3] > 0) b++;
     sp = (a + b) / 2; SPANS.set(f, sp); }
-  const x0 = Math.round(sp - 5.5), y0 = h.y - 4;
-  SANTA.forEach((row, j) => [...row].forEach((k, i) => { if (SANTA_PAL[k]){ ctx.fillStyle = SANTA_PAL[k]; ctx.fillRect(x0 + i, y0 + j, 1, 1); } }));
+  return { x: sp, y: h.y };
 }
 const moveP = m => new Promise(res => { st.move = { ...m, t0: performance.now(), res }; });
 async function walkTo(x){
@@ -2270,7 +2261,6 @@ $$('.bowl').forEach(b => b.addEventListener('click', () => {
 /* ---------- patio ---------- */
 const patio = $('#patio'), pcv = $('#patiocv'), house = $('#house');
 const PDECK = 16, PFENCE = 17;
-const XMAS = ['#ff5b4f', '#5fcf8a', '#ffd98a', '#7fb2ff'];
 let pGeo = {};
 function paintPatio(){
   const sc = SC(), r = patio.getBoundingClientRect(), W = Math.ceil(r.width / sc), H = 96;
@@ -2293,17 +2283,12 @@ function paintPatio(){
   for (let row = 0; row < 2; row++){ const y = deckTop + row * 3; R(0, y + 2, W, 1, C.joint); for (let x = (row * 23) % 40; x < W; x += 40) R(x, y, 1, 2, C.joint); if (row % 2) R(0, y, W, 2, C.deck2); }
   R(0, deckTop + 6, W, 1, C.joint); R(0, deckTop + 7, W, PDECK - 7, C.deck2);
   R(0, deckTop, W, 1, C.rail);
-  const PARTY = ['#ffdb94', '#ffc978', '#f4b45e', '#e39a3a', '#c97a1f'];
+  const PARTY = ['#ffdb94', '#ffc978', '#f4b45e', '#e39a3a', '#c97a1f'], FB = fx && window.SeasonFX ? SeasonFX.bulbs(fx.patio) : null;
   for (let x0 = 0; x0 < W; x0 += 84) for (let i = 0; i <= 84; i += 2){
     const y = fenceTop - 8 + Math.round(Math.sin(i / 84 * Math.PI) * 4); R(x0 + i, y, 2, 1, C.wire);
-    if (i && i % 14 === 0 && i < 84){ const xm = !party && fx === 'christmas', col = party ? PARTY[(i / 14 + party + (x0 / 84 | 0)) % 5] : xm ? XMAS[(i / 14 + (x0 / 84 | 0)) % 4] : C.bulb; R(x0 + i, y + 1, 2, 2, col); g.fillStyle = party || xm ? col + '44' : C.glow; g.fillRect(x0 + i - 2, y - 1, 6, 6); }
+    if (i && i % 14 === 0 && i < 84){ const xm = !party && FB, col = party ? PARTY[(i / 14 + party + (x0 / 84 | 0)) % 5] : xm ? FB[(i / 14 + (x0 / 84 | 0)) % FB.length] : C.bulb; R(x0 + i, y + 1, 2, 2, col); g.fillStyle = party || xm ? col + '44' : C.glow; g.fillRect(x0 + i - 2, y - 1, 6, 6); }
   }
-  if (fx === 'christmas'){   // snow along the fence rail, on the post caps and the deck edge
-    const SN = isLight() ? '#ffffff' : '#dfe6ea', SN2 = isLight() ? '#e3e8ea' : '#b9c3c9';
-    for (let x = 0; x < W; x++){ if ((x * 7) % 13 > 3) R(x, fenceTop - 1, 1, 1, SN); R(x, fenceTop, 1, 1, (x * 5) % 11 > 6 ? SN2 : SN); }
-    for (let x = 4; x < W; x += 84) R(x - 1, fenceTop - 4, 5, 1, SN);
-    for (let x = 0; x < W; x++) if ((x * 3) % 7 > 1) R(x, deckTop, 1, 1, SN);
-  }
+  if (fx && window.SeasonFX) try { SeasonFX.patio(R, { piece: fx.patio, W, H, deckTop, fenceTop, light: isLight(), t: fxT, reduced: REDUCED }); } catch (e) {}
   const px0 = 6; R(px0, deckTop - 5, 8, 5, C.pot); R(px0 - 1, deckTop - 6, 10, 2, C.pot);
   for (const [dx, dy, w, h, c] of [[0, -14, 3, 8, C.leaf], [3, -17, 3, 11, C.leaf2], [6, -13, 3, 7, C.leaf], [-2, -10, 3, 4, C.leaf2], [8, -9, 3, 4, C.leaf2]]) R(px0 + dx, deckTop + dy, w, h, c);
   /* a round cushion bed, cat-sized, sitting on the deck */
@@ -2698,13 +2683,39 @@ function celebrate(){
 
 /* ---------- start ---------- */
 repaints.push(paintDesk, paintJar, paintPatio, paintPaw);
-{ // the menu switch for this season's effects; the choice stays in this browser
-  const b = $('#fxt');
-  if (b && SEASON){
-    const show = () => { b.innerHTML = SEASON.name.toLowerCase() + ' effects<span aria-hidden="true">: ' + (fx ? 'on' : 'off') + '</span>'; b.setAttribute('aria-checked', !!fx); };
-    b.hidden = false; show();
-    b.addEventListener('click', () => { fx = fx ? null : SEASON.id; try { localStorage.setItem('fx-off', fx ? '0' : '1'); } catch (e) {} show(); repaints.forEach(f => f()); });
-  }
+{ // seasons: work out today's festival, load its pieces, and offer a switch in the menu
+  const b = $('#fxt'), q = new URLSearchParams(location.search), qs = q.get('season');
+  const load = src => new Promise((ok, no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.append(el); });
+  const off = () => { try { return localStorage.getItem('fx-off') === '1'; } catch (e) { return false; } };
+  const show = () => { b.innerHTML = 'festive effects<span aria-hidden="true">: ' + (fx ? 'on' : 'off') + '</span>'; b.setAttribute('aria-checked', !!fx); b.title = SEASON.name; };
+  let anim = 0;
+  const apply = () => {
+    repaints.forEach(f => f());
+    clearInterval(anim);
+    if (fx && !REDUCED && SeasonFX.animated(fx.patio)) anim = setInterval(() => { if (!document.hidden){ const r = patio.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight){ fxT++; paintPatio(); } } }, 260);
+  };
+  (async () => {
+    if (qs === 'off') return;
+    await load('/stella/seasons-data.js');
+    const D = window.SeasonDays;
+    if (qs === 'preview'){   // an unsaved season from the /me app
+      const P = k => D.PIECES[k].includes(q.get(k)) ? q.get(k) : 'none';
+      SEASON = { id: 'preview', name: (q.get('name') || 'Preview').slice(0, 40), sky: P('sky'), stella: P('stella'), patio: P('patio'), greet: (q.get('greet') || '').slice(0, 40) };
+    } else {
+      let list = D.DEFAULTS, on = true;
+      try { const r = await fetch('/api/season'); if (r.ok){ const j = await r.json(); on = j.on !== false; if (Array.isArray(j.seasons)) list = j.seasons; } } catch (e) {}
+      SEASON = qs ? list.find(s => s.id === qs) || D.DEFAULTS.find(s => s.id === qs) || null : on ? D.pick(list) : null;
+    }
+    if (!SEASON) return;
+    await load('/stella/seasons.js');
+    fx = qs || !off() ? SEASON : null;
+    if (b){ b.hidden = false; show();
+      b.addEventListener('click', () => { fx = fx ? null : SEASON; try { localStorage.setItem('fx-off', fx ? '0' : '1'); } catch (e) {} show(); apply(); }); }
+    apply();
+    // one greeting from Stella per visit, in her own speech bubble
+    let said = false; try { said = sessionStorage.getItem('fx-said') === SEASON.id; } catch (e) {}
+    if (fx && SEASON.greet && !said) setTimeout(() => { if (fx && !document.hidden && st.x > 0){ say(SEASON.greet.toLowerCase(), 2600); try { sessionStorage.setItem('fx-said', SEASON.id); } catch (e) {} } }, 3500);
+  })().catch(() => {});
 }
 repaints.forEach(f => f());
 requestAnimationFrame(tick);
@@ -2951,7 +2962,7 @@ const PAL = {
   day:   { top: '#d9e7ec', low: '#f3efe6', glow: '#f8e0c4', glow2: '#f7d6b2' }
 };
 const FENCE = 96 - 16 - 17;   // fence line in patio pixels, matches PDECK and PFENCE
-let W = 0, H = 0, sc = 3, stars = [], clouds = [], flakes = [], t = 0, seed = 11;
+let W = 0, H = 0, sc = 3, stars = [], clouds = [], t = 0, seed = 11;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
@@ -2967,18 +2978,6 @@ function build(){
     for (let bx = 3; bx < w - 6; ){ const pw = 7 + rnd() * 6 | 0, mid = 1 - Math.abs((bx + pw / 2) / w - .5) * 2, ph = 3 + Math.round(mid * 5 + rnd() * 2); puffs.push([bx, -3 - ph, pw, ph + 1]); bx += pw - 2; }
     puffs.push([0, -4, w, 4]);
     clouds.push({ x: rnd() * W, y: rnd() * H * 1.6, w, puffs, v: .04 + rnd() * .07 });
-  }
-  flakes = []; const nf = Math.round(W * H / (innerWidth < 700 ? 380 : 230));
-  for (let i = 0; i < nf; i++) flakes.push({ x: rnd() * W, y: rnd() * H, v: .25 + rnd() * .45, ph: rnd() * 6.3, big: rnd() < .06, a: .35 + rnd() * .45 });
-}
-/* Christmas: pixel snow drifting down behind everything, stopping at the patio. Still under reduced motion. */
-function snow(night, hy){
-  const T = REDUCED ? 0 : t;
-  for (const p of flakes){
-    const y = Math.round((p.y + p.v * T) % (H + 4)) - 2, x = Math.round(((p.x + Math.sin(T * .06 + p.ph) * 2) % W + W) % W);
-    if (y > hy - 2) continue;
-    if (night){ g.fillStyle = `rgba(240,244,250,${p.a.toFixed(2)})`; g.fillRect(x, y, 1, 1); if (p.big){ g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); g.fillRect(x, y + 1, 1, 1); } }
-    else { g.fillStyle = 'rgba(120,145,160,.5)'; g.fillRect(x, y + 1, 1, 1); if (p.big){ g.fillRect(x - 1, y + 1, 1, 1); g.fillRect(x + 1, y + 1, 1, 1); } g.fillStyle = '#fff'; g.fillRect(x, y, 1, 1); if (p.big){ g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 1); } }
   }
 }
 function puff(x, y, w, h, a){
@@ -3019,7 +3018,7 @@ function drawSky(){
     }
     if (hy < H + 30){ seed = 5; for (let x = -6; x < W; ){ const w = 12 + rnd() * 18 | 0, h = 4 + rnd() * 8 | 0; puff(x, hy - 10 - h, w, h + 12, .9); x += w - 4; } }
   }
-  if (fx === 'christmas') snow(night, hy);
+  if (fx && window.SeasonFX) try { SeasonFX.sky(g, { piece: fx.sky, W, H, hy, night, t, reduced: REDUCED, phone: innerWidth < 700 }); } catch (e) {}
 }
 let raf = 0; const req = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawSky(); }); };
 addEventListener('scroll', req, { passive: true });
