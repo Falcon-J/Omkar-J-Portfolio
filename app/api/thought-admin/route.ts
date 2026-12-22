@@ -1,6 +1,6 @@
 import { list, put } from "@vercel/blob";
 import { G_PREFIX, R_PREFIX, checkGift, latestPerReader, parseReactionPath, type Reaction } from "@/lib/thought";
-import { C_PREFIX } from "@/lib/chat";
+import { C_PREFIX, parseTranscriptPath } from "@/lib/chat";
 
 // Private (passcode cookie, see middleware): the /me panel's view of reactions, and sending a gift.
 // GET is one list() over tod/, which covers reactions, sent gifts and saved chat transcripts at once.
@@ -12,7 +12,7 @@ export async function GET() {
   try {
     const all: Reaction[] = [];
     const gifts: Record<string, number> = {};
-    const chats: Record<string, number> = {}; // rid -> when the last chat transcript was saved (tod/c/<rid>.json)
+    const chats: Record<string, number[]> = {}; // rid -> start times of the saved chats, newest first (0 = saved before chats had their own files)
     let cursor: string | undefined;
     for (let page = 0; page < 3; page++) {
       const r = await list({ prefix: "tod/", limit: 1000, cursor });
@@ -24,13 +24,14 @@ export async function GET() {
           const rid = b.pathname.slice(G_PREFIX.length).replace(/\.json$/, "");
           gifts[rid] = new Date(b.uploadedAt).getTime();
         } else if (b.pathname.startsWith(C_PREFIX)) {
-          const rid = b.pathname.slice(C_PREFIX.length).replace(/\.json$/, "");
-          if (/^[a-f0-9]{8}$/.test(rid)) chats[rid] = new Date(b.uploadedAt).getTime();
+          const c = parseTranscriptPath(b.pathname);
+          if (c) (chats[c.rid] ??= []).push(c.start);
         }
       }
       if (!r.hasMore) break;
       cursor = r.cursor;
     }
+    for (const l of Object.values(chats)) l.sort((a, b) => b - a);
     return Response.json({ live: true, readers: latestPerReader(all).slice(0, 200), gifts, chats }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ live: false, readers: [], gifts: {}, chats: {} }, { status: 502 });

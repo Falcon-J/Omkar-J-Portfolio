@@ -3586,7 +3586,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
   const nice = s => new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
   const ls = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const REASONS = ['too obvious', 'I disagree', 'show me an example'];
-  let t = null, all = [], rx = null, sendT = 0, pollT = 0, pollEnd = 0, surpN = -1;
+  let t = null, all = [], rx = null, tries = 0, sendT = 0, pollT = 0, pollEnd = 0, surpN = -1;
   const rid = (() => { let r = ls.get('tod-rid'); if (!/^[a-f0-9]{8}$/.test(r || '')) { r = [...crypto.getRandomValues(new Uint8Array(4))].map(x => x.toString(16).padStart(2, '0')).join(''); ls.set('tod-rid', r); } return r; })();
   const live = m => { const l = $('tlive'); l.textContent = ''; setTimeout(() => { l.textContent = m; }, 60); };
 
@@ -3643,7 +3643,8 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     clearTimeout(sendT); sendT = 0;
     if (!rx || rx.sent) return;
     rx.sent = true; ls.set('tod-react', rx);
-    fetch('/api/thought/react', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: rx.date, rid, r: rx.r, reason: rx.reason }), keepalive: true }).catch(() => {});
+    fetch('/api/thought/react', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ date: rx.date, rid, r: rx.r, reason: rx.reason }), keepalive: true })
+      .then(r => { if (!r.ok) throw 0; }).catch(() => { ls.set('tod-react', { ...rx, sent: false }); if (tries++ < 3) setTimeout(() => { rx.sent = false; send(); }, 20_000 * tries); }); // didn't reach Omkar: try again, or on the next visit today
     poll();
     if (window.__chatWatch) window.__chatWatch(); // Omkar may answer with a gift and a 10-minute chat
   };
@@ -3700,7 +3701,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     rx = ls.get('tod-react'); if (rx && rx.date === t.date && !rx.sent) send();
     paint();
     const g = ls.get('tod-gift'); if (g) showGift(g, false);
-    if (rx && rx.sent && Date.now() - (ls.get('tod-gift-chk') || 0) > 3_600_000 && !(g && rx.date <= g.date)) { ls.set('tod-gift-chk', Date.now()); checkGift(); } // once on a later visit
+    if (rx && rx.sent && Date.now() - (ls.get('tod-gift-chk') || 0) > 3_600_000 && Date.now() - Date.parse(rx.date) < 7 * 864e5) { ls.set('tod-gift-chk', Date.now()); checkGift(); } // once on a later visit, for a week; a second gift replaces the first
     b.hidden = false;
   };
   window.__todShow = show;
