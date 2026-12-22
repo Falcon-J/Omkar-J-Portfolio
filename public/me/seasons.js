@@ -1,179 +1,299 @@
 /* Seasons (Omkar's side, in the private /me app): plan the festive layer on the home page for the year.
-   A calendar button in the header opens a sheet with one switch for the whole site, what shows now and
-   next, a 12-month strip, and a row per festival. A row opens to change its dates, its three pieces and
-   its greeting, and to preview it on the real page before saving. Save writes one small file to the Blob
-   store through /api/season-admin; the site picks it up within about 5 minutes.
-   Dates are India time. Pieces come from a fixed library (seasons-data.js), never free code. */
+   A calendar button in the header opens one sheet: what visitors see now, the next few festivals, and an
+   editor per festival (dates, three effects picked from pictures, Stella's greeting). On a laptop the list
+   and the editor sit side by side; on a phone the editor takes the whole sheet.
+   You save one festival at a time. Each save sends the schedule to the Blob store through
+   /api/season-admin, and the site picks it up within about 5 minutes.
+   Dates are India time. Effects come from a fixed library (seasons-data.js, seasons.js), never free code. */
 (() => {
-  const $ = id => document.getElementById(id);
+  const gear = document.getElementById('gear');
+  if (!gear) return;
+  const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const CAL = I('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m12 13 1 2 2 .3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L9 15.3l2-.3z"/>');
-  const X = I('<path d="M6 6l12 12M18 6 6 18"/>'), CHEV = I('<path d="m9 18 6-6-6-6"/>'), EXT = I('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>');
+  const X = I('<path d="M6 6l12 12M18 6 6 18"/>'), CHEV = I('<path d="m9 18 6-6-6-6"/>'), BACK = I('<path d="m15 18-6-6 6-6"/>'), EXT = I('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>');
   const LABEL = {
-    sky: { none: 'nothing', snow: 'snow', fireworks: 'fireworks (confetti by day)', kites: 'kites', tricolour: 'tricolour kites', gulal: 'Holi colour clouds', lanterns: 'floating lanterns', petals: 'marigold petals', crescent: 'crescent moon and stars' },
-    stella: { none: 'nothing', santa: 'Santa hat', party: 'party hat', garland: 'marigold garland', splash: 'Holi colour spots', rakhi: 'rakhi on her paw', feather: 'peacock feather' },
-    patio: { none: 'nothing', snowlights: 'snow and lights', lights: 'coloured lights', diyas: 'row of diyas', rangoli: 'rangoli', pookalam: 'pookalam (flower carpet)', toran: 'toran of leaves and marigolds', splash: 'colour splashes', handi: 'dahi handi' }
+    sky: { none: 'none', snow: 'snow', fireworks: 'fireworks', kites: 'kites', tricolour: 'tricolour kites', gulal: 'colour clouds', lanterns: 'lanterns', petals: 'petals', crescent: 'gold crescent', moon: 'silver moon', sun: 'low sun' },
+    stella: { none: 'none', santa: 'Santa hat', party: 'party hat', garland: 'garland', splash: 'colour spots', rakhi: 'rakhi', feather: 'feather', dandiya: 'dandiya' },
+    patio: { none: 'none', snowlights: 'snow, lights', lights: 'lights', trilights: 'tricolour lights', diyas: 'diyas', kandil: 'kandil, diyas', rangoli: 'rangoli', pookalam: 'pookalam', toran: 'toran', gudi: 'gudi', modak: 'modaks', bonfire: 'bonfire', wheat: 'wheat', splash: 'colour', handi: 'dahi handi' }
   };
+  const NONE = { sky: 'none', stella: 'none', patio: 'none' };
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const fmt = iso => iso ? `${+iso.slice(-2)} ${MON[+iso.slice(-5, -3) - 1]}` : '';
+  const fmt = iso => +iso.slice(-2) + ' ' + MON[+iso.slice(-5, -3) - 1];
+  const dayNo = iso => Math.round(Date.parse(iso + 'T00:00:00Z') / 864e5);
+  const copy = v => JSON.parse(JSON.stringify(v));
 
   document.head.insertAdjacentHTML('beforeend', `<style>
-#seasons .sw{all:unset;box-sizing:border-box;flex:none;width:56px;height:44px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border-radius:22px}
-#seasons .sw i{width:42px;height:24px;border-radius:12px;background:var(--line);border:1px solid var(--line-ctl);position:relative;transition:background var(--fast)}
-#seasons .sw i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--fg);transition:transform var(--fast)}
-#seasons .sw[aria-checked=true] i{background:var(--accent);border-color:var(--accent)}
-#seasons .sw[aria-checked=true] i::after{transform:translateX(18px);background:var(--accent-ink)}
-#seasons .sw:focus-visible,#seasons .srow:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.smaster{display:flex;align-items:center;gap:12px;justify-content:space-between}.smaster b{font:600 15px var(--pix)}
-.snow{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;margin:10px 0 12px;background:var(--bg)}
-.snow.idle{border-left-color:var(--line-ctl)}.snow b{display:block;font:600 15px var(--pix)}.snow span{font-size:12.5px;color:var(--mute)}
-.syr{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;height:34px}
-.syr div{border:1px solid var(--line);border-radius:3px;background:var(--bg)}
-.syr i{position:absolute;top:6px;height:20px;min-width:3px;border-radius:2px;background:var(--fg);opacity:.75}.syr i.on{background:var(--accent);opacity:1}
-.syl{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;font-size:11px;color:var(--mute);text-align:center;margin:2px 0 8px}
-.srow{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 10px;align-items:center;min-height:56px;padding:8px 4px;border-top:1px solid var(--line);cursor:pointer;border-radius:4px}
-.srow:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}
-.srow b{font-weight:500;font-size:14px}.srow small{grid-column:1;font-size:12px;color:var(--mute)}
-.srow .d{grid-row:1/3;grid-column:2;font-size:12.5px;color:var(--mute);white-space:nowrap}
-.srow .chev{grid-row:1/3;grid-column:3;display:flex;color:var(--mute);transition:transform var(--fast)}.srow .chev svg{width:18px;height:18px}
-.sopen>.srow .chev{transform:rotate(90deg)}
-.stag{display:inline-block;font-size:11.5px;padding:0 7px;border-radius:9px;border:1px solid var(--line-ctl);color:var(--mute);margin-left:6px;white-space:nowrap}
-.stag.live{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.stag.chk{border-style:dashed}
-.sform{display:grid;gap:10px;padding:6px 4px 16px}
-.sform label{display:grid;gap:4px;font-size:12.5px;color:var(--mute)}
-.sform input,.sform select{box-sizing:border-box;width:100%;min-height:44px;padding:0 10px;border:1px solid var(--line-ctl);border-radius:var(--r);background:var(--bg);color:var(--fg);font:16px var(--mono)}
-.sform input:focus-visible,.sform select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.sform .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.sform .every{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--fg);font-size:13px}
-.sform .every input{width:20px;min-height:20px;accent-color:var(--accent)}
-.sform .err{font-size:12.5px;color:var(--bad)}.sform .err:empty{display:none}
-.sform .acts .btn svg{width:16px;height:16px}
-.sbar{position:sticky;bottom:calc(-1 * max(24px,env(safe-area-inset-bottom)));background:var(--bg2);padding:10px 0 max(14px,env(safe-area-inset-bottom));margin-bottom:calc(-1 * max(24px,env(safe-area-inset-bottom)));display:flex;gap:10px;align-items:center;border-top:1px solid var(--line)}
-.sbar .st{font-size:12.5px;color:var(--mute);flex:1;min-width:0}
-.sbar .btn{flex:none}
-.smore{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 16px;border-top:1px solid var(--line)}
-#seasons{scroll-padding-bottom:90px}
-@media(prefers-reduced-motion:reduce){#seasons .sw i,#seasons .sw i::after,.srow .chev{transition:none}}
+#seasons{width:min(100%,960px);max-width:960px;height:min(94dvh,780px);max-height:none;padding:0;overflow:hidden;container-type:inline-size}
+#seasons .ap{height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
+#seasons .ls,#seasons .ed{height:100%;overflow:auto;overscroll-behavior:contain;padding:0 18px 24px;position:relative}
+#seasons .ed,#seasons .editing .ls{display:none}#seasons .editing .ed{display:block}
+#seasons .br{position:sticky;top:0;z-index:3;background:var(--bg2);display:flex;align-items:center;gap:8px;min-height:64px}
+#seasons .br h2,#seasons .br h3{font:600 22px/1.15 var(--pix);font-variant-ligatures:none;flex:1}#seasons :is(h2,h3):focus{outline:none}
+#seasons .xw{display:none}#seasons .back{margin-left:-10px}#seasons .x{margin-right:-10px}
+#seasons .sw{all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;border-radius:6px}
+#seasons .sw i{width:44px;height:26px;border-radius:13px;background:var(--line);border:1px solid var(--line-ctl);position:relative}
+#seasons .sw i::after{content:"";position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:var(--fg);transition:transform var(--fast)}
+#seasons .sw[aria-checked=true] i{background:var(--accent);border-color:var(--accent)}#seasons .sw[aria-checked=true] i::after{transform:translateX(18px);background:var(--accent-ink)}
+#seasons canvas{display:block;width:100%;image-rendering:pixelated;border-radius:6px;background:var(--bg)}
+#seasons .nw{margin-bottom:22px}#seasons .nw>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+#seasons .nw b{display:block;font:600 20px/1.2 var(--pix)}#seasons .nw span{color:var(--mute);font-size:14px}
+#seasons .off .nw canvas,#seasons .off .rs{opacity:.55}
+#seasons .cap{font:500 13px var(--mono);color:var(--mute);margin-bottom:4px}
+#seasons .srow{all:unset;box-sizing:border-box;width:calc(100% + 16px);margin-left:-8px;display:grid;grid-template-columns:72px minmax(0,1fr) 18px;gap:2px 14px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;min-height:60px}
+#seasons .srow canvas{grid-row:1/3;border-radius:4px}#seasons .srow b{font-weight:500;font-size:15px;line-height:1.3;align-self:end}#seasons .srow small{grid-column:2;font-size:13px;color:var(--mute);align-self:start}
+#seasons .srow>svg{grid-row:1/3;grid-column:3;width:18px;height:18px;color:var(--mute)}
+#seasons .srow:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+#seasons .q{border-color:transparent;background:none;color:var(--mute);padding:0 8px;margin-left:-8px}#seasons .q:hover{color:var(--fg)}
+#seasons .btn[disabled]{opacity:1;background:none;border-color:var(--line);color:var(--mute)}
+#seasons :is(.sw,.srow,.tile,.tab,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#seasons .mr{display:grid;gap:8px;margin-top:10px}
+#seasons .top{display:grid;gap:16px}#seasons .f{display:grid;gap:14px;align-content:start}#seasons .says{margin-top:22px}
+#seasons .f label{display:grid;gap:5px;font-size:13px;color:var(--mute)}
+#seasons .f input:not([type=checkbox]){box-sizing:border-box;width:100%;min-height:46px;padding:0 10px;border:1px solid var(--line-ctl);border-radius:6px;background:var(--bg);color:var(--fg);font:16px var(--mono)}
+#seasons .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+#seasons .f .ck{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--fg);font-size:14px;margin-top:-8px}#seasons .ck input{width:22px;height:22px;accent-color:var(--accent)}
+#seasons .err{color:var(--bad);font-size:13px}#seasons .err:empty{display:none}
+#seasons .tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);margin:18px 0 14px}
+#seasons .tab{all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;font-weight:500;font-size:15px}
+#seasons .tab[aria-selected=true]{color:var(--fg);border-color:var(--accent)}#seasons .tab:hover{color:var(--fg)}
+#seasons .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+#seasons .tile{all:unset;box-sizing:border-box;align-self:start;cursor:pointer;font-size:13px;line-height:1.3;text-align:center;color:var(--mute);border-radius:8px}
+#seasons .tile canvas{box-sizing:border-box;border:2px solid transparent;margin-bottom:5px;border-radius:8px}#seasons .tile:hover canvas{border-color:var(--line-ctl)}
+#seasons .tile[aria-checked=true]{color:var(--fg);font-weight:500}#seasons .tile[aria-checked=true] canvas{border-color:var(--accent)}
+#seasons .tile[aria-checked=true]::after{content:"✓ on";display:block;font-size:12px;color:var(--mute);font-weight:400}
+#seasons .ft{position:sticky;bottom:-24px;margin:18px 0 -24px;padding:12px 0 max(18px,env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
+#seasons .ft p{flex:1 1 100%;font-size:13.5px}#seasons .ft .pri{flex:1}
+#seasons .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:9;background:var(--fg);color:var(--bg);border-radius:8px;padding:6px 14px;font-size:13.5px;display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 32px);min-height:44px;box-sizing:border-box}
+#seasons .toast button{all:unset;cursor:pointer;min-height:44px;padding:0 6px;display:flex;align-items:center;font-weight:500;text-decoration:underline}#seasons .toast button:focus-visible{outline:2px solid var(--bg)}
+html[data-theme=dark] #seasons{color-scheme:dark}
+@container (min-width:640px){
+#seasons .ap{grid-template-columns:320px minmax(0,1fr)}#seasons .ap .ls,#seasons .ap .ed{display:block}#seasons .ap .ed{border-left:1px solid var(--line);padding:0 28px 24px}
+#seasons .back,#seasons .ls .x,#seasons .ls .hero,#seasons .nw .btn,#seasons .ap:not(.off) .nw.live{display:none}
+#seasons .xw{display:flex}
+#seasons .srow[aria-current=true]{background:color-mix(in srgb,var(--fg) 10%,transparent)}
+#seasons .top{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}#seasons .two{grid-template-columns:minmax(0,1fr)}#seasons .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:599px){#seasons{height:100dvh;border-radius:0}#seasons .ls,#seasons .ed{padding-top:env(safe-area-inset-top)}}
+@media(prefers-reduced-motion:reduce){#seasons .sw i::after{transition:none}}
 </style>`);
-
-  const gear = $('gear');
-  if (!gear) return;
   gear.insertAdjacentHTML('beforebegin', `<button class="ib" type="button" id="sbtn" aria-label="Seasons" aria-haspopup="dialog">${CAL}</button>`);
-  document.body.insertAdjacentHTML('beforeend', `<dialog id="seasons" aria-labelledby="ssH">
-  <div class="sh"><h2 id="ssH" tabindex="-1">seasons</h2><button class="ib" type="button" id="ssX" aria-label="Close seasons">${X}</button></div>
-  <div id="ssBody"><p class="sec">Loading…</p></div>
-</dialog>`);
-  const dlg = $('seasons');
-  const D = () => window.SeasonDays;
-  let list = null, on = true, live = false, savedJSON = '', open = null, status = '', builtIn = true;
+  document.body.insertAdjacentHTML('beforeend', '<dialog id="seasons" aria-label="Seasons"><div class="ap"><div class="ls"><p style="padding:24px 0">Loading…</p></div><div class="ed"></div></div></dialog>');
+  const sbtn = document.getElementById('sbtn'), dlg = document.getElementById('seasons'), app = dlg.firstChild, [ls, ed] = app.children;
+  const D = () => window.SeasonDays, today = () => D().today(), wide = () => dlg.clientWidth >= 640;
 
-  const dirty = () => JSON.stringify({ on, seasons: list }) !== savedJSON;
-  const todayISO = () => D().today();
-  // where a season falls in the next 12 months: its next start (or the current one) and end
+  /* ---------- state ---------- */
+  let list = null, on = true, live = false, builtIn = true;   // what the site has; builtIn: no schedule of our own saved yet
+  let all = false, cur = null, draft = null, tab = 'sky', asking = false, after = null, busy = false, t = 0, timer = 0, toastT = 0;
+  const dirty = () => !!draft && JSON.stringify(draft) !== JSON.stringify(list[cur] || null);
+  // when a season falls next: the window it is in now, or the next one to start
   function occurrence(s, from){
-    const sd = D();
     if (!s.from) return null;
-    if (s.from.length === 10){ if (s.to < from) return null; return { a: s.from, b: s.to }; }
+    if (s.from.length === 10) return s.to < from ? null : { a: s.from, b: s.to };
     const y = +from.slice(0, 4);
     for (const yy of [y - 1, y, y + 1]){ const a = yy + '-' + s.from, b = (s.to < s.from ? yy + 1 : yy) + '-' + s.to; if (b >= from) return { a, b }; }
     return null;
   }
-  const dayNo = iso => Math.round(Date.parse(iso + 'T00:00:00Z') / 864e5);
+  const when = (s, o) => !o ? (s.from ? 'needs its next date' : 'needs a date') : o.a === o.b ? fmt(o.a) : o.a.slice(0, 7) === o.b.slice(0, 7) ? +o.a.slice(-2) + ' to ' + fmt(o.b) : fmt(o.a) + ' to ' + fmt(o.b);
 
-  function rowHTML(s, i, cur){
-    const o = occurrence(s, todayISO()), past = s.from && !o;
-    const tags = (s === cur ? '<span class="stag live">live</span>' : '') + (!s.from ? '<span class="stag chk">needs a date</span>' : past ? '<span class="stag chk">set next date</span>' : s.check ? '<span class="stag chk">check date</span>' : '');
-    const bits = ['sky', 'stella', 'patio'].filter(k => s[k] !== 'none').map(k => LABEL[k][s[k]]).join(', ') || 'no pieces';
-    const when = o ? (o.a === o.b ? fmt(o.a) : `${fmt(o.a)}–${fmt(o.b)}`) + (s.from.length === 5 ? ' yearly' : '') : 'no date';
-    return `<div class="${open === i ? 'sopen' : ''}"><button class="srow" type="button" data-i="${i}" aria-expanded="${open === i}" aria-controls="sf${i}"><b>${esc(s.name)}${tags}</b><small>${esc(bits)}</small><span class="d">${esc(when)}</span><span class="chev">${CHEV}</span></button>${open === i ? formHTML(s, i) : ''}</div>`;
+  /* ---------- the picture: the site's own seasonal pieces on a small stand-in for the patio ---------- */
+  const CAT = { x: 18, y: 4, low: false }, cat = new Image();
+  cat.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAaCAYAAADfcP5FAAACJElEQVR4AcyVvUpDQRCF14gQsFAQbURfwsJCCaiFYCNWPoHYKOoLWNjZaJEqCD6FWIh2sRAsFEwjSWVpo0ggjWi+lbMuNz/sbq5g4GRmZ2fOnLt3NimYf/ZJErQwM/YV8hyheT5XtCCaVCvrBusTZX32Q/KyddGCIGg+LZt+zSSGPPJjECVIjWhAM4ki7oM4++Ths4cfgihBELbqj2a4eGqBT8PD+VF7YrLEszmhoqIFIcoHzUulSXN1fm2wrLXfqL1Z14/ZQJ+vgQXBXdx9MEd3TVwHYtuXP4JcMMDJRdDi7HhHq26xjqQugWhBeg3i+mwd2PmpPjdMcevGgTXzRV62hlgvRAm6fXkf4jX4DRhes3Ti+JvlC+cTJ5caan83entRgqCBmAY0Emr7c+a1fm+xWt6zVmtyqaE2BNGCuL68Chr52FjbNICmWCFGDLVRgiSGa4woh/b8aGaIQYwQgB+DIEEIARAjRtb63vwwMzZGQiKsIJoJWR7iPLWQ3c97XbANdeRty1pN8Pk74KkBv8ba+ytrT4gbkW2AGE4lG9fav2GtsxUjaD/VFhg8boRPKDGcSipxap09oW7FElNq/3Fq3/cVy9v2FJR3o1A+J4iZoIi5AfgpEE9KLTVWEHPEry4BbpJeF+tYwANfbJ3yrSAteLrpiRGDBR9Lx8YHMWFqp2IEP0dcqdYJ4ql4Oh/cPh/99pQHT6oY6pwgFpANCngGwTcAAAD//x3F6h4AAAAGSURBVAMAuziYRJ5Ak0YAAAAASUVORK5CYII=';
+  function scene(cv, s, tick, kind){   // kind: '' the big picture, 'mini' a thumbnail, 'cat' Stella close up
+    const L = document.documentElement.dataset.theme === 'light', FX = window.SeasonFX, still = RM || tick < 0, g = cv.getContext('2d');
+    const [W, H, fence, deck, sx] = kind === 'cat' ? [56, 32, 22, 27, 9] : kind === 'mini' ? [78, 44, 31, 38, 22] : [156, 88, 62, 75, 62];
+    if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w, h); };
+    const sky = g.createLinearGradient(0, 0, 0, fence);
+    sky.addColorStop(0, L ? '#dbe9ee' : '#0a0a14'); sky.addColorStop(1, L ? '#f5e7d4' : '#25130d');
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    if (kind !== 'cat'){
+      if (!L) for (let i = 0; i < (kind ? 7 : 26); i++) R(i * 61 % W, i * 37 % (fence - 10), 1, 1, 'rgba(236,231,218,.35)');
+      const kite = s.sky === 'kites' || s.sky === 'tricolour';   // kites keep their distance from the patio, so tell them it is far away
+      if (FX) FX.sky(g, { piece: s.sky, W, H: kite ? (kind ? 4 : 26) : fence, hy: kite ? 400 : fence, night: !L, t: tick, reduced: still, phone: true });
+      [14, 22, 10, 18, 26, 12, 20, 15, 24, 11, 19].forEach((h, i) => { if (kind) h = h * .55 | 0; R(i * 15 - 4, fence - h + 4, 12, h, L ? '#e4d6bf' : '#171412'); if (!L) for (let k = 0; k < h - 6; k += 5) R(i * 15 - 1 + (i + k) % 3 * 3, fence - h + 7 + k, 1, 2, '#c9a64f'); });
+    }
+    R(0, fence, W, H - fence, L ? '#cda878' : '#221e1a');
+    for (let x = 0; x < W; x += 6) R(x, fence, 1, deck - fence, L ? '#b08a5c' : '#171412');
+    R(0, fence, W, 1, L ? '#8d6a42' : '#3a322a'); R(0, deck, W, H - deck, L ? '#a98557' : '#191613'); R(0, deck, W, 1, L ? '#c79f6c' : '#2e2822');
+    if (kind !== 'cat'){
+      const bulbs = FX && FX.bulbs(s.patio, L) || [L ? '#e07b12' : '#ffd98a'];
+      for (let x = 0; x < W; x += 3) R(x, fence - 5 + (x % 24 > 8 && x % 24 < 17 ? 1 : 0), 2, 1, L ? '#8d6a42' : '#4a4035');
+      for (let i = 0, x = 6; x < W; x += 12, i++) R(x, fence - 4 + i % 2, 2, 2, bulbs[i % bulbs.length]);
+    }
+    if (FX) FX.patio(R, { piece: s.patio, W, deckTop: deck, fenceTop: fence, light: L, t: Math.max(0, tick / 2 | 0), reduced: still });
+    const sp = document.createElement('canvas'); sp.width = 36; sp.height = 26;
+    const q = sp.getContext('2d'); q.drawImage(cat, 0, 0); if (FX) FX.stella(q, s.stella, sp, CAT);
+    g.drawImage(sp, sx, deck - 22);
   }
-  const opts = (k, v) => D().PIECES[k].map(p => `<option value="${p}"${p === v ? ' selected' : ''}>${esc(LABEL[k][p])}</option>`).join('');
-  function formHTML(s, i){
-    const yearly = s.from.length === 5, y = todayISO().slice(0, 4);
-    const dv = v => !v ? '' : v.length === 10 ? v : y + '-' + v;
-    return `<form class="sform" id="sf${i}" data-i="${i}" novalidate>
-      <label>Name<input name="name" maxlength="40" value="${esc(s.name)}" required></label>
-      <div class="two"><label>From (India time)<input name="from" type="date" value="${dv(s.from)}"></label><label>To<input name="to" type="date" value="${dv(s.to)}"></label></div>
-      <label class="every"><input name="yearly" type="checkbox"${yearly ? ' checked' : ''}> same dates every year</label>
-      <label>Sky, behind the page<select name="sky">${opts('sky', s.sky)}</select></label>
-      <label>Stella wears<select name="stella">${opts('stella', s.stella)}</select></label>
-      <label>Patio<select name="patio">${opts('patio', s.patio)}</select></label>
-      <label>Stella says, once a visit (optional)<input name="greet" maxlength="40" value="${esc(s.greet)}"></label>
-      <p class="err" role="alert"></p>
-      <div class="acts"><a class="btn" id="sPrev${i}" href="${previewURL(s)}" target="_blank" rel="noopener">${EXT}preview on the site</a><button class="btn" type="button" data-del="${i}">remove</button></div>
-    </form>`;
-  }
-  const previewURL = s => '/?' + new URLSearchParams({ season: 'preview', name: s.name, sky: s.sky, stella: s.stella, patio: s.patio, greet: s.greet || '' }).toString();
-
-  function draw(focusSel){
-    const sd = D(), t = todayISO(), cur = on ? sd.pick(list, t) : null, nx = on ? sd.next(list, t) : null;
-    const now = !on ? ['Effects are off for everyone', 'Turn the switch on to show the schedule.'] : cur ? [`Live now: ${cur.name}`, `Until ${fmt(occurrence(cur, t).b)}.` + (nx ? ` Next: ${nx.season.name}, ${fmt(nx.from)}.` : '')] : ['Nothing showing today', nx ? `Next: ${nx.season.name}, ${fmt(nx.from)}.` : 'Nothing scheduled.'];
-    const start = t.slice(0, 8) + '01', d0 = dayNo(start), span = 365;
-    const months = Array.from({ length: 12 }, (_, k) => MON[(+t.slice(5, 7) - 1 + k) % 12][0]);
-    const bars = list.map(s => { const o = occurrence(s, start); if (!o) return ''; const a = dayNo(o.a) - d0, b = dayNo(o.b) - d0 + 1; if (a >= span) return ''; return `<i class="${s === cur ? 'on' : ''}" style="left:${(Math.max(0, a) / span * 100).toFixed(2)}%;width:${(Math.max(1, Math.min(span, b) - Math.max(0, a)) / span * 100).toFixed(2)}%" title="${esc(s.name)}"></i>`; }).join('');
-    const order = list.map((s, i) => [s, i]).sort((x, y) => { const a = occurrence(x[0], t), b = occurrence(y[0], t); return (a ? a.a : '9') < (b ? b.a : '9') ? -1 : 1; });
-    $('ssBody').innerHTML = `<section class="sec" style="border-top:0;padding-top:0">
-      <div class="smaster"><span><b>Festive effects on the site</b><br><span style="font-size:12.5px;color:var(--mute)">Sky, Stella and patio. Visitors can still turn them off.</span></span><button class="sw" type="button" role="switch" id="ssOn" aria-checked="${on}" aria-label="Festive effects on the site"><i></i></button></div>
-      <div class="snow${cur ? '' : ' idle'}" role="status"><b>${esc(now[0])}</b><span>${esc(now[1])}</span></div>
-      <div class="syr" aria-hidden="true">${months.map(() => '<div></div>').join('')}${bars}</div><div class="syl" aria-hidden="true">${months.map(m => `<span>${m}</span>`).join('')}</div>
-      ${builtIn ? '<p>Using the built-in 2027 calendar. Dashed tags move with the moon: check them before the day.</p>' : ''}
-    </section>
-    <div role="list">${order.map(([s, i]) => `<div role="listitem">${rowHTML(s, i, cur)}</div>`).join('')}</div>
-    <div class="smore"><button class="btn" type="button" id="ssAdd">add a festival</button><button class="btn" type="button" id="ssReset">use built-in dates</button></div>
-    <div class="sbar"><p class="st" role="status" aria-live="polite">${esc(status || (!live ? 'The Blob store isn\'t reachable, so changes can\'t be saved right now.' : dirty() ? 'Unsaved changes.' : 'All saved.'))}</p><button class="btn pri" type="button" id="ssSave"${dirty() && live ? '' : ' disabled'}>save</button></div>`;
-    if (focusSel){ const el = $('ssBody').querySelector(focusSel); if (el) el.focus({ preventScroll: false }); }
+  const showing = () => on ? D().pick(list, today()) : null;
+  function paint(){
+    const a = ls.querySelector('.hero'), b = ed.querySelector('.hero');
+    if (a && a.offsetParent) scene(a, showing() || NONE, t, '');
+    if (b && b.offsetParent && draft) scene(b, draft, t, '');
   }
 
-  function readForm(f){
-    const i = +f.dataset.i, s = list[i], v = n => f.elements[n].value;
-    const yearly = f.elements.yearly.checked, a = v('from'), b = v('to') || v('from');
-    const err = !v('name').trim() ? 'Give it a name.' : a && b < a ? 'The end date is before the start.' : a && !yearly && dayNo(b) - dayNo(a) > 31 ? 'Keep a window to a month or less.' : '';
-    f.querySelector('.err').textContent = err;
-    if (err) return;
-    const from = !a ? '' : yearly ? a.slice(5) : a, to = !a ? '' : yearly ? b.slice(5) : b;
-    const n = { ...s, name: v('name').trim().slice(0, 40), from, to, sky: v('sky'), stella: v('stella'), patio: v('patio'), greet: v('greet').trim().slice(0, 40) };
-    if (n.from !== s.from || n.to !== s.to) delete n.check;
-    list[i] = n; builtIn = false; status = '';
-    const p = $('sPrev' + i); if (p) p.href = previewURL(n);
-    const bar = $('ssBody').querySelector('.sbar'); if (bar){ $('ssSave').disabled = !(dirty() && live); bar.querySelector('.st').textContent = live ? (dirty() ? 'Unsaved changes.' : 'All saved.') : bar.querySelector('.st').textContent; }
+  /* ---------- the list ---------- */
+  const order = () => list.map((s, i) => [s, i, occurrence(s, today())]).sort((x, y) => (x[2] ? x[2].a : '9') < (y[2] ? y[2].a : '9') ? -1 : 1);
+  function drawList(){
+    const now = today(), c = D().pick(list, now), nx = D().next(list, now), w = wide();
+    const rows = order().filter(o => w || all || o[0] !== c).slice(0, all ? undefined : w ? 7 : 4);
+    app.classList.toggle('off', !on);
+    const sub = !live ? 'Saving isn\'t working right now, so changes won\'t be kept.' : !on ? 'Turn it on to bring the festivals back.' : c ? 'On the site until ' + fmt(occurrence(c, now).b) : nx ? esc(nx.season.name) + ' starts ' + fmt(nx.from) : 'Nothing planned.';
+    ls.innerHTML = `<div class="br"><h2 tabindex="-1">seasons</h2><button class="sw" type="button" role="switch" aria-checked="${on}" aria-label="Show seasons on the site">${on ? 'on' : 'off'}<i></i></button><button class="ib x" type="button" aria-label="Close seasons">${X}</button></div>
+      <div class="nw${c && live ? ' live' : ''}"><canvas class="hero" aria-hidden="true"></canvas><div><p><b>${!on ? 'Off for everyone' : c ? esc(c.name) : 'Nothing on today'}</b><span>${sub}</span></p>${c ? `<button class="btn" type="button" data-i="${list.indexOf(c)}" aria-label="Edit ${esc(c.name)}">edit</button>` : ''}</div></div>
+      <h3 class="cap">${all ? 'All festivals' : w && c ? 'Now and next' : 'Coming up'}</h3>
+      <div class="rs">${rows.map(([s, i, o]) => `<button class="srow" type="button" data-i="${i}" aria-current="${cur === i}"><canvas aria-hidden="true"></canvas><b>${esc(s.name)}</b><small>${when(s, o)}${o && s.check && dayNo(o.a) - dayNo(now) <= 30 ? ' · confirm' : ''}</small>${CHEV}</button>`).join('')}</div>
+      <div class="mr">${all ? '<button class="btn" type="button" data-add>add a festival</button><button class="btn" type="button" data-dates>use built-in dates</button><button class="btn q" type="button" data-all>show fewer</button>' : `<button class="btn" type="button" data-all>show all ${list.length}</button>`}</div>`;
+    ls.querySelectorAll('.srow').forEach(b => scene(b.firstChild, list[b.dataset.i], -1, 'mini'));
+    paint();
   }
+  // back to the start: the list, and on a laptop the first festival beside it
+  function reset(){ cur = draft = null; asking = false; app.classList.remove('editing'); drawList(); if (wide() && list.length) open(order()[0][1], false); else ed.innerHTML = ''; }
 
-  async function load(){
-    try { const r = await fetch('/api/season-admin', { cache: 'no-store' }); if (r.status === 401){ location.reload(); return; } const j = await r.json(); live = !!j.live; on = j.on !== false; builtIn = !Array.isArray(j.seasons); list = builtIn ? JSON.parse(JSON.stringify(D().DEFAULTS)) : j.seasons; }
-    catch (e) { live = false; on = true; builtIn = true; list = JSON.parse(JSON.stringify(D().DEFAULTS)); }
-    savedJSON = JSON.stringify({ on, seasons: list }); draw();
+  /* ---------- the editor ---------- */
+  function open(i, focus = true){
+    cur = i; draft = list[i] ? copy(list[i]) : { id: 'custom-' + Date.now().toString(36), name: 'New festival', from: '', to: '', ...NONE, greet: '' };
+    tab = 'sky'; asking = false; app.classList.add('editing'); drawEditor();
+    ls.querySelectorAll('.srow').forEach(b => b.setAttribute('aria-current', +b.dataset.i === i));
+    ed.scrollTop = 0; if (focus) ed.querySelector('h3').focus({ preventScroll: true });
   }
-  async function save(){
-    const b = $('ssSave'); b.disabled = true; status = 'Saving…'; $('ssBody').querySelector('.sbar .st').textContent = status;
+  function closeEditor(){
+    const i = cur; cur = draft = null; asking = false; app.classList.remove('editing'); drawList();
+    if (wide() && list.length) open(list[i] ? i : order()[0][1], false);
+    (ls.querySelector(`[data-i="${i}"]`) || ls.querySelector('h2')).focus();
+  }
+  function drawEditor(){
+    const s = draft, yearly = s.from.length === 5, y = +today().slice(0, 4);
+    const a = !s.from ? '' : yearly ? y + '-' + s.from : s.from, b = !s.to ? '' : yearly ? (s.to < s.from ? y + 1 : y) + '-' + s.to : s.to;
+    ed.innerHTML = `<div class="br"><button class="ib back" type="button" aria-label="Back to seasons">${BACK}</button><h3 tabindex="-1">${esc(s.name)}</h3><button class="ib x xw" type="button" aria-label="Close seasons">${X}</button></div>
+      <div class="top"><canvas class="hero" aria-hidden="true"></canvas><div class="f">
+        ${s.id.startsWith('custom') ? `<label>Name<input name="name" maxlength="40" value="${esc(s.name)}"></label>` : ''}
+        <div class="two"><label>First day<input type="date" name="from" value="${a}"></label><label>Last day<input type="date" name="to" value="${b}"></label></div>
+        <label class="ck"><input type="checkbox" name="yearly"${yearly ? ' checked' : ''}>Same dates every year</label><p class="err" role="alert"></p></div></div>
+      <div class="tabs" role="tablist" aria-label="Effects">${['sky', 'stella', 'patio'].map(k => `<button class="tab" type="button" role="tab" id="st-${k}" data-t="${k}" aria-controls="stiles" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}">${k === 'stella' ? 'Stella' : k}</button>`).join('')}</div>
+      <div id="stiles" role="tabpanel" aria-labelledby="st-${tab}"><div class="tiles" role="radiogroup"></div></div>
+      <div class="f says"><label>Stella says, once a visit<input name="greet" maxlength="40" value="${esc(s.greet)}" placeholder="nothing"></label>${list[cur] ? '<div><button class="btn q" type="button" data-rm>remove this festival</button></div>' : ''}</div><div class="ft"></div>`;
+    drawTiles(); drawFoot(); paint();
+  }
+  function drawTiles(){
+    const b = ed.querySelector('.tiles'), old = D().PIECES[tab];
+    ed.querySelector('#stiles').setAttribute('aria-labelledby', 'st-' + tab); b.setAttribute('aria-label', tab === 'stella' ? 'Stella wears' : tab);
+    b.innerHTML = old.map(p => `<button class="tile" type="button" role="radio" data-p="${p}" aria-checked="${draft[tab] === p}" tabindex="${draft[tab] === p ? 0 : -1}"><canvas aria-hidden="true"></canvas>${esc(LABEL[tab][p] || p)}</button>`).join('');
+    b.querySelectorAll('.tile').forEach(x => scene(x.firstChild, { ...NONE, [tab]: x.dataset.p }, -1, tab === 'stella' ? 'cat' : 'mini'));
+  }
+  const siteURL = s => '/?' + new URLSearchParams({ season: 'preview', name: s.name, sky: s.sky, stella: s.stella, patio: s.patio, greet: s.greet || '' });
+  function drawFoot(){
+    const n = dirty();
+    ed.querySelector('.ft').innerHTML = asking ? `<p role="alert">You changed ${esc(draft.name || 'this festival')}. Save it?</p><button class="btn pri" type="button" data-save>save</button><button class="btn" type="button" data-drop>discard</button>`
+      : `<a class="btn" href="${esc(siteURL(draft))}" target="_blank" rel="noopener">${EXT}see it on the site</a><button class="btn pri" type="button" data-save${n && !busy ? '' : ' disabled'}>${busy ? 'saving' : n ? 'save' : 'saved'}</button>`;
+  }
+  function leave(then){ if (!dirty()) return then(); asking = true; after = then; drawFoot(); ed.querySelector('[data-save]').focus(); }
+
+  /* ---------- saving ---------- */
+  function toast(text, undo){
+    dlg.querySelector('.toast')?.remove(); clearTimeout(toastT);
+    const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status');
+    el.innerHTML = `<span>${esc(text)}</span>${undo ? '<button type="button">undo</button>' : ''}`; dlg.append(el);
+    if (undo) el.querySelector('button').addEventListener('click', () => { el.remove(); undo(); });
+    toastT = setTimeout(() => el.remove(), undo ? 8000 : 4000);
+  }
+  // send a schedule; the page's own copy changes only once the site has it
+  async function send(next){
+    const v = { on, list, builtIn, ...next };
     try {
-      const r = await fetch('/api/season-admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ on, seasons: list }) });
+      const r = await fetch('/api/season-admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ on: v.on, seasons: v.builtIn ? null : v.list }) });
+      if (r.status === 401){ location.reload(); return false; }
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.saved) throw new Error(j.error || r.status);
-      savedJSON = JSON.stringify({ on, seasons: list }); builtIn = false; status = 'Saved. The site shows it within about 5 minutes.';
-    } catch (e) { status = `Couldn't save (${e.message}). Nothing changed on the site.`; }
-    draw('#ssSave');
+      if (!r.ok || !j.saved) throw new Error(j.error);
+      ({ on, list, builtIn } = v); live = true; return true;
+    } catch (e) { toast(e.message === 'too many saves' ? 'Too many saves this hour. Try again later.' : 'Couldn\'t save. Nothing changed on the site.'); return false; }
   }
-  const ensureData = () => new Promise(ok => { if (window.SeasonDays) return ok(); const el = document.createElement('script'); el.src = '/stella/seasons-data.js'; el.onload = ok; el.onerror = ok; document.head.append(el); });
+  const change = async next => { if (busy) return false; busy = true; const ok = await send(next); busy = false; return ok; };
+  async function save(){
+    const s = draft, from = ed.querySelector('[name=from]').value, to = ed.querySelector('[name=to]').value || from;
+    const err = !s.name.trim() ? 'Give it a name.' : !from && to ? 'Pick the first day.' : from && to < from ? 'The last day is before the first day.' : from && dayNo(to) - dayNo(from) > 31 ? 'Keep it to a month or less.' : '';
+    ed.querySelector('.err').textContent = err; if (err){ asking = false; drawFoot(); ed.querySelector('.err').scrollIntoView({ block: 'nearest' }); return; }
+    if (busy) return;
+    const i = cur, was = list[i], next = copy(list), v = { ...copy(s), name: s.name.trim(), greet: s.greet.trim() };
+    if (was && (was.from !== v.from || was.to !== v.to)) delete v.check;
+    next[i] = v; const go = asking && after;
+    busy = true; asking = false; drawFoot();
+    const ok = await send({ list: next, builtIn: false });
+    busy = false;
+    if (!ok){ drawFoot(); ed.querySelector('[data-save]').focus(); return; }
+    draft = copy(v); drawList(); if (was) drawFoot(); else drawEditor(); toast('Saved. On the site in about 5 minutes.');
+    if (go) go(); else ed.querySelector('h3').focus({ preventScroll: true });
+  }
 
-  $('sbtn').addEventListener('click', async () => { dlg.showModal(); $('ssH').focus(); await ensureData(); if (!list) await load(); else draw(); });
-  $('ssX').addEventListener('click', () => dlg.close());
-  dlg.addEventListener('close', () => $('sbtn').focus());
-  dlg.addEventListener('click', e => {
-    if (e.target === dlg){ dlg.close(); return; }
-    const r = e.target.closest('.srow');
-    if (r){ const i = +r.dataset.i; open = open === i ? null : i; draw(`.srow[data-i="${i}"]`); return; }
-    if (e.target.closest('#ssOn')){ on = !on; status = ''; draw('#ssOn'); return; }
-    if (e.target.closest('#ssAdd')){ const id = 'custom-' + Date.now().toString(36); list.push({ id, name: 'New festival', from: '', to: '', sky: 'none', stella: 'none', patio: 'none', greet: '' }); open = list.length - 1; builtIn = false; draw(`#sf${open} input[name=name]`); return; }
-    if (e.target.closest('#ssReset')){ list = JSON.parse(JSON.stringify(D().DEFAULTS)); open = null; builtIn = true; status = 'Built-in dates restored. Save to use them on the site.'; draw('#ssReset'); return; }
-    if (e.target.closest('#ssSave')){ save(); return; }
-    const del = e.target.closest('[data-del]');
-    if (del){ list.splice(+del.dataset.del, 1); open = null; builtIn = false; status = ''; draw('#ssAdd'); }
+  /* ---------- events ---------- */
+  dlg.addEventListener('click', async e => {
+    const q = s => e.target.closest(s); let b;
+    if (e.target === dlg || q('.x')) leave(() => dlg.close());
+    else if (busy || !list) return;
+    else if (q('.sw')){ if (await change({ on: !on })){ drawList(); toast(on ? 'Seasons are on. The site shows it in about 5 minutes.' : 'Seasons are off for everyone in about 5 minutes.'); } ls.querySelector('.sw').focus(); }
+    else if (q('.back')) leave(closeEditor);
+    else if (b = q('.tab')) pickTab(b);
+    else if (b = q('.tile')) pickTile(b);
+    else if (q('[data-all]')){ all = !all; drawList(); (all ? ls.querySelectorAll('.srow')[wide() ? 7 : 4] : ls.querySelector('[data-all]'))?.focus(); }
+    else if (q('[data-add]')) leave(() => open(list.length));
+    else if (q('[data-dates]')) leave(() => swap({ list: copy(D().DEFAULTS), builtIn: true }, 'Built-in dates are back.'));
+    else if (q('[data-rm]')){ const i = cur; swap({ list: list.filter((_, k) => k !== i), builtIn: false }, list[i].name + ' removed.'); }
+    else if (q('[data-save]')) save();
+    else if (q('[data-drop]')){ const go = after; draft = list[cur] ? copy(list[cur]) : null; asking = false; go(); }
+    else if (b = q('[data-i]')) leave(() => open(+b.dataset.i));
   });
-  dlg.addEventListener('input', e => { const f = e.target.closest('.sform'); if (f) readForm(f); });
-  dlg.addEventListener('change', e => { const f = e.target.closest('.sform'); if (f) readForm(f); });
-  dlg.addEventListener('submit', e => e.preventDefault());
-  dlg.addEventListener('cancel', e => { if (list && dirty() && !confirmClose()) e.preventDefault(); });
-  const confirmClose = () => { status = 'You have unsaved changes. Save them, or press Esc again to close without saving.'; const st = $('ssBody').querySelector('.sbar .st'); if (st) st.textContent = status; if (confirmClose.armed){ confirmClose.armed = false; return true; } confirmClose.armed = true; return false; };
-  if (location.hash === '#seasons') setTimeout(() => $('sbtn').click(), 0);
+  // replace the whole schedule, with a way back
+  async function swap(next, text){
+    const was = { list, builtIn };
+    if (!await change(next)) return;
+    reset(); ls.querySelector('h2').focus();
+    toast(text, async () => { if (await change(was)){ reset(); ls.querySelector('h2').focus(); toast('Undone.'); } });
+  }
+  function pickTab(b){ tab = b.dataset.t; ed.querySelectorAll('.tab').forEach(x => { const me = x === b; x.setAttribute('aria-selected', me); x.tabIndex = me ? 0 : -1; }); drawTiles(); b.focus({ preventScroll: true }); }
+  function pickTile(b){ draft[tab] = b.dataset.p; asking = false; ed.querySelectorAll('.tile').forEach(x => { const me = x === b; x.setAttribute('aria-checked', me); x.tabIndex = me ? 0 : -1; }); b.focus({ preventScroll: true }); drawFoot(); paint(); }
+  dlg.addEventListener('input', e => {
+    if (!draft || !e.target.name) return;
+    const f = n => ed.querySelector(`[name=${n}]`), yearly = f('yearly').checked, a = f('from').value, b = f('to').value || a;
+    draft.from = yearly ? a.slice(5) : a; draft.to = yearly ? b.slice(5) : b; draft.greet = f('greet').value;
+    if (f('name')){ draft.name = f('name').value; ed.querySelector('h3').textContent = draft.name || 'New festival'; }
+    ed.querySelector('.err').textContent = ''; asking = false; drawFoot();
+  });
+  dlg.addEventListener('keydown', e => {
+    const el = e.target.closest('.tab,.tile');
+    if (!el || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+    e.preventDefault();
+    const sib = [...el.parentNode.children], n = sib.length, i = sib.indexOf(el), to = sib[e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (/Right|Down/.test(e.key) ? 1 : n - 1)) % n];
+    if (el.classList.contains('tab')) pickTab(to); else pickTile(to);
+    to.scrollIntoView({ block: 'nearest' });
+  });
+  // Esc steps back one level: editor to list on a phone, then closes. With changes it asks first
+  function back(){
+    if (asking){ asking = false; drawFoot(); ed.querySelector('h3').focus({ preventScroll: true }); return; }
+    leave(!wide() && draft ? closeEditor : () => dlg.close());
+  }
+  // browsers let a page hold a dialog open for one Esc only, so the key is handled here; cancel covers Android's back gesture
+  dlg.addEventListener('keydown', e => { if (e.key === 'Escape' && list){ e.preventDefault(); back(); } });
+  dlg.addEventListener('cancel', e => { if (e.target === dlg && list){ e.preventDefault(); back(); } });
+  dlg.addEventListener('close', () => { clearInterval(timer); draft = null; asking = false; sbtn.focus(); });
+  let was = null;
+  new ResizeObserver(() => { const w = wide(); if (!dlg.open || !list || w === was) return; was = w; if (!dirty()){ const i = cur, editing = app.classList.contains('editing'); drawList(); if (w && !draft) reset(); else if (editing && draft) open(i, false); } }).observe(dlg);
+
+  const script = (ready, src) => new Promise(ok => { if (ready()) return ok(); const el = document.createElement('script'); el.src = src; el.onload = el.onerror = ok; document.head.append(el); });
+  async function load(){
+    try {
+      const r = await fetch('/api/season-admin', { cache: 'no-store' }); if (r.status === 401){ location.reload(); return; }
+      const j = await r.json(); live = !!j.live; on = j.on !== false; builtIn = !Array.isArray(j.seasons); list = builtIn ? copy(D().DEFAULTS) : j.seasons;
+    } catch (e) { live = false; on = true; builtIn = true; list = copy(D().DEFAULTS); }
+  }
+  sbtn.addEventListener('click', async () => {
+    dlg.showModal();
+    await Promise.all([script(() => window.SeasonDays, '/stella/seasons-data.js'), script(() => window.SeasonFX, '/stella/seasons.js'), cat.decode().catch(() => {})]);
+    if (!D()){ ls.innerHTML = `<div class="br"><h2 tabindex="-1">seasons</h2><button class="ib x" type="button" aria-label="Close seasons">${X}</button></div><p>Couldn't load. Check your connection and open this again.</p>`; return; }
+    if (!list || !live) await load();
+    if (!dlg.open || !list) return;
+    all = false; was = wide(); reset(); ls.querySelector('h2').focus();
+    clearInterval(timer); if (!RM) timer = setInterval(() => { if (!document.hidden){ t++; paint(); } }, 100);
+  });
+  if (location.hash === '#seasons') setTimeout(() => sbtn.click(), 0);
 })();
