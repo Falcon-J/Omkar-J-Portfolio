@@ -39,9 +39,8 @@
 .chchip .chrg circle{fill:none;stroke-width:3}
 .chchip .chrg .chb{stroke:color-mix(in srgb,var(--chg) 30%,transparent)}
 .chchip .chrg .chf{stroke:var(--chg);transform:rotate(-90deg);transform-origin:50% 50%}
-.chchip>svg:not(.chrg){width:20px;height:20px;display:none}.chchip.idle{padding:0;width:44px;justify-content:center;border-color:var(--line-ctl);background:none}.chchip.idle>svg:not(.chrg){display:block}.chchip.idle .chrg,.chchip.idle .t,.chchip.word .chrg{display:none}.chchip.word>svg:not(.chrg){display:block}
-.chp .pcw{display:grid;gap:8px;justify-items:start}.chp .pcw img{display:block;width:100%;height:auto;aspect-ratio:3/2;border-radius:4px;background:var(--surface-2)}
-@media (max-width:350px){.chchip.word{padding:0;width:44px;justify-content:center}.chchip.word .t{display:none}}
+.chchip>svg:not(.chrg){width:20px;height:20px;display:none}.chchip.idle{padding:0;width:44px;justify-content:center;border-color:var(--line-ctl);background:none}.chchip.idle>svg:not(.chrg){display:block}.chchip.idle .chrg,.chchip.idle .t{display:none}
+.chp .hi{display:flex;gap:10px;align-items:center;margin:0 0 4px;font-size:14px}.chp .hi img{width:32px;height:24px;flex:none;image-rendering:pixelated}.chp .hi span{flex:1}.chp .hi .btn{min-height:44px}
 .chchip .t{font:600 14px var(--mono);font-variant-numeric:tabular-nums}
 .chchip .un{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
 .chchip .un[hidden]{display:none}
@@ -102,7 +101,6 @@
 .chp.opening{animation:chpix .26s steps(6) both}
 .chp.closing{animation:chpixout .16s steps(4) both}
 .chp .m.new{animation:chmsg .21s steps(3) both}
-.chp .pcw.new img{animation:chcard .4s steps(5) both}
 .chp .m.o.new{transform-origin:0 100%}.chp .m.v.new{transform-origin:100% 100%}
 .chp .end>div{animation:chmsg .21s steps(3) both;transform-origin:50% 100%}
 .chp .dots b{animation:chhop .9s steps(1) infinite}.chp .dots b:nth-child(2){animation-delay:.15s}.chp .dots b:nth-child(3){animation-delay:.3s}
@@ -118,7 +116,6 @@
 @keyframes chpixup{0%{transform:translateY(105%)}100%{transform:none}}
 @keyframes chpixdn{100%{transform:translateY(105%)}}
 @keyframes chmsg{0%{opacity:0;transform:scale(.5) translateY(8px)}100%{opacity:1;transform:none}}
-@keyframes chcard{0%{opacity:0;transform:translateY(60px) rotate(-6deg)}100%{opacity:1;transform:none}}
 @keyframes chhop{0%{transform:translateY(-3px);opacity:1}34%{transform:none;opacity:.45}}
 @keyframes chfly{0%{transform:none}50%{transform:translate(6px,-6px);opacity:0}51%{transform:translate(-6px,6px);opacity:0}100%{transform:none;opacity:1}}
 .chp .ft{border-top:1px solid var(--line);padding:10px 10px 10px 12px}
@@ -168,7 +165,7 @@
   const gift = () => { const g = ls.get('tod-gift'); return g && Date.now() - g.at < KEEP ? g : null; };
   const giftNew = () => { const g = gift(); return !!g && ls.get('tod-gift-seen') !== g.at; };
   const TITLE = document.title;
-  let asking = false, askNote = '', cardNew = false;
+  let asking = false, askNote = '';
   let chat = old, off = 0, pending = [], opened = false, pollT = 0, tickT = 0, watchEnd = 0, watchGap = 15_000, reqN = 0, doneN = 0, misses = 0, sending = false, lastTyping = 0, failNote = '', lastLabelMin = -1, animNew = false, shutT = 0;
   const seen = new Set(); // lines already drawn once; only new ones get the pop-in
   const now = () => Date.now() + off;
@@ -188,9 +185,8 @@
     if (!chat && !gift()) { chip.hidden = true; return; }
     const ms = left(), ended = !isLive(), low = !ended && ms <= 120_000;
     if (chip.hidden) { chip.hidden = false; if (!REDUCED) { chip.classList.add('arrive'); setTimeout(() => chip.classList.remove('arrive'), 600); } }
-    const word = !ended ? '' : opened || !giftNew() ? '' : gift().g === 0 ? 'card' : 'gift'; // says what came until it's been seen
-    chip.classList.toggle('low', low); chip.classList.toggle('idle', ended && !word); chip.classList.toggle('word', !!word);
-    chip.querySelector('.t').textContent = word || (waiting() ? 'chat' : fmt(ms));
+    chip.classList.toggle('low', low); chip.classList.toggle('idle', ended);
+    chip.querySelector('.t').textContent = waiting() ? 'chat' : fmt(ms);
     chip.querySelector('.chf').setAttribute('stroke-dasharray', `${(C * (ended ? 0 : Math.min(1, ms / TEN))).toFixed(2)} ${C.toFixed(2)}`);
     const un = (unread() || giftNew()) && !opened;
     chip.querySelector('.un').hidden = !un;
@@ -213,14 +209,18 @@
     return [...server, ...pending.map(x => ({ w: 'v', t: x.t, at: x.at, c: x.c, st: x.st }))];
   }
 
+  // one line from Stella: a hello, and what this is
+  const hey = (t, more = '') => `<div class="hi"><img src="/stella/stella-face.png" width="16" height="12" alt="Stella"><span>${t}</span>${more}</div>`;
   function paintList(stick) {
     const box = p.querySelector('.ls'), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     const L = lines(), readO = chat ? chat.read.o : 0;
     let h = '', day = '';
     const dated = at => { const d = new Date(at).toDateString(); if (d === day) return ''; const first = !day; day = d; return first && d === new Date().toDateString() ? '' : `<p class="note">${d === new Date().toDateString() ? 'today' : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>`; };
     let g = gift(); // the gift sits where it was sent, between the messages
-    const giftBox = () => { const v = window.__todGiftView && window.__todGiftView(g), c = v && v.card && window.PawCard, s = c ? `${dated(g.at)}<div class="pcw${cardNew ? ' new' : ''}"><img width="960" height="640" ${(u => (u ? `src="${u}"` : ''))(PawCard.src(v.card, () => paintList()))} alt="${esc(PawCard.alt(v.card))}"><button class="btn" type="button" data-keep>keep the card</button></div>` : v ? `${dated(g.at)}<div class="wel">${GIFT}<div><b>${esc(v.k)}</b>${v.h}</div></div>` : ''; g = null; return s; };
-    if (!L.length && isLive()) h += `<p class="note">Say hi. Chats are saved.</p>`;
+    const giftBox = () => { const v = window.__todGiftView && window.__todGiftView(g), s = !v ? '' : v.flip ? `${dated(g.at)}${hey('Omkar asked me to do a flip for you.', '<button class="btn" type="button" data-flip>watch</button>')}` : `${dated(g.at)}<div class="wel">${GIFT}<div><b>${esc(v.k)}</b>${v.h}</div></div>`; g = null; return s; };
+    const said = L.some(l => l.w === 'v'), wrote = L.some(l => l.w === 'o');
+    if (isLive()) h += hey(said ? "hey! Omkar gets a ping if you write." : wrote ? "hey! I'm Stella. Omkar wrote to you, say hi back." : "hey! I'm Stella. Omkar opened this chat for you, say hi.") + (said ? '' : '<p class="note">Chats are saved.</p>');
+    else if (chat) h += hey('hey again! Your messages are kept here.');
     const fresh = new Set();
     for (const l of L) {
       if (g && g.at <= l.at) h += giftBox();
@@ -239,7 +239,7 @@
     if (failNote) h += `<p class="sys">${esc(failNote)}</p>`;
     h += `<p class="typ" aria-hidden="true" ${chat && chat.typing && chat.typing.o && isLive() ? '' : 'hidden'}><span class="dots"><b></b><b></b><b></b></span><span class="sr">Omkar is typing</span></p>`;
     animNew = true;
-    const plain = h.replace(/ new"/g, '"'); if (box.querySelector('.pcw.new')) setTimeout(() => { cardNew = false; }, 500);
+    const plain = h.replace(/ new"/g, '"');
     if (box.dataset.h !== plain) { box.innerHTML = h; box.dataset.h = plain; if (stick || atEnd) box.scrollTop = box.scrollHeight; }
     const pr = p.querySelector('.pres'), here = isLive() && chat.here;
     pr.classList.toggle('away', !here); pr.classList.toggle('off', !isLive());
@@ -281,6 +281,8 @@
   // in another tab, the page title says there is something new
   const flag = on => { document.title = (on ? '(1) ' : '') + TITLE; };
 
+  const hail = m => { if (window.__stellaSay) window.__stellaSay(m); };
+
   // ---- talking to the site ----
   const post = body => fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   async function poll() {
@@ -304,11 +306,11 @@
       const was = chat, prevN = omkarN(), wasLive = !!was && was.live;
       chat = next || (was ? { ...was, live: false, end: Math.min(was.end, now()) } : null); // the site forgets a chat after a week; this device keeps it
       const back = !!was && !!chat && was.start === chat.start && !wasLive && chat.live; // Omkar restarted it
-      if (back) { failNote = askNote = ''; pending = pending.filter(x => x.st !== 'x'); if (document.hidden) flag(true); say('Omkar opened the chat again.'); }
+      if (back) { failNote = askNote = ''; pending = pending.filter(x => x.st !== 'x'); if (document.hidden) flag(true); say('Omkar opened the chat again.'); if (!opened) hail('hey! omkar is back in the chat'); }
       if (chat && (!was || was.start !== chat.start)) { // a chat just appeared
         pending = []; failNote = askNote = ''; seen.clear(); animNew = false;
         if (!tickT) tick();
-        if (isLive()) { if (document.hidden) flag(true); say('Omkar opened a 10-minute chat with you. It starts when you open it, with the chat button at the top of the page.'); if (window.__todGiftCheck) window.__todGiftCheck(); }
+        if (isLive()) { if (document.hidden) flag(true); say('Omkar opened a 10-minute chat with you. It starts when you open it, with the chat button at the top of the page.'); hail('hey! omkar wrote to you'); if (window.__todGiftCheck) window.__todGiftCheck(); }
       } else if (chat && omkarN() > prevN) { if (document.hidden) flag(true); if (!opened) say('New message from Omkar in the chat.'); }
       keep();
       if (wasLive && !(chat && chat.live)) watch(10, 20_000); // it just ended; Omkar may open another
@@ -401,7 +403,7 @@
     opened = true; p.hidden = false; chip.setAttribute('aria-expanded', 'true');
     animNew = false; // lines already there arrive with the panel, not one by one
     p.classList.remove('opening'); void p.offsetWidth; p.classList.add('opening');
-    cardNew = giftNew(); giftRead(); markRead(); paintTail(); paintList(true); paintChip(); place(); kb();
+    giftRead(); markRead(); paintTail(); paintList(true); paintChip(); place(); kb();
     const ta = p.querySelector('textarea');
     (ta && !coarse ? ta : p.querySelector('.x')).focus({ preventScroll: true });
     poll();
@@ -421,7 +423,7 @@
   p.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && opened && document.activeElement === document.body) close(); });
   p.addEventListener('click', e => {
-    if (e.target.closest('[data-keep]')) { const g = gift(), v = g && window.__todGiftView(g); if (v && v.card) PawCard.keep(v.card).then(r => { if (r === 'saved') say('Card saved.'); }); return; }
+    if (e.target.closest('[data-flip]')) { close(); if (window.__stellaFlip) window.__stellaFlip('ta-da!'); return; }
     if (e.target.closest('[data-ask]')) { ask(); return; }
     const b = e.target.closest('[data-retry]'); if (!b) return;
     const x = pending.find(y => y.c === b.dataset.retry); if (!x || !isLive()) return;

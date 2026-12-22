@@ -776,7 +776,6 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
 .todp .tbox>svg{flex:none;width:26px;height:26px}
 .todp .tbox.g{background:var(--giftbg);border:1px solid var(--gift);margin:0 0 14px}.todp .tbox.g>svg{color:var(--gift)}
 .todp .tbox .kk{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gift);margin-bottom:2px}
-.pcard{display:block;width:100%;max-width:320px;height:auto;margin:6px 0 10px;border-radius:4px}
 .todp .tbox a{color:inherit;text-underline-offset:3px}
 .todp .tbox[hidden],.todp [hidden]{display:none}
 .todp .acts{margin-top:14px}
@@ -3573,7 +3572,6 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
 </script>
 
 <script src="/stella/thought-day.js"></script>
-<script src="/stella/pawcard.js" defer></script>
 <script src="/stella/chat.js" defer></script>
 <script>
 /* thought of the day: list lives in /stella/thoughts.json. A thought dated today wins, otherwise the pool
@@ -3600,18 +3598,18 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     if (g.g === 2 && typeof g.url === 'string' && /^https:\/\//.test(g.url)) return { k: 'My pick to read', h: `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title || g.url)}</a>` };
     if (g.g === 1 && th.more) return { k: 'Behind the thought', h: esc(th.more) };
     if (g.g === 2 && th.link && /^https:\/\//.test(th.link.url)) return { k: 'My pick to read', h: `<a href="${esc(th.link.url)}" target="_blank" rel="noopener">${esc(th.link.title || th.link.url)}</a>` };
-    return { k: "Stella's thanks", h: 'A card from Stella.', card: { text: (all.find(x => x.date === g.date) || {}).text || '', at: g.at, to: rid.slice(0, 3) } }; // a card to keep (pawcard.js)
+    return { k: 'a flip from Stella', flip: 1, h: 'Omkar asked Stella to do a flip for you.' };
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const showGift = (g, fresh) => {
     if (!g) return;
     const v = giftView(g);
-    $('tgk').textContent = 'a gift from Omkar · ' + v.k; $('tgt').innerHTML = v.h; $('tgift').hidden = false;
-    if (v.card && window.PawCard) { const put = () => { const u = PawCard.src(v.card, put); if (u) { $('tgt').innerHTML = `<img class="pcard" width="960" height="640" src="${u}" alt="${esc(PawCard.alt(v.card))}"><button class="btn" type="button">keep the card</button>`; $('tgt').querySelector('button').onclick = () => PawCard.keep(v.card); } }; put(); }
+    $('tgk').textContent = (v.flip ? '' : 'from Omkar · ') + v.k; $('tgt').innerHTML = v.h; $('tgift').hidden = false;
+    if (v.flip) $('tgt').insertAdjacentHTML('beforeend', ' <button class="btn" type="button" id="tgflip">watch</button>');
     const seen = ls.get('tod-gift-seen') === g.at;
     $('todgift').hidden = seen; if (!seen) $('todnew').hidden = true;
     if (window.__chatGift) window.__chatGift();
-    if (fresh) { live('Omkar sent you a gift: ' + v.k + '. Open the thought of the day to see it.'); if (g.g === 0 && window.__stellaTrick) window.__stellaTrick('i left you a card!'); }
+    if (fresh) { live(v.flip ? 'Omkar asked Stella to do a flip for you.' : 'Omkar sent you something: ' + v.k + '. Open the thought of the day to see it.'); if (g.g === 0 && window.__stellaTrick) window.__stellaTrick('hey! omkar says thanks'); }
   };
   const checkGift = async () => {
     try {
@@ -3679,13 +3677,18 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     sc.hidden = false; sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop');
     const m = opts[surpN](); $('tsurpt').textContent = m;
     const l = $('tslive'); l.textContent = ''; setTimeout(() => { l.textContent = 'Surprise: ' + m; }, 60);
-    if (showCat) { // bring her patio into view if it's below the fold, so the spin is actually seen
+    if (showCat) flip('ta-da!');
+  };
+  /* bring her patio into view if it's below the fold, so the spin is actually seen */
+  const flip = m => {
       const pt = document.getElementById('patio'), r = pt && pt.getBoundingClientRect();
       const dy = r && r.bottom > innerHeight ? Math.min(r.bottom - innerHeight + 12, r.top - 72) : 0;
       if (dy > 0 && window.__glide) window.__glide(dy);
-      window.__stellaTrick('ta-da!', dy > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 420 : 0);   // start once the page has stopped moving
-    }
+      if (window.__stellaTrick && !window.__stellaTrick(m, dy > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 420 : 0)) live('Stella is asleep. Wake her with a tap and ask again.');   // start once the page has stopped moving
   };
+  window.__stellaFlip = flip;
+  window.__stellaSay = m => { if (typeof say === 'function' && !(window.__stellaAsleep && window.__stellaAsleep())) say(m, 4000); };
+  $('tgift').addEventListener('click', e => { if (e.target.id === 'tgflip') { p.hidePopover(); setTimeout(() => flip('ta-da!'), 60); } });
   $('tsp').addEventListener('click', () => {
     p.hidePopover();   // closing hands focus to the card button; move it on to the strip
     setTimeout(() => { surprise(); $('tsagain').focus({ preventScroll: true }); }, 60);
