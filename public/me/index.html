@@ -46,7 +46,9 @@ button{font:inherit;color:inherit}
 .sb input{width:100%;height:44px;padding:0 10px 0 40px;font:16px var(--mono);color:var(--fg);background:var(--bg2);border:1px solid var(--line-ctl);border-radius:var(--r)}.sb input::placeholder{color:var(--mute);opacity:1}.sb input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
 .gh{position:sticky;top:0;z-index:1;padding:8px 16px 6px;background:var(--bg);font:600 14px var(--pix);color:var(--mute);border-bottom:1px solid var(--line)}
 mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;border-radius:2px}
-.btn.go{width:100%;margin-bottom:6px}.go svg{color:var(--gift)}.go.pri svg{color:inherit}
+.goes{display:flex;gap:8px;margin-bottom:6px}.btn.go{flex:1}
+.pcard{display:block;width:240px;max-width:100%;height:auto;aspect-ratio:3/2;border-radius:4px;background:var(--surface-2)}.gf .pcard{margin-top:6px}.f .pcard{margin:0 auto 6px}
+@media(max-height:460px){.f .pcard{width:150px}}.go svg{color:var(--gift)}.go.pri svg{color:inherit}
 .sb input::-webkit-search-cancel-button{filter:grayscale(1)}
 .chip{all:unset;flex:none;box-sizing:border-box;min-height:44px;padding:0 14px;border:1px solid var(--line-ctl);border-radius:22px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip:hover{border-color:var(--accent)}.chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -113,6 +115,7 @@ mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;b
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:13px;z-index:5}.toast:empty{display:none}.toast .lk{color:inherit;text-decoration:underline;text-underline-offset:3px;margin:-10px -10px -10px 4px}.toast .lk:focus-visible{outline-color:currentColor}
 .more{display:flex;justify-content:center;padding:14px 16px}.allr{display:flex;justify-content:flex-end;padding:0 16px 4px}
 .cnt{font-size:12px;color:var(--mute);text-align:right}.cnt:empty{display:none}.g[aria-disabled=true]{opacity:.55;cursor:default}
+@media(max-width:350px){.hd .av{display:none}.hd .end{padding:0 6px;min-width:44px}}
 @media(max-width:819px){
 .app{display:block;position:relative}.list{border:0}.th{position:absolute;inset:0;background:var(--bg);display:none}
 .app.on .th{display:flex}.app.on .list{visibility:hidden}
@@ -190,6 +193,7 @@ dialog[open]{animation:up var(--fast) var(--out)}
 </dialog>
 
 <script src="/stella/thought-day.js"></script>
+<script src="/stella/pawcard.js"></script>
 <script src="/me/chat.js"></script>
 <script src="/me/seasons.js" defer></script>
 <script>
@@ -202,7 +206,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const I = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const PAW = I('<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/>'), NOTE = I('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'), LINK = I('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.700 1.700"/><path d="M14 11a5 5 0 0 0-7.500-.5l-3 3a5 5 0 0 0 7 7l1.700-1.700"/>');
 const GIFT = I('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.500 8a2.500 2.500 0 0 1 0-5C10 3 12 8 12 8s2-5 4.500-5a2.500 2.500 0 0 1 0 5"/>'), BACK = I('<path d="m15 18-6-6 6-6"/>'), X = I('<path d="M18 6 6 18M6 6l12 12"/>'), SEND = I('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>'), T1 = I('<path d="M4 12.500 9 17 20 6"/>'), T2 = I('<path d="M2 12.500 6.500 17 17 6"/><path d="m12 15.500 1.500 1.500L24 6"/>'), DOT = I('<path d="M4 4h16v12H8l-4 4Z"/><circle cx="19" cy="5" r="3" fill="currentColor"/>');
-const G = [['Stella\'s thanks', 'thanks', PAW], ['Behind the thought', 'note', NOTE], ['My pick to read', 'link', LINK]];
+const G = [['Stella\'s card', 'card', PAW], ['Behind the thought', 'note', NOTE], ['My pick to read', 'link', LINK]];
 const avatar = rid => { const n = parseInt(rid, 16); let d = ''; for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) if ((n >>> (y * 3 + x)) & 1 || (x === 2 && y === 2)) d += `M${x + 1} ${y + 1}h1v1h-1z` + (x < 2 ? `M${5 - x} ${y + 1}h1v1h-1z` : ''); return `<svg class="av" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`; };
 const rich = s => esc(s).replace(/\bhttps:\/\/[^\s<]+[^\s<.,;:!?)'"]/g, u => `<a href="${u}" target="_blank" rel="noopener nofollow ugc">${u}</a>`)
   .replace(/(^|[\s(])([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi, (m, p, e) => `${p}<a href="mailto:${e}">${e}</a>`);
@@ -236,12 +240,13 @@ const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute:
 const dayOf = t => new Date(t).toDateString();
 const day = t => { const y = new Date(); y.setDate(y.getDate() - 1); return dayOf(t) === dayOf(Date.now()) ? 'today' : dayOf(t) === y.toDateString() ? 'yesterday' : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
 const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'now' : m < 60 ? m + 'm' : dayOf(t) === dayOf(Date.now()) ? Math.round(m / 60) + 'h' : day(t); };
-const fmt = rid => { const s = Math.ceil(C.left(rid) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const running = rid => C.isLive(rid) && !C.isWaiting(rid);
+const fmt = rid => { if (C.isWaiting(rid)) return 'waiting'; const s = Math.ceil(C.left(rid) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 // ---- state ----
 let data = ls.get('me_cache', null), thoughts = [], failed = false, filter = 'all', shown = PAGE;
 let query = '', reading = 0;
-let sel = null, cmp = null, armed = 0, giving = false, sayN = null; // the open reader; the gift form in the bar (null, 'g', 1 or 2)
+let sel = null, cmp = null, askOff = ls.get('me_ask_off', {}), armed = 0, giving = false, sayN = null; // the open reader; what the bar shows (null, 'g' the gift buttons, 'card', 1 the note, 2 the link)
 const bars = { ping: null, install: false }, gifts = {}, drafts = {}, drawn = new Set(), warm = new Set(), more = new Set();
 const thoughtOn = d => (window.ThoughtDay ? ThoughtDay.forDate(thoughts, d) : thoughts.find(x => x.date === d));
 const draft = rid => { if (drafts[rid]) return drafts[rid]; const r = by(rid), x = r && r.re[r.re.length - 1], th = x && thoughtOn(x.date); return (drafts[rid] = { msg: ls.get('me_chat_draft_' + rid, ''), note: (th && th.more) || '', url: (th && th.link && th.link.url) || '', title: (th && th.link && th.link.title) || '' }); };
@@ -262,7 +267,7 @@ function readers() {
 const by = rid => readers().find(r => r.rid === rid);
 const lastRe = r => r.re[r.re.length - 1];
 // They asked to chat again and nothing has gone out to them since.
-const asks = r => { const c = C.get(r.rid); return !!r.ask && !C.isLive(r.rid) && r.ask > Math.max(r.gift, c ? c.end : 0, ...r.saved.map(x => x.at)); };
+const asks = r => { const c = C.get(r.rid); return !!r.ask && r.ask > Date.now() - WEEK && askOff[r.rid] !== r.ask && !C.isLive(r.rid) && r.ask > Math.max(r.gift, c ? c.end : 0, ...r.saved.map(x => x.at)); };
 const hasGift = r => !!r.gift && (!lastRe(r) || r.gift >= lastRe(r).at);
 const unread = r => r.re.some(isNew) || C.isUnread(r.rid);
 const name = r => 'reader ' + r.rid.slice(0, 3);
@@ -294,13 +299,13 @@ const toast = (t, label, act) => {
 };
 const msg = toast;
 const badge = n => { try { if (navigator.setAppBadge) n ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {} };
-const clk = rid => `<span class="clk${C.left(rid) < 12e4 ? ' low' : ''}" data-c="${rid}"><span class="sr">time left </span><span>${fmt(rid)}</span></span>`;
+const clk = rid => `<span class="clk${C.left(rid) < 12e4 ? ' low' : ''}" data-c="${rid}"><span class="sr">chat </span><span>${fmt(rid)}</span></span>`;
 
 // Redraws only what changed (the running clock doesn't count), and keeps the keyboard where it was.
 function put(el, h) {
   const plain = h.replace(/>\d+:\d\d</g, '><').replace(/ low"/g, '"').replace(/ new"/g, '"');
   if (el._h === plain) return false;
-  const a = document.activeElement, keep = a && a !== el && el.contains(a) ? ['r', 'f', 'chat', 'end', 'back', 'unread', 'bar', 'retry'].map(k => k in a.dataset && `[data-${k}="${CSS.escape(a.dataset[k])}"]`).find(Boolean) || (a.id && '#' + a.id) : null;
+  const a = document.activeElement, keep = a && a !== el && el.contains(a) ? ['r', 'f', 'chat', 'nope', 'end', 'back', 'unread', 'bar', 'retry'].map(k => k in a.dataset && `[data-${k}="${CSS.escape(a.dataset[k])}"]`).find(Boolean) || (a.id && '#' + a.id) : null;
   el.innerHTML = h; el._h = plain;
   if (keep) { const n = el.querySelector(keep); if (n) n.focus({ preventScroll: true }); }
   return true;
@@ -330,7 +335,7 @@ async function readAll() {
   reading = 0; list();
 }
 const group = (v) => {
-  if (v.on) return 'live now'; if (asks(v.r)) return 'wants to chat';
+  if (v.rank) return ['', 'waiting for them', 'wants to chat', 'live now'][v.rank];
   const d = day(v.at); if (d === 'today' || d === 'yesterday') return d;
   const t = new Date(v.at); if (Date.now() - v.at < 6 * 864e5) return 'this week';
   return t.toLocaleDateString('en-GB', { month: 'long', ...(t.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
@@ -351,9 +356,9 @@ function list(focus) {
   else {
     const pass = FILTERS.find(f => f[0] === filter)[2]; let head = '';
     const v = R.map(r => ({ r, f: q ? found(r, q) : { hit: '' } })).filter(({ r, f }) => f && (pass(r) || (r.rid === sel && !q)))
-      .map(({ r, f }) => { const e = events(r).pop(); return { r, e, hit: f.hit, at: e ? e.at : 0, on: C.isLive(r.rid) }; }).sort((a, b) => b.on - a.on || asks(b.r) - asks(a.r) || b.at - a.at);
+      .map(({ r, f }) => { const e = events(r).pop(); return { r, e, hit: f.hit, at: e ? e.at : 0, on: C.isLive(r.rid), rank: running(r.rid) ? 3 : asks(r) ? 2 : C.isWaiting(r.rid) ? 1 : 0 }; }).sort((a, b) => b.rank - a.rank || b.at - a.at);
     h = (filter === 'new' && un && !q ? '<div class="allr"><button class="lk" type="button" data-bar="read">mark all read</button></div>' : '')
-      + v.slice(0, shown).map(x => { const { r, e, at, on, hit } = x, g = group(x); return (g !== head ? `<h2 class="gh">${(head = g)}</h2>` : '') + `<button class="row${unread(r) ? ' un' : ''}${on ? ' live' : ''}" type="button" data-r="${r.rid}" aria-current="${sel === r.rid}">${avatar(r.rid)}<span><span class="nm">${name(r)}</span>${on ? '<span class="sr">, live chat</span>' : ''}${unread(r) ? '<span class="sr">, unread</span>' : ''}<span class="pv">${hit ? marked(hit, q) : esc(preview(r, e))}</span></span><span class="mt">${on ? clk(r.rid) : `<span>${ago(at)}</span>`}<i class="sq${unread(r) ? '' : ' no'}" aria-hidden="true"></i></span></button>`; }).join('')
+      + v.slice(0, shown).map(x => { const { r, e, at, on, hit } = x, g = group(x); return (g !== head ? `<h2 class="gh">${(head = g)}</h2>` : '') + `<button class="row${unread(r) ? ' un' : ''}${running(r.rid) ? ' live' : ''}" type="button" data-r="${r.rid}" aria-current="${sel === r.rid}">${avatar(r.rid)}<span><span class="nm">${name(r)}</span>${on ? '<span class="sr">, live chat</span>' : ''}${unread(r) ? '<span class="sr">, unread</span>' : ''}<span class="pv">${hit ? marked(hit, q) : esc(preview(r, e))}</span></span><span class="mt">${on ? clk(r.rid) : `<span>${ago(at)}</span>`}<i class="sq${unread(r) ? '' : ' no'}" aria-hidden="true"></i></span></button>`; }).join('')
       + (reading && q ? '<p class="day" role="status">Looking through old chats…</p>' : '')
       + (v.length > shown ? '<div class="more"><button class="btn" type="button" data-bar="more">show more</button></div>' : '')
       || `<div class="empty"><b>${q ? 'Nothing found' : filter === 'new' ? 'All read' : filter === 'ng' ? 'Everyone has a gift' : 'Nobody here'}</b>${q || filter !== 'all' ? '<button class="lk" type="button" data-bar="clear">show everyone</button>' : ''}</div>`;
@@ -371,7 +376,7 @@ function timeline(r) {
     const k = r.rid + (e.c || e.k + (e.n ? e.w + e.n : '') + e.at), fresh = !drawn.has(k) && !first; drawn.add(k);
     const g = e.k === 'g' && gifts[r.rid], th = e.k === 'r' && thoughtOn(e.x.date);
     const body = e.k === 'q' ? 'Asked to chat again' : e.k === 'r' ? `${th ? `<span class="q">${esc(th.text)}</span>` : ''}${react(e.x)}`
-      : e.k === 'g' ? `<span class="gf">${g ? G[g.g][2] : GIFT}<span><b>${g ? G[g.g][0] : 'Gift sent'}</b>${g && g.note ? rich(g.note) : g && g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title || g.url)}</a>` : ''}</span></span>` : rich(e.t);
+      : e.k === 'g' ? `<span class="gf">${g ? G[g.g][2] : GIFT}<span><b>${g ? G[g.g][0] : 'Gift sent'}</b>${g && g.note ? rich(g.note) : g && g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title || g.url)}</a>` : g && g.g === 0 ? cardImg(r, g.at, g.date) : ''}</span></span>` : rich(e.t);
     const st = e.st === 'f' ? `<button class="rt" type="button" data-retry="${e.c}">retry</button>` : e.st === 'x' ? 'not sent' : clock(e.at) + (e.st === 'p' ? CLOCK + '<span class="sr">sending</span>' : e.k === 'm' && e.w === 'o' ? (e.rd ? `<span class="rd">${T2}</span><span class="sr">read</span>` : `${T1}<span class="sr">sent</span>`) : '');
     h += `<div class="m ${e.w}${e.st === 'f' || e.st === 'x' ? ' fail' : ''}${fresh ? ' new' : ''}"><span class="sr">${e.w === 'o' ? 'You' : 'Reader'}: </span>${body}<span class="w">${st}</span></div>`;
   }
@@ -379,17 +384,20 @@ function timeline(r) {
   if (ev.length) warm.add(r.rid);
   return h;
 }
+/** Stella's card as the visitor will see it. It's drawn once, then every copy on screen fills in. */
+const cardImg = (r, at, date) => { const d = { text: (thoughtOn(date) || {}).text || '', at, to: r.rid.slice(0, 3) }, u = PawCard.src(d, () => document.querySelectorAll('.pcard:not([src])').forEach(i => { if (i.dataset.k === d.to + d.text) i.src = PawCard.src(d); })); return `<img class="pcard" width="960" height="640" data-k="${esc(d.to + d.text)}" ${u ? `src="${u}"` : ''} alt="${esc(PawCard.alt(d))}">`; };
 const wc = () => `<label class="wc"><input type="checkbox" id="wc" ${ls.get('me_chat_on', true) ? 'checked' : ''}> + 10 min chat</label>`;
 function composer(r, on) {
   const d = draft(r.rid);
+  if (cmp === 'card') return `<form class="f" data-gift="card" novalidate><div class="cpt"><h3>${G[0][0]}</h3><button class="ib" type="button" data-x aria-label="Back to gifts">${X}</button></div>${cardImg(r, Date.now(), (lastRe(r) || {}).date)}<p class="err" id="err" role="alert"></p><div class="fr">${on ? '<span></span>' : wc()}<button class="btn pri" type="submit" id="sendc">send</button></div></form>`;
   if (cmp === 1 || cmp === 2) return `<form class="f" data-gift="${cmp}" novalidate><div class="cpt"><h3>${G[cmp][0]}</h3><button class="ib" type="button" data-x aria-label="Back to gifts">${X}</button></div>`
     + (cmp === 1 ? `<label class="t">What made you write it<textarea id="note" rows="3" maxlength="400" aria-describedby="err">${esc(d.note)}</textarea></label><p class="cnt" id="cnt" aria-live="polite"></p>`
       : `<label class="t">Link<input id="url" type="url" inputmode="url" maxlength="500" placeholder="https://" aria-describedby="err" value="${esc(d.url)}"></label><label class="t">Title, optional<input id="ttl" type="text" maxlength="100" value="${esc(d.title)}"></label>`)
     + `<p class="err" id="err" role="alert"></p><div class="fr">${on ? '<span></span>' : wc()}<button class="btn pri" type="submit">send</button></div></form>`;
-  if (on && cmp !== 'g') return `<div class="qr" role="group" aria-label="Quick replies">${QUICK.map((q, i) => `<button type="button" data-q="${i}">${q[0]}</button>`).join('')}<button type="button" data-gifts>gift</button><button type="button" data-more>reset clock</button></div><form class="f ms" data-msg><label class="sr" for="msg">Reply</label><textarea id="msg" rows="1" maxlength="${MAX}" placeholder="Reply" enterkeyhint="send">${esc(d.msg)}</textarea><button class="sd" type="submit" aria-label="Send">${SEND}</button></form><p class="cnt" id="cnt" aria-live="polite"></p>`;
-  const go = on ? '' : `<button class="btn go${asks(r) ? ' pri' : ''}" type="button" data-chat>${BUB}${C.canResume(r.rid) ? 'restart chat' : 'start chat'}</button>`;
-  if (!r.re.length) return on ? '' : `<div>${go}</div>`;
-  return `<div>${go}<div class="cpt"><h3>${on ? 'gift, back to 10:00' : r.gift ? 'send a new gift' : 'send a gift'}</h3>${on ? `<button class="ib" type="button" data-x aria-label="Back to the chat">${X}</button>` : wc()}</div><div class="gs">${G.map((g, i) => `<button class="g" type="button" data-g="${i}" aria-label="${g[0]}">${g[2]}${g[1]}</button>`).join('')}</div></div>`;
+  if (on && cmp !== 'g') return `<div class="qr" role="group" aria-label="Quick replies">${QUICK.map((q, i) => `<button type="button" data-q="${i}">${q[0]}</button>`).join('')}<button type="button" data-gifts>gift</button>${C.isWaiting(r.rid) ? '' : '<button type="button" data-more>reset clock</button>'}</div><form class="f ms" data-msg><label class="sr" for="msg">Reply</label><textarea id="msg" rows="1" maxlength="${MAX}" placeholder="Reply" enterkeyhint="send">${esc(d.msg)}</textarea><button class="sd" type="submit" aria-label="Send">${SEND}</button></form><p class="cnt" id="cnt" aria-live="polite"></p>`;
+  const go = on ? '' : `<button class="btn go${asks(r) ? ' pri' : ''}" type="button" data-chat>${BUB}${C.canResume(r.rid) ? 'restart chat' : 'start chat'}</button>${asks(r) ? '<button class="btn" type="button" data-nope>not now</button>' : ''}`;
+  if (!r.re.length) return on ? '' : `<div class="goes">${go}</div>`;
+  return `<div>${go && `<div class="goes">${go}</div>`}<div class="cpt"><h3>${running(r.rid) ? 'gift, back to 10:00' : r.gift ? 'send a new gift' : 'send a gift'}</h3>${on ? `<button class="ib" type="button" data-x aria-label="Back to the chat">${X}</button>` : wc()}</div><div class="gs">${G.map((g, i) => `<button class="g" type="button" data-g="${i}" aria-label="${g[0]}">${g[2]}${g[1]}</button>`).join('')}</div></div>`;
 }
 // Keeps the newest message in view when the reply box grows or the keyboard opens.
 let resized = null;
@@ -410,11 +418,11 @@ function thread(focus, stick) {
   if (on && cmp === null && t._k && !t._k.startsWith(r.rid + '/true')) stick = true;
   const swap = !t._k || t._k.split('/')[0] !== r.rid;
   if (swap) { t.innerHTML = '<header class="hd"></header><div class="log" role="log" aria-live="off" aria-label="Conversation" tabindex="0"><div></div></div><div class="cp"></div>'; t._h = null; stay(t.querySelector('.log')); }
-  put(t.querySelector('.hd'), `<button class="ib back" type="button" data-back aria-label="Back to inbox">${BACK}</button>${avatar(r.rid)}<div><h2 tabindex="-1" id="tn">${name(r)}</h2><small>${on ? '<i aria-hidden="true"></i>live' : n + (n === 1 ? ' reaction' : ' reactions')}</small></div>${on ? clk(r.rid) + `<button class="lk end" type="button" data-end>${armed > Date.now() ? 'sure?' : 'end'}</button>` : n ? `<button class="ib" type="button" data-unread aria-label="Mark as unread">${DOT}</button>` : ''}`);
-  t.querySelector('.hd').classList.toggle('live', on);
+  put(t.querySelector('.hd'), `<button class="ib back" type="button" data-back aria-label="Back to inbox">${BACK}</button>${avatar(r.rid)}<div><h2 tabindex="-1" id="tn">${name(r)}</h2><small>${C.isWaiting(r.rid) ? 'not here yet' : on ? '<i aria-hidden="true"></i>live' : n + (n === 1 ? ' reaction' : ' reactions')}</small></div>${on ? clk(r.rid) + `<button class="lk end" type="button" data-end>${armed > Date.now() ? 'sure?' : 'end'}</button>` : n ? `<button class="ib" type="button" data-unread aria-label="Mark as unread">${DOT}</button>` : ''}`);
+  t.querySelector('.hd').classList.toggle('live', running(r.rid));
   const log = t.querySelector('.log'), end = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
   if (put(log.firstChild, timeline(r)) && (swap || stick || end)) log.scrollTop = log.scrollHeight;
-  const key = [r.rid, on, cmp, on || !!r.gift, asks(r), C.canResume(r.rid)].join('/');
+  const key = [r.rid, on, cmp, C.isWaiting(r.rid), on || !!r.gift, asks(r), C.canResume(r.rid)].join('/');
   if (t._k !== key) { // the bar is rebuilt only when it changes kind, so polling never disturbs typing
     const cp = t.querySelector('.cp'), had = cp.contains(document.activeElement);
     t._k = key; cp.innerHTML = composer(r, on); cp.hidden = !cp.innerHTML; count();
@@ -453,12 +461,12 @@ async function startChat(rid) {
   if (giving) return;
   giving = true; const was = C.isLive(rid), b = document.querySelector('[data-chat]'); if (b) b.setAttribute('aria-disabled', 'true');
   const o = await C.open(rid); giving = false; if (b) b.removeAttribute('aria-disabled');
-  toast(o === 'ok' ? (was ? 'Clock back to 10:00.' : 'Chat open for 10 minutes.') : o === 'full' ? 'Three chats are already live. End one first.' : "Couldn't open the chat. Try again.");
+  toast(o === 'ok' ? (was ? 'Clock back to 10:00.' : 'Chat open. The 10 minutes start when they open it.') : o === 'full' ? 'Too many chats are open. End one first.' : "Couldn't open the chat. Try again.");
   if (o === 'ok' && sel === rid) { cmp = null; list(); thread('#msg', true); }
 }
 async function sendGift(g, extra) {
   const rid = sel, r = by(rid); if (giving || !r || !lastRe(r)) return;
-  giving = true; const was = C.isLive(rid);
+  giving = true; const was = C.isLive(rid), ran = running(rid);
   document.querySelectorAll('.g,.f[data-gift] .btn').forEach(b => b.setAttribute('aria-disabled', 'true'));
   const err = t => { if ($('err')) $('err').textContent = t; else toast(t); };
   try {
@@ -468,7 +476,7 @@ async function sendGift(g, extra) {
     if (!res.ok || !j.gift) { err(res.status === 400 ? "That didn't pass the check. Use an https link and keep the note under 400 characters." : "Couldn't send the gift. Try again."); return; }
     data.gifts[rid] = j.gift.at; gifts[rid] = j.gift; if (sel === rid) cmp = null;
     let t = 'Gift sent.';
-    if (was || ls.get('me_chat_on', true)) { const o = await C.open(rid); t = o === 'ok' ? (was ? 'Gift sent, clock back to 10:00.' : 'Gift sent, chat open.') : o === 'full' ? 'Gift sent. Three chats are already live, so no chat this time.' : "Gift sent, but the chat couldn't open."; }
+    if (was || ls.get('me_chat_on', true)) { const o = await C.open(rid); t = o === 'ok' ? (ran ? 'Gift sent, clock back to 10:00.' : 'Gift sent. The chat waits for them.') : o === 'full' ? 'Gift sent. Too many chats are open, so no chat this time.' : "Gift sent, but the chat couldn't open."; }
     toast(t); list(); if (sel === rid) thread(C.isLive(rid) ? '#msg' : '[data-g]', true);
   } catch (e) { err("Couldn't reach the site."); }
   finally { giving = false; document.querySelectorAll('.g,.f[data-gift] .btn').forEach(b => b.removeAttribute('aria-disabled')); }
@@ -481,7 +489,8 @@ document.addEventListener('click', async e => {
   else if (b = q('[data-f]')) { filter = b.dataset.f; shown = PAGE; list(); $('rows').scrollTop = 0; }
   else if (q('[data-back]')) back();
   else if (q('[data-unread]')) { markNew(by(sel)); back(); }
-  else if (b = q('[data-g]')) { const g = +b.dataset.g; if (!g) sendGift(0, {}); else { cmp = g; thread(g === 1 ? '#note' : '#url'); } }
+  else if (b = q('[data-g]')) { const g = +b.dataset.g; cmp = g || 'card'; thread(['#sendc', '#note', '#url'][g]); }
+  else if (q('[data-nope]')) { const r = by(sel); askOff[r.rid] = r.ask; ls.set('me_ask_off', askOff); list(); thread('[data-chat]'); toast('Moved out of "wants to chat".', 'undo', () => { delete askOff[r.rid]; ls.set('me_ask_off', askOff); show(); }); }
   else if (q('[data-chat],[data-more]')) startChat(sel);
   else if (q('[data-gifts]')) { cmp = 'g'; thread('[data-g]'); }
   else if (q('[data-x]')) { const on = C.isLive(sel); cmp = on && cmp !== 'g' ? 'g' : null; thread(on && !cmp ? '#msg' : '[data-g]'); }
@@ -517,6 +526,7 @@ document.addEventListener('input', e => {
 document.addEventListener('submit', e => {
   const f = e.target; if (f.closest('dialog')) return;
   e.preventDefault();
+  if (f.dataset.gift === 'card') { sendGift(0, {}); return; }
   if (f.dataset.gift) {
     const d = draft(sel), bad = (id, t) => { $('err').textContent = t; $(id).focus(); };
     if (f.dataset.gift === '1') { const note = d.note.trim(); if (!note) return bad('note', 'Write a line first.'); sendGift(1, { note }); return; }

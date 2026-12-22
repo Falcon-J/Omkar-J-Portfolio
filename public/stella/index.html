@@ -776,6 +776,7 @@ html .btn[aria-pressed=true]{border-color:var(--bad);color:var(--bad);font-weigh
 .todp .tbox>svg{flex:none;width:26px;height:26px}
 .todp .tbox.g{background:var(--giftbg);border:1px solid var(--gift);margin:0 0 14px}.todp .tbox.g>svg{color:var(--gift)}
 .todp .tbox .kk{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--gift);margin-bottom:2px}
+.pcard{display:block;width:100%;max-width:320px;height:auto;margin:6px 0 10px;border-radius:4px}
 .todp .tbox a{color:inherit;text-underline-offset:3px}
 .todp .tbox[hidden],.todp [hidden]{display:none}
 .todp .acts{margin-top:14px}
@@ -3572,6 +3573,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
 </script>
 
 <script src="/stella/thought-day.js"></script>
+<script src="/stella/pawcard.js" defer></script>
 <script src="/stella/chat.js" defer></script>
 <script>
 /* thought of the day: list lives in /stella/thoughts.json. A thought dated today wins, otherwise the pool
@@ -3598,17 +3600,18 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     if (g.g === 2 && typeof g.url === 'string' && /^https:\/\//.test(g.url)) return { k: 'My pick to read', h: `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title || g.url)}</a>` };
     if (g.g === 1 && th.more) return { k: 'Behind the thought', h: esc(th.more) };
     if (g.g === 2 && th.link && /^https:\/\//.test(th.link.url)) return { k: 'My pick to read', h: `<a href="${esc(th.link.url)}" target="_blank" rel="noopener">${esc(th.link.title || th.link.url)}</a>` };
-    return { k: "Stella's thanks", h: 'Stella left a paw print on your card. Thanks for reading, and for telling me what you think.' };
+    return { k: "Stella's thanks", h: 'A card from Stella.', card: { text: (all.find(x => x.date === g.date) || {}).text || '', at: g.at, to: rid.slice(0, 3) } }; // a card to keep (pawcard.js)
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const showGift = (g, fresh) => {
     if (!g) return;
     const v = giftView(g);
     $('tgk').textContent = 'a gift from Omkar · ' + v.k; $('tgt').innerHTML = v.h; $('tgift').hidden = false;
+    if (v.card && window.PawCard) { const put = () => { const u = PawCard.src(v.card, put); if (u) { $('tgt').innerHTML = `<img class="pcard" width="960" height="640" src="${u}" alt="${esc(PawCard.alt(v.card))}"><button class="btn" type="button">keep the card</button>`; $('tgt').querySelector('button').onclick = () => PawCard.keep(v.card); } }; put(); }
     const seen = ls.get('tod-gift-seen') === g.at;
     $('todgift').hidden = seen; if (!seen) $('todnew').hidden = true;
     if (window.__chatGift) window.__chatGift();
-    if (fresh) { live('Omkar sent you a gift: ' + v.k + '. Open the thought of the day to see it.'); if (g.g === 0 && window.__stellaTrick) window.__stellaTrick('thanks for reading!'); }
+    if (fresh) { live('Omkar sent you a gift: ' + v.k + '. Open the thought of the day to see it.'); if (g.g === 0 && window.__stellaTrick) window.__stellaTrick('i left you a card!'); }
   };
   const checkGift = async () => {
     try {

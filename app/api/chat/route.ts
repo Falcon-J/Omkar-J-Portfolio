@@ -1,13 +1,14 @@
 import { after } from "next/server";
 import { pingOwner } from "@/lib/push";
 import { get, put } from "@vercel/blob";
-import { askPath, canAsk, isRid, markAsked, markRead, ownerSeenRecently, pingFor, pingForAsk, read, send, setTyping } from "@/lib/chat";
+import { askPath, canAsk, isRid, join, markAsked, markRead, ownerSeenRecently, pingFor, pingForAsk, pingForJoin, read, send, setTyping } from "@/lib/chat";
 import { giftPath } from "@/lib/thought";
 import { chatStore, saveIfEnded } from "@/lib/chat-store";
 
 // The reader's side of the live chat. A chat exists only for a reader Omkar just gifted, and the
 // reader's random id (kept in their browser) is the only key to it. Nothing else about them is stored.
 // GET ?rid=&read=n: the chat (and "I've read Omkar's messages up to n").
+// GET &open=1: the reader has the chat on screen, which starts the 10 minutes of a waiting one.
 // POST { rid, t, c }: send (c = the client's random id for this message, so a retry lands once).
 // POST { rid, typing: 1 }: "I'm typing".
 // POST { rid, ask: 1 }: "can we chat again?". Only a reader Omkar has gifted or chatted with can ask.
@@ -22,6 +23,7 @@ export async function GET(req: Request) {
   const s = chatStore(), now = Date.now();
   try {
     if (q.has("read")) await markRead(s, "v", rid, Number(q.get("read")), now); // the reader has seen Omkar's messages up to n
+    if (q.has("open") && (await join(s, rid, now)) && !(await ownerSeenRecently(s, rid, now))) after(() => pingOwner(pingForJoin(rid)));
     const v = await read(s, rid, now);
     if (v && !v.live) await saveIfEnded(s, rid, now);
     return Response.json({ chat: v, now }, { headers: NO_STORE });
@@ -47,6 +49,7 @@ export async function POST(req: Request) {
       after(() => pingOwner(pingForAsk(rid)));
       return Response.json({ ok: true }, { headers: NO_STORE });
     }
+    await join(s, rid, now); // a message is as good as opening it
     const r = await send(s, "v", rid, body.t, now, body.c);
     if (!r.ok) return Response.json(r, { status: r.why === "slow" || r.why === "full" ? 429 : r.why === "bad" ? 400 : 409, headers: NO_STORE });
     if (now - windowStart > 3_600_000) { windowStart = now; pings = 0; }

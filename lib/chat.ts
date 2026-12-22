@@ -1,5 +1,7 @@
 // Live chat after a gift: when Omkar sends a reader a gift from /me, a 10-minute text chat opens for
-// that reader only. The reader sees a chip in the site header; Omkar replies from the /me app.
+// that reader only. The reader sees a chip in the site header; Omkar replies from the /me app. The 10
+// minutes start when the reader opens the chat (a chat nobody opens waits up to WAIT_MS), so a reader who
+// already left doesn't come back to a clock that ran out.
 //
 // Live messages sit in Vercel Runtime Cache (shared by every function instance in the region, built in,
 // no setup), so the polling on both sides never spends the Hobby Blob quota. When a chat ends, one
@@ -33,11 +35,13 @@
 // can't miss or double anything, which is what Telegram's gap filling (getDifference) is for.
 
 export const CHAT_MS = 10 * 60_000;
+export const WAIT_MS = 3 * 24 * 60 * 60_000; // how long an opened chat waits for its reader
 export const MAX_LEN = 200;
 export const MAX_READER_MSGS = 20;
 export const MAX_OWNER_MSGS = 60;
 export const MIN_GAP_MS = 2_000; // between two reader messages
-export const MAX_OPEN = 3;
+export const MAX_OPEN = 3; // running at once
+export const MAX_WAITING = 10; // opened, reader not there yet
 export const MAX_KEPT = 160; // past this many messages a reopened chat starts clean instead
 export const TTL_S = 7 * 24 * 60 * 60; // outlives the chat by a week: the reader can come back to it, and one nobody was watching when it ended is still saved the next time /me opens
 export const RESUME_MS = 24 * 60 * 60_000; // a chat reopened within a day of its end carries on with the same messages
@@ -51,12 +55,13 @@ export type Store = {
   delete: (k: string) => Promise<void>;
 };
 export type Msg = { n: number; t: string; at: number; c?: string };
-export type Meta = { rid: string; start: number; end: number; ended?: number; saved?: boolean; from?: number }; // from: when the last restart began (limits count from there)
+export type Meta = { rid: string; start: number; end: number; ended?: number; saved?: boolean; from?: number; wait?: boolean }; // wait: the reader hasn't opened it yet, end is when it gives up. from: when the last restart began (limits count from there)
 export type Line = { w: "o" | "v"; n: number; t: string; at: number; c?: string };
 export type View = {
   rid: string; start: number; from: number; end: number; live: boolean; lines: Line[];
   read: { v: number; o: number }; // v: the reader has read Omkar's messages up to n; o: Omkar has read the reader's up to n
   typing: { v: boolean; o: boolean };
+  wait: boolean; // open, but the reader hasn't come yet: no clock runs
   here: boolean; // Omkar had this chat open in the last SEEN_MS
   asked: boolean; // the reader asked for another one since it ended
 };
@@ -126,7 +131,7 @@ export async function read(s: Store, rid: string, now: number): Promise<View | n
   const here = live && now - num(seen) < SEEN_MS;
   const end = endOf(meta);
   return {
-    rid, start: meta.start, from: meta.from ?? meta.start, end, live, asked: !live && num(q) >= end, lines: merge(asMsgs(v), asMsgs(o)),
+    rid, start: meta.start, from: meta.from ?? meta.start, end, live, wait: live && !!meta.wait, asked: !live && num(q) >= end, lines: merge(asMsgs(v), asMsgs(o)),
     read: { v: num(rv), o: num(ro) },
     typing: { v: live && now - num(tv) < TYPING_MS, o: here && now - num(to) < TYPING_MS },
     here,
@@ -134,11 +139,12 @@ export async function read(s: Store, rid: string, now: number): Promise<View | n
 }
 
 /** Chats in the open list, split into live ones (oldest first) and ended ones still to be saved. */
-export async function openState(s: Store, now: number): Promise<{ live: string[]; unsaved: string[] }> {
+export async function openState(s: Store, now: number): Promise<{ live: string[]; waiting: string[]; unsaved: string[] }> {
   const rids = asRids(await look(s, OPEN));
   const metas = await Promise.all(rids.map(r => look(s, K(r)).then(asMeta)));
   return {
-    live: rids.filter((_, i) => { const m = metas[i]; return !!m && isLive(m, now); }),
+    live: rids.filter((_, i) => { const m = metas[i]; return !!m && isLive(m, now); }), // the waiting ones too
+    waiting: rids.filter((_, i) => { const m = metas[i]; return !!m && isLive(m, now) && !!m.wait; }),
     unsaved: rids.filter((_, i) => { const m = metas[i]; return !!m && !isLive(m, now) && !m.saved; }),
   };
 }
@@ -147,16 +153,16 @@ export const openRids = async (s: Store, now: number): Promise<string[]> => (awa
 export type OpenResult = { ok: true; meta: Meta } | { ok: false; why: "full" | "bad" };
 
 /**
- * Omkar opens a chat with a reader. A live one gets a fresh 10 minutes; one that ended within a day carries on with
+ * Omkar opens a chat with a reader. It waits for the reader (see join). A running one gets a fresh 10 minutes; one that ended within a day carries on with
  * its messages (both sides keep seeing them, and its transcript is written again when it ends). Anything older starts
  * clean, so save an ended chat first.
  */
 export async function openChat(s: Store, rid: string, now: number): Promise<OpenResult> {
   if (!isRid(rid)) return { ok: false, why: "bad" };
   return withLock(OPEN, async () => {
-    const { live, unsaved } = await openState(s, now);
-    const others = live.filter(r => r !== rid);
-    if (others.length >= MAX_OPEN) return { ok: false, why: "full" };
+    const { live, waiting, unsaved } = await openState(s, now);
+    const others = live.filter(r => r !== rid), idle = others.filter(r => waiting.includes(r)).length;
+    if (others.length - idle >= MAX_OPEN || idle >= MAX_WAITING) return { ok: false, why: "full" };
     const old = asMeta(await look(s, K(rid)));
     const on = !!old && isLive(old, now);
     let kept: unknown[] | null = null;
@@ -165,7 +171,8 @@ export async function openChat(s: Store, rid: string, now: number): Promise<Open
       if (!kept.every(Array.isArray)) { if (!old.saved) throw new StoreDown(rid); kept = null; } // never start over on top of messages that aren't saved
       else if (kept.flat().length > MAX_KEPT) kept = null;
     }
-    const meta: Meta = on ? { ...old, end: now + CHAT_MS } : kept ? { rid, start: old!.start, from: now, end: now + CHAT_MS } : { rid, start: now, end: now + CHAT_MS };
+    const wait = { end: now + WAIT_MS, wait: true };
+    const meta: Meta = on ? { ...old, end: now + (old.wait ? WAIT_MS : CHAT_MS) } : kept ? { rid, start: old!.start, from: now, ...wait } : { rid, start: now, ...wait };
     if (kept) await Promise.all([":v", ":o"].map((x, i) => setSure(s, K(rid, x), kept![i], Array.isArray))); // so they last as long as the chat
     else if (!on) await Promise.all([
       ...[":v", ":o"].map(x => setSure(s, K(rid, x), [], v => Array.isArray(v) && !v.length)),
@@ -174,6 +181,18 @@ export async function openChat(s: Store, rid: string, now: number): Promise<Open
     await setSure(s, K(rid), meta, v => asMeta(v)?.end === meta.end);
     await setSure(s, OPEN, [...unsaved.filter(r => r !== rid), ...others, rid], v => asRids(v).includes(rid));
     return { ok: true, meta };
+  });
+}
+
+/** The reader has the chat open on screen: a waiting chat starts its 10 minutes now. True only when this call started it. */
+export async function join(s: Store, rid: string, now: number): Promise<boolean> {
+  if (!isRid(rid)) return false;
+  return withLock(K(rid), async () => {
+    const m = asMeta(await look(s, K(rid)));
+    if (!m || !m.wait || !isLive(m, now)) return false;
+    const meta: Meta = { ...m, from: now, end: now + CHAT_MS, wait: false };
+    await setSure(s, K(rid), meta, v => { const x = asMeta(v); return !!x && !x.wait; });
+    return true;
   });
 }
 
@@ -253,6 +272,7 @@ export async function markAsked(s: Store, rid: string, now: number): Promise<voi
 }
 export const Q_PREFIX = "tod/q/"; // one small file per reader who asked, so /me still shows it if the ping was missed
 export const askPath = (rid: string) => `${Q_PREFIX}${rid}.json`;
+export const pingForJoin = (rid: string) => ({ title: `Reader ${rid.slice(0, 3)} opened your chat`, body: "The 10 minutes just started.", tag: "chat-" + rid, url: "/me#chat-" + rid });
 export const pingForAsk = (rid: string) => ({ title: `Reader ${rid.slice(0, 3)} wants to chat again`, body: "Open the inbox to start 10 minutes.", tag: "chat-" + rid, url: "/me#chat-" + rid });
 
 /** What to write for a chat that ended and has no saved copy yet. Call markSaved once it is written. */

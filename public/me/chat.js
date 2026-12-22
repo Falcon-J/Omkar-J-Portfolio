@@ -54,7 +54,7 @@
     clearTimeout(pollT);
     if (document.hidden) return;
     if (live(byRid(cur))) pollT = setTimeout(poll, 2500);
-    else if (chats.some(live)) pollT = setTimeout(poll, 6000);
+    else if (chats.some(live)) pollT = setTimeout(poll, chats.some(c => live(c) && !c.wait) ? 6000 : 15_000);
   }
   setInterval(() => {
     let out = false;
@@ -93,6 +93,8 @@
     /** It ended less than a day ago, so opening it again carries on with the same messages. */
     canResume: rid => { const c = byRid(rid); return !!c && !live(c) && now() - c.end < 864e5; },
     all: () => chats,
+    /** Open, but the reader hasn't come yet: their 10 minutes start when they open it. */
+    isWaiting: rid => { const c = byRid(rid); return live(c) && !!c.wait; },
     isLive: rid => live(byRid(rid)),
     left: rid => { const c = byRid(rid); return c ? left(c) : 0; },
     isUnread: rid => { const c = byRid(rid); return !!c && live(c) && rn(c) > (readMap[rk(c)] || 0); },
@@ -112,7 +114,7 @@
     typing(rid) { if (live(byRid(rid)) && Date.now() - lastTyping > 4000) { lastTyping = Date.now(); post({ action: 'typing', rid }).catch(() => {}); } },
     /** Which conversation is on screen (null for none). */
     watch(rid) { if (rid === cur) return; leave(); cur = rid; if (rid) poll(); else schedule(); },
-    /** Opens a 10-minute chat after a gift, or gives a live one a fresh 10 minutes. */
+    /** Opens a 10-minute chat (the clock waits for the reader), or gives a running one a fresh 10 minutes. */
     async open(rid) {
       try {
         const r = await post({ action: 'open', rid }), j = await r.json().catch(() => ({}));
