@@ -3598,7 +3598,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     if (g.g === 2 && typeof g.url === 'string' && /^https:\/\//.test(g.url)) return { k: 'My pick to read', h: `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title || g.url)}</a>` };
     if (g.g === 1 && th.more) return { k: 'Behind the thought', h: esc(th.more) };
     if (g.g === 2 && th.link && /^https:\/\//.test(th.link.url)) return { k: 'My pick to read', h: `<a href="${esc(th.link.url)}" target="_blank" rel="noopener">${esc(th.link.title || th.link.url)}</a>` };
-    return { k: 'a flip from Stella', flip: 1, h: 'Omkar asked Stella to do a flip for you.' };
+    return { k: 'a flip from Stella', flip: 1, h: 'Omkar says hi. This flip is for you.' };
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const showGift = (g, fresh) => {
@@ -3609,7 +3609,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     const seen = ls.get('tod-gift-seen') === g.at;
     $('todgift').hidden = seen; if (!seen) $('todnew').hidden = true;
     if (window.__chatGift) window.__chatGift();
-    if (fresh) { live(v.flip ? 'Omkar asked Stella to do a flip for you.' : 'Omkar sent you something: ' + v.k + '. Open the thought of the day to see it.'); if (g.g === 0 && window.__stellaTrick) window.__stellaTrick('hey! omkar says thanks'); }
+    if (fresh) { live(v.flip ? 'Omkar says hi. Stella does a flip for you.' : 'Omkar sent you something: ' + v.k + '. Open the thought of the day to see it.'); if (g.g === 0 && window.__stellaTrick) window.__stellaTrick('meow! omkar says hi'); }
   };
   const checkGift = async () => {
     try {

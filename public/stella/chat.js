@@ -217,10 +217,10 @@
     let h = '', day = '';
     const dated = at => { const d = new Date(at).toDateString(); if (d === day) return ''; const first = !day; day = d; return first && d === new Date().toDateString() ? '' : `<p class="note">${d === new Date().toDateString() ? 'today' : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>`; };
     let g = gift(); // the gift sits where it was sent, between the messages
-    const giftBox = () => { const v = window.__todGiftView && window.__todGiftView(g), s = !v ? '' : v.flip ? `${dated(g.at)}${hey('Omkar asked me to do a flip for you.', '<button class="btn" type="button" data-flip>watch</button>')}` : `${dated(g.at)}<div class="wel">${GIFT}<div><b>${esc(v.k)}</b>${v.h}</div></div>`; g = null; return s; };
+    const giftBox = () => { const v = window.__todGiftView && window.__todGiftView(g), s = !v ? '' : v.flip ? `${dated(g.at)}${hey(`${chat ? '' : 'meow! Omkar says hi. '}This flip is for you.`, '<button class="btn" type="button" data-flip>watch</button>')}` : `${dated(g.at)}<div class="wel">${GIFT}<div><b>${esc(v.k)}</b>${v.h}</div></div>`; g = null; return s; };
     const said = L.some(l => l.w === 'v'), wrote = L.some(l => l.w === 'o');
-    if (isLive()) h += hey(said ? "hey! Omkar gets a ping if you write." : wrote ? "hey! I'm Stella. Omkar wrote to you, say hi back." : "hey! I'm Stella. Omkar opened this chat for you, say hi.") + (said ? '' : '<p class="note">Chats are saved.</p>');
-    else if (chat) h += hey('hey again! Your messages are kept here.');
+    if (isLive()) h += hey(said ? "purr. Omkar gets a ping when you write." : wrote ? "meow! I'm Stella. Omkar wrote to you. Say hi back." : "meow! I'm Stella. Omkar says hi. You can talk to him here.") + (said ? '' : '<p class="note">Chats are saved.</p>');
+    else if (chat) h += hey(L.length ? 'meow again! I kept your messages.' : 'meow! Omkar says hi.');
     const fresh = new Set();
     for (const l of L) {
       if (g && g.at <= l.at) h += giftBox();
@@ -306,11 +306,11 @@
       const was = chat, prevN = omkarN(), wasLive = !!was && was.live;
       chat = next || (was ? { ...was, live: false, end: Math.min(was.end, now()) } : null); // the site forgets a chat after a week; this device keeps it
       const back = !!was && !!chat && was.start === chat.start && !wasLive && chat.live; // Omkar restarted it
-      if (back) { failNote = askNote = ''; pending = pending.filter(x => x.st !== 'x'); if (document.hidden) flag(true); say('Omkar opened the chat again.'); if (!opened) hail('hey! omkar is back in the chat'); }
+      if (back) { failNote = askNote = ''; pending = pending.filter(x => x.st !== 'x'); if (document.hidden) flag(true); say('Omkar opened the chat again.'); if (!opened) hail('meow! omkar is back'); }
       if (chat && (!was || was.start !== chat.start)) { // a chat just appeared
         pending = []; failNote = askNote = ''; seen.clear(); animNew = false;
         if (!tickT) tick();
-        if (isLive()) { if (document.hidden) flag(true); say('Omkar opened a 10-minute chat with you. It starts when you open it, with the chat button at the top of the page.'); hail('hey! omkar wrote to you'); if (window.__todGiftCheck) window.__todGiftCheck(); }
+        if (isLive()) { if (document.hidden) flag(true); say('Omkar opened a 10-minute chat with you. It starts when you open it, with the chat button at the top of the page.'); hail(omkarN() ? 'meow! omkar wrote to you' : 'meow! omkar says hi'); if (window.__todGiftCheck) window.__todGiftCheck(); }
       } else if (chat && omkarN() > prevN) { if (document.hidden) flag(true); if (!opened) say('New message from Omkar in the chat.'); }
       keep();
       if (wasLive && !(chat && chat.live)) watch(10, 20_000); // it just ended; Omkar may open another

@@ -340,11 +340,11 @@ const FACE = '<img src="/stella/stella-face.png" width="16" height="12" alt="">'
 function hello(R) {
   const n = (l, one, many) => (l.length === 1 ? one(name(l[0])) : many(l.length));
   const run = R.filter(r => running(r.rid)), ask = R.filter(asks), un = R.filter(unread), no = R.filter(FILTERS.find(f => f[0] === 'ng')[2]);
-  const [t, b, k] = run.length ? [n(run, x => x + ' is chatting with you.', x => x + ' readers are chatting with you.'), 'open', 'r:' + run[0].rid]
+  const [t, b, k] = run.length ? [n(run, x => x + ' is in a chat.', x => x + ' chats are open.'), 'open', 'r:' + run[0].rid]
     : ask.length ? [n(ask, x => x + ' wants to chat.', x => x + ' readers want to chat.'), ...(ask.length > 1 ? ['show', 'f:ask'] : ['open', 'r:' + ask[0].rid])]
     : un.length ? [n(un, x => x + ' is new.', x => x + ' readers are new.'), ...(un.length > 1 ? ['show', 'f:new'] : ['open', 'r:' + un[0].rid])]
-    : no.length ? [n(no, x => x + ' has no reply yet.', x => x + ' readers have no reply yet.'), ...(no.length > 1 ? ['show', 'f:ng'] : ['open', 'r:' + no[0].rid])] : ['all caught up.'];
-  return `<p class="hi">${FACE}<span><span class="sr">Stella: </span>hey! ${t}</span>${b ? `<button class="lk" type="button" data-${k[0] === 'r' ? 'r' : 'f'}="${k.slice(2)}">${b}</button>` : ''}</p>`;
+    : no.length ? [n(no, x => x + ' has no reply yet.', x => x + ' readers have no reply yet.'), ...(no.length > 1 ? ['show', 'f:ng'] : ['open', 'r:' + no[0].rid])] : ['all caught up. Nap time.'];
+  return `<p class="hi">${FACE}<span><span class="sr">Stella: </span>meow! ${t}</span>${b ? `<button class="lk" type="button" data-${k[0] === 'r' ? 'r' : 'f'}="${k.slice(2)}">${b}</button>` : ''}</p>`;
 }
 function list(focus) {
   const R = readers(), un = R.filter(unread).length, q = query.trim().toLowerCase();
@@ -359,7 +359,7 @@ function list(focus) {
   const box = $('rows'); let h;
   if (!data && !failed) h = '<p class="sr">Loading</p>' + '<div class="sk"><i></i><i></i></div>'.repeat(5);
   else if (!data && !R.length) h = `<div class="empty">${FACE}<b>Couldn't load the inbox</b>Check your connection.<br><button class="lk" type="button" data-bar="retry">retry</button></div>`;
-  else if (!R.length) h = data.live ? `<div class="empty">${FACE}<b>hey! It\'s quiet for now.</b>Reactions and chats land here.</div>` : `<div class="empty">${FACE}<b>Nothing to show yet</b>Reactions need the site's Blob store.</div>`;
+  else if (!R.length) h = data.live ? `<div class="empty">${FACE}<b>meow! It\'s quiet.</b>Reactions and chats land here.</div>` : `<div class="empty">${FACE}<b>Nothing to show yet</b>Reactions need the site's Blob store.</div>`;
   else {
     const pass = FILTERS.find(f => f[0] === filter)[2]; let head = '';
     const v = R.map(r => ({ r, f: q ? found(r, q) : { hit: '' } })).filter(({ r, f }) => f && (pass(r) || (r.rid === sel && !q)))
@@ -460,7 +460,7 @@ async function startChat(rid, quiet) {
   busy = true; const was = C.isLive(rid), b = document.querySelectorAll('[data-chat],[data-more],.sd'); b.forEach(x => x.setAttribute('aria-disabled', 'true'));
   const o = await C.open(rid); busy = false; b.forEach(x => x.removeAttribute('aria-disabled'));
   if (o !== 'ok') toast(o === 'full' ? 'Too many chats are open. End one first.' : "Couldn't open the chat. Try again.");
-  else if (!quiet) toast(was ? 'Clock back to 10:00.' : 'Chat open. The 10 minutes start when they open it.');
+  else if (!quiet) toast(was ? 'Clock back to 10:00.' : 'Chat open. Stella says hi for you.');
   if (o === 'ok' && sel === rid) { list(); thread('#msg', true); }
   return o === 'ok';
 }
@@ -485,7 +485,7 @@ async function sendFlip() {
     if (res.status === 401) { location.reload(); return; }
     if (!res.ok || !j.gift) throw 0;
     data.gifts[rid] = j.gift.at; gifts[rid] = j.gift;
-    toast('Flip sent. Stella does it when they are on the site.'); list(); if (sel === rid) thread(null, true);
+    toast('Flip sent. Stella says hi for you too.'); list(); if (sel === rid) thread(null, true);
   } catch (e) { toast("Couldn't send the flip. Try again."); }
   finally { busy = false; b.removeAttribute('aria-disabled'); }
 }
