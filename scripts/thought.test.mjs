@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkGift, checkReaction, latestPerReader, parseGift, parseReactionPath, pingText, reactionPath, recentTally } from "../lib/thought.ts";
+import { isSig, parseCard, parseCardPath } from "../lib/paw-card.ts";
 
 const T = "2026-12-17";
 
@@ -76,4 +77,16 @@ test("pings: every reaction pings, summing up only the last half hour", () => {
   assert.equal(keep.length, 2);
   assert.deepEqual(tally, { agree: 1, push: 1, reasons: [0] });
   assert.equal(pingText(tally).title, "2 people reacted to your thought");
+});
+
+test("paw card: a signature is a small drawing and nothing else", () => {
+  const sig = "0".repeat(431) + "8";
+  assert.ok(isSig(sig));
+  for (const bad of ["0".repeat(432), "f".repeat(432), sig + "0", sig.slice(1), "g".repeat(432), sig.toUpperCase().replace("8", "A"), sig + "\n", 5, null, [sig]]) assert.equal(isSig(bad), false);
+  assert.deepEqual(parseCard({ at: 5 }, { at: 9, sig }), { at: 5, sig, signedAt: 9 });
+  assert.deepEqual(parseCard({ at: 5 }, { at: 9, sig: "<svg>" }), { at: 5 });
+  assert.equal(parseCard(null, { at: 9, sig }), null, "no card, no signature");
+  assert.deepEqual(parseCardPath("tod/s/a1b2c3d4.json"), { rid: "a1b2c3d4", signed: true });
+  assert.deepEqual(parseCardPath("tod/p/a1b2c3d4.json"), { rid: "a1b2c3d4", signed: false });
+  for (const bad of ["tod/g/a1b2c3d4.json", "tod/p/A1B2C3D4.json", "tod/p/a1b2c3d4-x.json"]) assert.equal(parseCardPath(bad), null);
 });

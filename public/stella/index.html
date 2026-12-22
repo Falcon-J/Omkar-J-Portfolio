@@ -3643,24 +3643,28 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     if (g.g === 2 && typeof g.url === 'string' && /^https:\/\//.test(g.url)) return { k: 'My pick to read', h: `<a href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.title || g.url)}</a>` };
     if (g.g === 1 && th.more) return { k: 'Behind the thought', h: esc(th.more) };
     if (g.g === 2 && th.link && /^https:\/\//.test(th.link.url)) return { k: 'My pick to read', h: `<a href="${esc(th.link.url)}" target="_blank" rel="noopener">${esc(th.link.title || th.link.url)}</a>` };
-    return { k: "Stella's thanks", h: 'Stella left a paw print on your card. Thanks for reading, and for telling me what you think.' };
+    return { k: 'a flip from Stella', flip: 1, h: 'Omkar says hi. This flip is for you.' };
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const showGift = (g, fresh) => {
     if (!g) return;
     const v = giftView(g);
-    $('tgk').textContent = 'a gift from Omkar · ' + v.k; $('tgt').innerHTML = v.h; $('tgift').hidden = false;
+    $('tgk').textContent = (v.flip ? '' : 'from Omkar · ') + v.k; $('tgt').innerHTML = v.h; $('tgift').hidden = false;
+    if (v.flip) $('tgt').insertAdjacentHTML('beforeend', ' <button class="btn" type="button" id="tgflip">watch</button>');
     const seen = ls.get('tod-gift-seen') === g.at;
     $('todgift').hidden = seen; if (!seen) $('todnew').hidden = true;
-    if (fresh) { live('Omkar sent you a gift: ' + v.k + '. Open the thought of the day to see it.'); if (g.g === 0 && window.__stellaTrick) window.__stellaTrick('thanks for reading!'); }
+    if (window.__chatGift) window.__chatGift();
+    if (fresh) { live(v.flip ? 'Omkar says hi. Stella does a flip for you.' : 'Omkar sent you something: ' + v.k + '. Open the thought of the day to see it.'); if (g.g === 0 && window.__stellaTrick) window.__stellaTrick('meow! omkar says hi'); }
   };
   const checkGift = async () => {
     try {
       const r = await fetch('/api/thought/gift?rid=' + rid, { cache: 'no-store' }); const j = await r.json();
+      if (window.__chatCard) window.__chatCard(j && j.card); // the paw card lives in the messages panel (chat.js)
       const g = j && j.gift, had = ls.get('tod-gift');
-      if (g && (!had || had.at !== g.at)) { ls.set('tod-gift', g); showGift(g, true); stopPoll(); }
+      if (g && (!had || had.at !== g.at)) { ls.set('tod-gift', g); showGift(g, true); }
     } catch (e) {}
   };
+  window.__todGiftView = giftView; // the messages panel shows the gift too (chat.js)
   window.__todGiftCheck = checkGift; // the live chat asks for a fresh look when Omkar opens one
   const stopPoll = () => { clearInterval(pollT); pollT = 0; };
   const poll = () => { // while the page is open: every 45 s for 10 minutes after a reaction
@@ -3674,7 +3678,7 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     p.querySelectorAll('.tr').forEach(x => x.setAttribute('aria-pressed', !!r && r.r === x.dataset.r));
     $('tch').hidden = !(r && r.r === 'push');
     p.querySelectorAll('.tc').forEach(x => x.setAttribute('aria-pressed', !!r && r.reason === +x.dataset.c));
-    $('tmsg').hidden = !r; if (r) $('tmsg').textContent = (r.r === 'agree' ? 'Glad it landed.' : 'Thanks for pushing back.') + ' Omkar sees your reaction, not who you are.';
+    $('tmsg').hidden = !r; if (r) $('tmsg').textContent = (r.r === 'agree' ? 'Glad it landed.' : 'Thanks for pushing back.') + ' Omkar sees your reaction, not who you are. A reply shows up at the top of this page.';
     $('tsp').hidden = !r;
     // "show me an example": hand the thought to Google AI Mode (udm=50) for a worked example. Only the thought's text is sent.
     const ai = !!r && r.r === 'push' && r.reason === 2; $('taib').hidden = !ai;
@@ -3719,13 +3723,18 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
     sc.hidden = false; sc.classList.remove('pop'); void sc.offsetWidth; sc.classList.add('pop');
     const m = opts[surpN](); $('tsurpt').textContent = m;
     const l = $('tslive'); l.textContent = ''; setTimeout(() => { l.textContent = 'Surprise: ' + m; }, 60);
-    if (showCat) { // bring her patio into view if it's below the fold, so the spin is actually seen
+    if (showCat) flip('ta-da!');
+  };
+  /* bring her patio into view if it's below the fold, so the spin is actually seen */
+  const flip = m => {
       const pt = document.getElementById('patio'), r = pt && pt.getBoundingClientRect();
       const dy = r && r.bottom > innerHeight ? Math.min(r.bottom - innerHeight + 12, r.top - 72) : 0;
       if (dy > 0 && window.__glide) window.__glide(dy);
-      window.__stellaTrick('ta-da!', dy > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 420 : 0);   // start once the page has stopped moving
-    }
+      if (window.__stellaTrick && !window.__stellaTrick(m, dy > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 420 : 0)) live('Stella is asleep. Wake her with a tap and ask again.');   // start once the page has stopped moving
   };
+  window.__stellaFlip = flip;
+  window.__stellaSay = m => { if (typeof say === 'function' && !(window.__stellaAsleep && window.__stellaAsleep())) say(m, 4000); };
+  $('tgift').addEventListener('click', e => { if (e.target.id === 'tgflip') { p.hidePopover(); setTimeout(() => flip('ta-da!'), 60); } });
   $('tsp').addEventListener('click', () => {
     p.hidePopover();   // closing hands focus to the card button; move it on to the strip
     setTimeout(() => { surprise(); $('tsagain').focus({ preventScroll: true }); }, 60);

@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   const s = chatStore(), now = Date.now(), rid = b.rid;
   try {
     if (b.action === "open") {
-      await saveIfEnded(s, rid, now); // keep their last chat before a new one clears it
+      await saveIfEnded(s, rid, now); // keep their last chat, in case a new one starts clean
       const r = await openChat(s, rid, now);
       return Response.json(r, { status: r.ok ? 200 : r.why === "full" ? 429 : 400, headers: NO_STORE });
     }
