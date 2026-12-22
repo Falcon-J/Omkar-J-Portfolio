@@ -29,20 +29,21 @@
   function sky(g, o){
     if (!o.piece || o.piece === 'none') return;
     seed(o);
+    const clear = o.clear || (() => true);
     const { W, H, hy, night, phone } = o, T = o.reduced ? 0 : o.t, p0 = o.piece;
     if (p0 === 'snow') for (const p of P){
       const y = Math.round((p.y + p.v * T) % (H + 4)) - 2, x = Math.round(((p.x + Math.sin(T * .06 + p.ph) * 2) % W + W) % W);
-      if (y > hy - 2) continue;
+      if (y > hy - 2 || !clear(x, y)) continue;
       if (night){ const c = `rgba(240,244,250,${p.a.toFixed(2)})`; px(g, x, y, c); if (p.big){ px(g, x - 1, y, c); px(g, x + 1, y, c); px(g, x, y - 1, c); px(g, x, y + 1, c); } }
       else { const s = 'rgba(120,145,160,.5)'; px(g, x, y + 1, s); if (p.big){ px(g, x - 1, y + 1, s); px(g, x + 1, y + 1, s); } px(g, x, y, '#fff'); if (p.big){ px(g, x - 1, y, '#fff'); px(g, x + 1, y, '#fff'); px(g, x, y - 1, '#fff'); } }
     }
     if (p0 === 'petals') for (const p of P){
       const y = Math.round((p.y + p.v * .7 * T) % (H + 4)) - 2, x = Math.round(((p.x + Math.sin(T * .07 + p.ph) * 3) % W + W) % W);
-      if (y > hy - 2) continue;
+      if (y > hy - 2 || !clear(x, y)) continue;
       const flip = Math.sin(T * .25 + p.ph) > 0; px(g, x, y, p.c, 2, flip ? 1 : 2); if (!flip) px(g, x + 1, y + 1, 'rgba(0,0,0,.18)');
     }
     if (p0 === 'fireworks'){
-      if (!night) for (const p of P){ const y = Math.round((p.y + p.v * T) % (H + 4)) - 2, x = Math.round(((p.x + Math.sin(T * .07 + p.ph) * 3) % W + W) % W); if (y > hy - 2) continue; const flip = Math.sin(T * .3 + p.ph) > 0; px(g, x, y, p.c, flip ? 2 : 1, flip ? 1 : 2); }
+      if (!night) for (const p of P){ const y = Math.round((p.y + p.v * T) % (H + 4)) - 2, x = Math.round(((p.x + Math.sin(T * .07 + p.ph) * 3) % W + W) % W); if (y > hy - 2 || !clear(x, y)) continue; const flip = Math.sin(T * .3 + p.ph) > 0; px(g, x, y, p.c, flip ? 2 : 1, flip ? 1 : 2); }
       else if (o.reduced){ const r2 = mk(9); for (let i = 0; i < (phone ? 4 : 7); i++){ const x = 10 + r2() * (W - 20), y = 10 + r2() * Math.max(10, hy * .5), c = FW[i % 4]; for (const [dx, dy] of [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1], [1, -1], [-1, 1]]) px(g, x + dx, y + dy, c); } }
       else {
         if (o.t % (phone ? 16 : 10) === 0 && !bursts.some(b => b.b === o.t)) bursts.push({ x: 12 + rnd() * (W - 24), y: 10 + rnd() * Math.max(10, hy * .5), c: FW[rnd() * 4 | 0], b: o.t });
@@ -102,6 +103,10 @@
     if (!h || !piece || piece === 'none') return;
     const sx = Math.round(h.x), sy = h.y;
     if (HATS[piece]){ const [rows, pal, dx] = HATS[piece]; stamp(ctx, Math.round(h.x - dx), sy - rows.length + 1, rows, pal); return; }
+    if (piece === 'garland' && h.low){   // head down: it shows as a collar where neck meets body
+      for (let i = 0; i < 7; i++){ const x = sx - 8 - (i % 2), y = sy + 1 + i; if (on(f, x, y)){ ctx.fillStyle = ['#ffd24a', '#d6361f', '#ff8a1c', '#2f8a43'][i % 4]; ctx.fillRect(x, y, 2, 1); } }
+      return;
+    }
     if (piece === 'garland'){
       for (let i = -6; i <= 5; i++){ const x = sx + i, y = sy + 8 + (Math.abs(i + .5) < 3 ? 2 : Math.abs(i + .5) < 5 ? 1 : 0);
         const c = ['#ffd24a', '#d6361f', '#ffd24a', '#2f8a43'][(i + 6) % 4];
