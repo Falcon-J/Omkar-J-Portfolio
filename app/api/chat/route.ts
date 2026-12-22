@@ -3,6 +3,7 @@ import { pingOwner } from "@/lib/push";
 import { get, put } from "@vercel/blob";
 import { askPath, canAsk, isRid, join, markAsked, markRead, ownerSeenRecently, pingFor, pingForAsk, pingForJoin, read, send, setTyping } from "@/lib/chat";
 import { giftPath } from "@/lib/thought";
+import { cardPath } from "@/lib/paw-card";
 import { chatStore, saveIfEnded } from "@/lib/chat-store";
 
 // The reader's side of the live chat. A chat exists only for a reader Omkar just gifted, and the
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
       const a = await canAsk(s, rid, now);
       if (!a.ok) return Response.json({ ok: false, why: "asked" }, { status: 429, headers: NO_STORE });
       const blob = !!process.env.BLOB_READ_WRITE_TOKEN;
-      if (!a.had) { const g = blob ? await get(giftPath(rid), { access: ACCESS, useCache: false }) : null; if (!g || g.statusCode !== 200) return Response.json({ ok: false, why: "none" }, { status: 409, headers: NO_STORE }); }
+      if (!a.had) { const f = blob ? await Promise.all([giftPath(rid), cardPath(rid)].map(p => get(p, { access: ACCESS, useCache: false }))) : []; if (!f.some(g => g && g.statusCode === 200)) return Response.json({ ok: false, why: "none" }, { status: 409, headers: NO_STORE }); }
       if (blob) await put(askPath(rid), "{}", { access: ACCESS, contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
       await markAsked(s, rid, now);
       after(() => pingOwner(pingForAsk(rid)));

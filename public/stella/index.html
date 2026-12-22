@@ -3614,8 +3614,9 @@ dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}
   const checkGift = async () => {
     try {
       const r = await fetch('/api/thought/gift?rid=' + rid, { cache: 'no-store' }); const j = await r.json();
+      if (window.__chatCard) window.__chatCard(j && j.card); // the paw card lives in the messages panel (chat.js)
       const g = j && j.gift, had = ls.get('tod-gift');
-      if (g && (!had || had.at !== g.at)) { ls.set('tod-gift', g); showGift(g, true); stopPoll(); }
+      if (g && (!had || had.at !== g.at)) { ls.set('tod-gift', g); showGift(g, true); }
     } catch (e) {}
   };
   window.__todGiftView = giftView; // the messages panel shows the gift too (chat.js)

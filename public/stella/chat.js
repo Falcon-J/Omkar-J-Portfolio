@@ -2,6 +2,7 @@
    opens for them; the clock starts when they open it. A purple chip with a countdown appears in the header; nothing opens by itself. Once
    there is a gift or a chat the chip stays (as a plain speech bubble when nothing is live), so the gift
    and every message can be found again, and the reader can ask for another chat.
+   Stella's paw card sits in the same panel: it can be turned over, signed, and carried out onto the page (pawcard.js).
    Desktop: a small non-modal panel under the chip. Phone: a bottom sheet.
    Sync works like a tiny Telegram client: every message has a per-sender number and a client id (so a
    retry lands once), read state is one "read up to n" mark, and each poll returns the whole short chat.
@@ -41,6 +42,10 @@
 .chchip .chrg .chf{stroke:var(--chg);transform:rotate(-90deg);transform-origin:50% 50%}
 .chchip>svg:not(.chrg){width:20px;height:20px;display:none}.chchip.idle{padding:0;width:44px;justify-content:center;border-color:var(--line-ctl);background:none}.chchip.idle>svg:not(.chrg){display:block}.chchip.idle .chrg,.chchip.idle .t{display:none}
 .chp .hi{display:flex;gap:10px;align-items:center;margin:0 0 4px;font-size:14px}.chp .hi img{width:32px;height:24px;flex:none;image-rendering:pixelated}.chp .hi span{flex:1}.chp .hi .btn{min-height:44px}
+.chp .ls>div:not(.hi):not(.slot){display:contents}
+.chp .slot{position:relative;flex:none;align-self:center;width:240px;margin:4px 0 6px;text-align:center}.chp .slot:not(.out){min-height:394px}.chp .slot[hidden]{display:none}.chp .slot .btn{margin-top:14px}
+.chp .slot .gone{display:none;height:88px;place-items:center;border:2px dashed var(--line-ctl);border-radius:10px;color:var(--mute);font-size:13.5px;margin:0}.chp .slot.out .gone{display:grid}
+.pc.placed{position:absolute;z-index:20}
 .chchip .t{font:600 14px var(--mono);font-variant-numeric:tabular-nums}
 .chchip .un{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
 .chchip .un[hidden]{display:none}
@@ -51,6 +56,8 @@
 .chp{position:fixed;z-index:45;display:flex;flex-direction:column;width:360px;height:min(470px,calc(100dvh - 84px));background:var(--bg2);color:var(--fg);border:2px solid var(--fg);border-radius:8px;box-shadow:6px 6px 0 var(--chg)}
 .chp[hidden]{display:none}
 @media (max-width:560px){.chp{left:8px!important;right:8px;top:auto!important;width:auto;height:min(560px,calc(var(--vvh,100dvh) - 80px));bottom:calc(8px + var(--kb,0px));border-radius:14px;box-shadow:0 -4px 0 var(--chg)}}
+.chp:has(.slot:not([hidden]):not(.out)){height:min(680px,calc(100dvh - 84px))}
+@media (max-width:560px){.chp:has(.slot:not([hidden]):not(.out)){height:min(660px,calc(var(--vvh,100dvh) - 72px))}}
 .chp .grab{display:none}
 @media (max-width:560px){.chp .grab{display:block;width:40px;height:4px;border-radius:2px;background:var(--line-ctl);margin:8px auto 0}}
 .chp .hd{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 16px;border-bottom:1px solid var(--line)}
@@ -153,7 +160,7 @@
   p.className = 'chp'; p.id = 'chp'; p.hidden = true;
   p.setAttribute('role', 'dialog'); p.setAttribute('aria-labelledby', 'chph');
   p.innerHTML = `<span class="grab" aria-hidden="true"></span><div class="hd"><div><h2 id="chph" class="sr">Live chat</h2><p class="sub"><span class="clk">10:00</span><span class="pres away"><i aria-hidden="true"></i><span></span></span></p></div><button class="x" type="button" aria-label="Close chat">${X}</button></div>`
-    + `<div class="ls" role="log" aria-live="polite" aria-label="Messages"></div><div class="tail"></div>`;
+    + `<div class="ls" role="log" aria-live="polite" aria-label="Messages"><div></div><div class="slot" hidden><p class="gone">Your card is on the page.</p><button class="btn" type="button" data-carry>put on the page</button></div><div></div></div><div class="tail"></div>`;
   document.body.append(p);
   const live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite'); document.body.append(live);
   const say = m => { live.textContent = ''; setTimeout(() => { live.textContent = m; }, 60); };
@@ -164,6 +171,8 @@
   const kept = ls.get('chat-keep'), old = kept && kept.rid === rid && Array.isArray(kept.lines) && Date.now() - kept.end < KEEP ? { read: { v: 0, o: 0 }, typing: {}, ...kept, live: false } : null;
   const gift = () => { const g = ls.get('tod-gift'); return g && Date.now() - g.at < KEEP ? g : null; };
   const giftNew = () => { const g = gift(); return !!g && ls.get('tod-gift-seen') !== g.at; };
+  const card = () => { const c = ls.get('paw-card'); return c && c.rid === rid && c.at ? c : null; }; // theirs to keep, so it never runs out
+  const cardNew = () => { const c = card(); return !!c && !c.seen; };
   const TITLE = document.title;
   let asking = false, askNote = '';
   let chat = old, off = 0, pending = [], opened = false, pollT = 0, tickT = 0, watchEnd = 0, watchGap = 15_000, reqN = 0, doneN = 0, misses = 0, sending = false, lastTyping = 0, failNote = '', lastLabelMin = -1, animNew = false, shutT = 0;
@@ -182,13 +191,13 @@
   const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
   function paintChip() {
-    if (!chat && !gift()) { chip.hidden = true; return; }
+    if (!chat && !gift() && !card()) { chip.hidden = true; return; }
     const ms = left(), ended = !isLive(), low = !ended && ms <= 120_000;
     if (chip.hidden) { chip.hidden = false; if (!REDUCED) { chip.classList.add('arrive'); setTimeout(() => chip.classList.remove('arrive'), 600); } }
     chip.classList.toggle('low', low); chip.classList.toggle('idle', ended);
     chip.querySelector('.t').textContent = waiting() ? 'chat' : fmt(ms);
     chip.querySelector('.chf').setAttribute('stroke-dasharray', `${(C * (ended ? 0 : Math.min(1, ms / TEN))).toFixed(2)} ${C.toFixed(2)}`);
-    const un = (unread() || giftNew()) && !opened;
+    const un = (unread() || giftNew() || cardNew()) && !opened;
     chip.querySelector('.un').hidden = !un;
     const min = ended ? -2 : waiting() ? -3 : Math.ceil(ms / 60000);
     if (min !== lastLabelMin || chip.dataset.un !== String(un)) { // the spoken label changes once a minute, not every second
@@ -199,6 +208,7 @@
   }
 
   const reacted = () => { const x = ls.get('tod-react'); return !!(x && x.sent); };
+  const cardRead = () => { if (opened && !document.hidden && cardNew()) ls.set('paw-card', { ...card(), seen: 1 }); };
   const giftRead = () => { const g = gift(); if (!g || !opened || document.hidden || !giftNew()) return; ls.set('tod-gift-seen', g.at); const tag = document.getElementById('todgift'); if (tag) tag.hidden = true; };
   const markRead = () => { const n = omkarN(); if (opened && !document.hidden && n > (ls.get(readKey()) || 0)) ls.set(readKey(), n); };
 
@@ -208,6 +218,58 @@
     pending = pending.filter(x => !known.has(x.c));
     return [...server, ...pending.map(x => ({ w: 'v', t: x.t, at: x.at, c: x.c, st: x.st }))];
   }
+
+  // ---- Stella's paw card ----
+  const CUT = '\u0001'; // marks the card's place in the list
+  let cardEl = null, cardKey = '', loading = null;
+  const loadCard = () => loading || (loading = new Promise((ok, no) => { const s = document.createElement('script'); s.src = '/stella/pawcard.js'; s.onload = ok; s.onerror = () => { loading = null; s.remove(); no(); }; document.head.append(s); }));
+  const slotEl = p.querySelector('.slot'), carry = slotEl.querySelector('[data-carry]');
+  async function showCard() {
+    const c = card(); if (!c) return;
+    try { await loadCard(); } catch (e) { return; }
+    const k = c.at + (c.sig || '');
+    if (!cardEl || (cardKey !== k && cardEl.sig() !== (c.sig || ''))) {
+      const was = cardEl; cardEl = PawCard.make({ at: c.at, sig: c.sig, onsign: signCard }); if (was) was.remove();
+      PawCard.drag(cardEl, document.body, { drop: dropped });
+    }
+    cardKey = k; seat();
+  }
+  // in the panel, or where they left it on the page
+  function seat() {
+    const c = card(), out = !!(c && c.out); if (!cardEl || !c) return;
+    cardEl.classList.toggle('placed', out); slotEl.classList.toggle('out', out); carry.textContent = out ? 'put it back' : 'put on the page';
+    if (out) { cardEl.style.left = Math.max(4, Math.min(c.out[0], document.body.clientWidth - 248)) + 'px'; cardEl.style.top = Math.max(70, Math.min(c.out[1], document.body.scrollHeight - 344)) + 'px'; if (cardEl.parentNode !== document.body) document.body.append(cardEl); }
+    else { cardEl.style.left = cardEl.style.top = ''; if (cardEl.parentNode !== slotEl) slotEl.prepend(cardEl); }
+  }
+  const putCard = out => { const { out: _, ...c } = card(); ls.set('paw-card', out ? { ...c, out } : c); seat(); if (cardEl) cardEl.focus({ preventScroll: true }); };
+  function dropped(x, y, from) {
+    const b = document.body.getBoundingClientRect(), r = p.getBoundingClientRect(), cx = b.left + x + 120, cy = b.top + y + 168;
+    const near = !card().out && Math.hypot(b.left + x - from.left, b.top + y - from.top) < 36; // barely moved: it was only a nudge
+    if (opened && (near || (card().out && cx > r.left && cx < r.right && cy > r.top && cy < r.bottom))) putCard(null);
+    else { if (opened) close(false); putCard([x, y]); }
+  }
+  async function signCard(sig) {
+    try {
+      const r = await fetch('/api/thought/card', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ rid, sig }) }), j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) { ls.set('paw-card', { ...card(), sig }); setTimeout(() => { if (opened) paintList(); }, 0); say('Signed. Omkar has it.'); return true; }
+      if (j.why === 'signed') { if (window.__todGiftCheck) window.__todGiftCheck(); return 'Already signed.'; }
+    } catch (e) {}
+    return "Couldn't send. Try again.";
+  }
+  carry.addEventListener('click', () => {
+    if (card().out) { putCard(null); return; }
+    const d = document.body.getBoundingClientRect(); close(false); putCard([Math.round(Math.min(innerWidth * .08, 90)), Math.round(84 - d.top)]);
+  });
+  addEventListener('resize', () => { if (cardEl && card() && card().out) seat(); });
+  window.__chatCard = c => { // what the site knows about this reader's card
+    if (!c || typeof c.at !== 'number') return;
+    const had = card(), same = had && had.at === c.at;
+    if (same && (had.sig || '') === (c.sig || had.sig || '')) return;
+    ls.set('paw-card', { ...(same ? had : {}), rid, at: c.at, ...(c.sig ? { sig: c.sig } : {}) });
+    if (!same) { if (document.hidden) flag(true); if (!opened) { say("Omkar sent you Stella's paw card. It is in your messages, the button at the top of the page."); hail('meow! omkar sent you my card'); } }
+    paint();
+    if (card().out) showCard();
+  };
 
   // one line from Stella: a hello, and what this is
   const hey = (t, more = '') => `<div class="hi"><img src="/stella/stella-face.png" width="16" height="12" alt="Stella"><span>${t}</span>${more}</div>`;
@@ -222,7 +284,10 @@
     if (isLive()) h += hey(said ? "purr. Omkar gets a ping when you write." : wrote ? "meow! I'm Stella. Omkar wrote to you. Say hi back." : "meow! I'm Stella. Omkar says hi. You can talk to him here.") + (said ? '' : '<p class="note">Chats are saved.</p>');
     else if (chat) h += hey(L.length ? 'meow again! I kept your messages.' : 'meow! Omkar says hi.');
     const fresh = new Set();
+    let c = card(); // so does the paw card: it stays put while what is above and below it is redrawn
+    const cardLine = () => { const s = dated(c.at) + hey(c.sig ? 'purr. Omkar has your autograph.' : 'meow! This is my card. Flip it, sign it.') + CUT; c = null; return s; };
     for (const l of L) {
+      if (c && c.at <= l.at) h += cardLine();
       if (g && g.at <= l.at) h += giftBox();
       h += dated(l.at);
       const k = l.c || l.w + l.n;
@@ -235,12 +300,17 @@
       else w = `<span class="w">${clock(l.at)}${l.n && l.n <= readO ? `<span class="rd">${TICK2}</span><span class="sr">read</span>` : `${TICK}<span class="sr">sent</span>`}</span>`;
       h += `<p class="m ${l.w}${l.st === 'f' || l.st === 'x' ? ' fail' : ''}${fresh.has(k) ? ' new' : ''}">${l.w === 'o' ? rich(l.t) : esc(l.t)}${w}</p>`;
     }
+    if (g && c && c.at < g.at) h += cardLine();
     if (g) h += giftBox();
+    if (c) h += cardLine();
     if (failNote) h += `<p class="sys">${esc(failNote)}</p>`;
     h += `<p class="typ" aria-hidden="true" ${chat && chat.typing && chat.typing.o && isLive() ? '' : 'hidden'}><span class="dots"><b></b><b></b><b></b></span><span class="sr">Omkar is typing</span></p>`;
     animNew = true;
-    const plain = h.replace(/ new"/g, '"');
-    if (box.dataset.h !== plain) { box.innerHTML = h; box.dataset.h = plain; if (stick || atEnd) box.scrollTop = box.scrollHeight; }
+    const [top, slot, end] = box.children, parts = h.includes(CUT) ? h.split(CUT) : ['', h];
+    slot.hidden = !h.includes(CUT); if (!slot.hidden) showCard();
+    let drew = false;
+    [top, end].forEach((e, i) => { const plain = parts[i].replace(/ new"/g, '"'); if (e._h !== plain) { e.innerHTML = parts[i]; e._h = plain; drew = true; } });
+    if (drew) { if (stick || atEnd) box.scrollTop = box.scrollHeight; }
     const pr = p.querySelector('.pres'), here = isLive() && chat.here;
     pr.classList.toggle('away', !here); pr.classList.toggle('off', !isLive());
     pr.lastElementChild.textContent = !isLive() ? 'from Omkar' : here ? 'here' : 'away';
@@ -275,7 +345,7 @@
     c.textContent = n >= 150 ? n + ' / ' + MAX : ''; c.className = n >= 195 ? 'over' : '';
   }
 
-  function paint(stick) { paintChip(); if (opened) { giftRead(); markRead(); paintTail(); paintList(stick); } }
+  function paint(stick) { paintChip(); if (opened) { giftRead(); cardRead(); markRead(); paintTail(); paintList(stick); } }
 
   const keep = () => { if (chat && (chat.lines.length || chat.live)) ls.set('chat-keep', { rid, start: chat.start, from: chat.from, end: chat.end, lines: chat.lines, read: chat.read }); };
   // in another tab, the page title says there is something new
@@ -398,12 +468,13 @@
     p.style.setProperty('--vvh', v.height + 'px');
   };
   function open() {
-    if (!chat && !gift()) return;
+    if (!chat && !gift() && !card()) return;
     clearTimeout(shutT); p.classList.remove('closing');
     opened = true; p.hidden = false; chip.setAttribute('aria-expanded', 'true');
     animNew = false; // lines already there arrive with the panel, not one by one
     p.classList.remove('opening'); void p.offsetWidth; p.classList.add('opening');
-    giftRead(); markRead(); paintTail(); paintList(true); paintChip(); place(); kb();
+    const show = cardNew(); giftRead(); cardRead(); markRead(); paintTail(); paintList(true); paintChip(); place(); kb();
+    if (show) { const box = p.querySelector('.ls'); box.scrollTop = Math.max(0, slotEl.offsetTop - box.offsetTop - 64); }
     const ta = p.querySelector('textarea');
     (ta && !coarse ? ta : p.querySelector('.x')).focus({ preventScroll: true });
     poll();
@@ -440,7 +511,7 @@
     line.innerHTML = '<button type="button">your messages</button>';
     tgift.after(line);
     line.querySelector('button').addEventListener('click', () => { const pop = document.getElementById('todp'); try { pop && pop.hidePopover(); } catch (e) {} setTimeout(open, 60); });
-    setInterval(() => { line.hidden = chip.hidden || tgift.hidden; const s = waiting() ? 'Omkar opened a chat' : isLive() ? `chat · ${Math.max(1, Math.ceil(left() / 60000))} min left` : 'your messages', b = line.firstChild; if (b.textContent !== s) b.textContent = s; }, 1000);
+    setInterval(() => { line.hidden = chip.hidden || (tgift.hidden && !card()); const s = waiting() ? 'Omkar opened a chat' : isLive() ? `chat · ${Math.max(1, Math.ceil(left() / 60000))} min left` : 'your messages', b = line.firstChild; if (b.textContent !== s) b.textContent = s; }, 1000);
   }
 
   window.__chatGift = () => { paint(); }; // a gift arrived or was opened on the thought card
@@ -454,4 +525,5 @@
   if (Date.now() - (ls.get('chat-asked') || 0) < 432e5) { watch(30, 30_000); poll(); }
   if (!tickT) tick();
   paint();
+  if (card() && card().out) (window.requestIdleCallback || setTimeout)(() => showCard()); // still where they left it
 })();
