@@ -1,7 +1,8 @@
 /* Live chat after a gift (Omkar's side, in the private /me app). Sending a gift can also open a
    10-minute text chat with that reader. Live chats show in a "live now" strip at the top of the inbox;
    each opens in a sheet with quick replies and "end chat". Saved transcripts of ended chats open from
-   the reader's row. API: /api/chat-admin (see lib/chat.ts). */
+   the reader's row. Replies leave one at a time, in order; a failed answer never clears a live chat; and
+   the reader sees "here" only while their chat is open on screen. API: /api/chat-admin (see lib/chat.ts). */
 (() => {
   const $ = id => document.getElementById(id);
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -116,7 +117,7 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
   document.body.append(dlg);
 
   // ---- state ----
-  let chats = [], off = 0, cur = null, saved = null, pending = {}, pollT = 0, lastTyping = 0, endArm = 0, opener = null, wantHash = null, animNew = false;
+  let chats = [], off = 0, cur = null, saved = null, pending = {}, pollT = 0, lastTyping = 0, endArm = 0, opener = null, wantHash = null, reqN = 0, doneN = 0, sending = false, animNew = false;
   const seen = new Set(); // lines drawn once already; only new ones pop in
   const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const now = () => Date.now() + off;
@@ -128,6 +129,8 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
   const readMap = ls.get('me_chat_read', {});
   const rk = c => c.rid + '/' + c.start;
   const unread = c => rn(c) > (readMap[rk(c)] || 0);
+  const watching = () => (cur && dlg.open && !dlg.classList.contains('closing') && !document.hidden ? cur : null); // the chat Omkar is looking at
+  const markRead = c => { const n = rn(c); if (n > (readMap[rk(c)] || 0)) { readMap[rk(c)] = n; ls.set('me_chat_read', readMap); } };
   const cid = () => [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 12);
   const byRid = rid => chats.find(c => c.rid === rid);
   const toast = t => { const m = $('msg'); if (m) { m.textContent = t; setTimeout(() => { if (m.textContent === t) m.textContent = ''; }, 6000); } };
@@ -161,21 +164,23 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
     } else if (cur) {
       const c = byRid(cur);
       if (!c) return;
+      if (watching()) markRead(c);
       const on = live(c), low = on && left(c) <= 120_000;
       head = 'reader ' + c.rid.slice(0, 3);
       sub = `${on ? `<span class="clk${low ? ' low' : ''}">${fmt(left(c))}</span>` : ''}<span class="pres${on ? '' : ' away'}"><i aria-hidden="true"></i>${on ? (c.typing && c.typing.v ? 'typing…' : 'live') : 'ended'}</span>`;
       const readV = c.read ? c.read.v : 0;
       for (const l of lines(c)) {
-        const k = c.rid + (l.c || l.w + l.n), isNew = !seen.has(k);
+        const k = rk(c) + (l.c || l.w + l.n), isNew = !seen.has(k);
         if (isNew) seen.add(k);
         let w;
         if (l.w === 'v') w = `<span class="w"><span class="sr">reader, </span>${clock(l.at)}</span>`;
+        else if (l.st === 'x' || (l.st === 'f' && !on)) w = `<span class="w">not sent</span>`;
         else if (l.st === 'f') w = `<span class="w"><button class="rt" type="button" data-retry="${l.c}">retry</button></span>`;
         else if (l.st === 'p') w = `<span class="w">${CLOCK}<span class="sr">sending</span></span>`;
         else w = `<span class="w">${clock(l.at)}${l.n && l.n <= readV ? `<span class="rd">${TICK2}</span><span class="sr">read</span>` : `${TICK}<span class="sr">sent</span>`}</span>`;
-        h += `<p class="m ${l.w}${l.st === 'f' ? ' fail' : ''}${isNew && animNew ? ' new' : ''}">${rich(l.t)}${w}</p>`;
+        h += `<p class="m ${l.w}${l.st === 'f' || l.st === 'x' ? ' fail' : ''}${isNew && animNew ? ' new' : ''}">${rich(l.t)}${w}</p>`;
       }
-      if (!on) h += `<p class="sys">saved</p>`;
+      if (!on) h += `<p class="sys">${c.lines.length ? 'ended, saved' : 'ended'}</p>`;
       h += `<p class="typ" aria-hidden="true" ${on && c.typing && c.typing.v ? '' : 'hidden'}><span class="dots"><b></b><b></b><b></b></span></p>`;
       dlg.querySelector('.ft').hidden = dlg.querySelector('.qr').hidden = !on;
       const eb = dlg.querySelector('.endb'); eb.hidden = !on; eb.textContent = Date.now() < endArm ? 'sure?' : 'end';
@@ -192,21 +197,24 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
   const post = b => fetch('/api/chat-admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) });
   async function poll() {
     clearTimeout(pollT); pollT = 0;
-    const q = new URLSearchParams();
+    const q = new URLSearchParams(), at = watching(), my = ++reqN;
     if (cur) q.append('rid', cur);
     if (wantHash) q.append('rid', wantHash);
-    const c = cur && byRid(cur);
-    if (c && dlg.open && !document.hidden) {
-      const n = rn(c);
-      if (n && (n > (readMap[rk(c)] || 0) || !c.read || c.read.o < n)) { readMap[rk(c)] = n; ls.set('me_chat_read', readMap); q.append('read', c.rid + ':' + n); }
-    }
+    if (at) q.append('at', at);
+    for (const c of chats) { if (c.rid === at) markRead(c); const n = readMap[rk(c)] || 0; if (n && (!c.read || c.read.o < n)) q.append('read', c.rid + ':' + n); }
     try {
       const r = await fetch('/api/chat-admin?' + q, { cache: 'no-store' });
-      if (r.status === 401) return;
+      if (r.status === 401) { location.reload(); return; }
+      if (!r.ok) throw 0;
       const j = await r.json();
+      if (my < doneN) return; // a newer answer is already on screen
+      doneN = my;
       if (typeof j.now === 'number') off = j.now - Date.now();
-      chats = Array.isArray(j.chats) ? j.chats : [];
-      if (wantHash) { const w = byRid(wantHash); wantHash = null; if (w) openSheet(w.rid); }
+      const got = Array.isArray(j.chats) ? j.chats : [];
+      // the store can miss a read: a chat that should still be live stays until it's gone three times running
+      chats = [...got, ...chats.filter(c => live(c) && !got.some(g => g.rid === c.rid) && (c.miss = (c.miss || 0) + 1) < 3)];
+      for (const c of got) { const known = new Set(c.lines.map(l => l.c)); for (const x of pending[c.rid] || []) if (x.st === 's' && !known.has(x.c) && ++x.miss > 2) { x.st = 'p'; x.miss = 0; flush(); } }
+      if (wantHash) { const id = wantHash; wantHash = null; if (byRid(id)) openSheet(id); else openLast(id); }
     } catch (e) {}
     paintStrip(); paintSheet();
     schedule();
@@ -220,13 +228,25 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
   }
   setInterval(() => { if (!document.hidden && chats.some(live)) { paintStrip(); if (dlg.open && cur) { const sub = dlg.querySelector('.sub .clk'), c = byRid(cur); if (sub && c) sub.textContent = live(c) ? fmt(left(c)) : '0:00'; } } }, 1000);
 
+  // One reply at a time, oldest first, so fast typing can't swap or lose any.
+  async function flush() {
+    if (sending) return;
+    sending = true;
+    const next = () => { for (const rid in pending) { const x = pending[rid].find(y => y.st === 'p'); if (x) return [rid, x]; } };
+    for (let n; (n = next());) { await deliver(...n); paintSheet(true); }
+    sending = false;
+  }
   async function deliver(rid, x) {
-    try {
-      const r = await post({ action: 'send', rid, t: x.t, c: x.c }), j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) { x.st = 's'; poll(); return; }
-      x.st = 'f'; if (j.why === 'ended') toast('That chat has ended.');
-    } catch (e) { x.st = 'f'; }
-    paintSheet(true);
+    for (let tries = 0; tries < 4; tries++) {
+      try {
+        const r = await post({ action: 'send', rid, t: x.t, c: x.c }), j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) { x.st = 's'; x.miss = 0; poll(); return; }
+        if (j.why === 'ended' || j.why === 'none') { x.st = 'x'; toast('That chat has ended.'); poll(); return; }
+        if (j.why === 'full' || j.why === 'bad') { x.st = 'x'; toast(j.why === 'full' ? 'Message limit reached.' : "That message couldn't be sent."); return; }
+      } catch (e) {}
+      if (tries < 3) await new Promise(ok => setTimeout(ok, 1000 * 2 ** tries)); // a hiccup; the client id makes a repeat safe
+    }
+    x.st = 'f';
   }
   function submit() {
     const ta = $('chr'), c = cur && byRid(cur); if (!c || !live(c)) return;
@@ -234,7 +254,7 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
     const x = { c: cid(), t, at: now(), st: 'p' };
     (pending[c.rid] = pending[c.rid] || []).push(x);
     const sd = dlg.querySelector('.sd'); if (!REDUCED) { sd.classList.remove('go'); void sd.offsetWidth; sd.classList.add('go'); }
-    ta.value = ''; count(); grow(); paintSheet(true); deliver(c.rid, x);
+    ta.value = ''; ls.set('me_chat_draft_' + c.rid, ''); lastTyping = 0; count(); grow(); paintSheet(true); flush();
   }
   const grow = () => { const ta = $('chr'); ta.style.height = 'auto'; ta.style.height = Math.min(96, ta.scrollHeight + 2) + 'px'; };
   function count() {
@@ -244,7 +264,10 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
   }
 
   // ---- sheet ----
+  // "away" for the reader right away, and their next message pings instead of being missed for 20 s
+  const leave = () => { if (cur && live(byRid(cur))) fetch('/api/chat-admin', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'leave', rid: cur }) }).catch(() => {}); };
   function openSheet(rid, from) {
+    if (cur && cur !== rid) leave();
     saved = null; cur = rid; endArm = 0; opener = from || document.activeElement;
     if (!dlg.open) { animNew = false; dlg.classList.remove('closing'); dlg.showModal(); }
     $('chr').value = ls.get('me_chat_draft_' + rid, ''); count(); grow();
@@ -252,12 +275,17 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
     if (location.hash !== '#chat-' + rid) history.replaceState(null, '', '#chat-' + rid);
     poll();
   }
-  async function openSaved(rid, from) {
+  // a ping tapped after the chat is gone from the live store: show the saved copy instead of nothing
+  async function openLast(rid) {
+    const s = await fetch('/api/thought-admin', { cache: 'no-store' }).then(r => r.json()).then(j => j.chats && j.chats[rid]).catch(() => null);
+    if (s && s.length) openSaved(rid, s[0]); else toast('That chat has ended.');
+  }
+  async function openSaved(rid, start, from) {
     toast('Loading the saved chat…');
     try {
-      const r = await fetch('/api/chat-admin?saved=' + rid, { cache: 'no-store' }), j = await r.json();
+      const r = await fetch('/api/chat-admin?saved=' + rid + '&start=' + (start || 0), { cache: 'no-store' }), j = await r.json();
       if (!r.ok || !j.saved) { toast("Couldn't load that chat."); return; }
-      cur = null; saved = j.saved; opener = from; toast('');
+      leave(); cur = null; saved = j.saved; opener = from; toast('');
       if (!dlg.open) { dlg.classList.remove('closing'); dlg.showModal(); }
       paintSheet(true); $('chdh').focus();
     } catch (e) { toast("Couldn't load that chat."); }
@@ -265,6 +293,7 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
   // close with a short stepped slide-out; Esc too
   function shut() {
     if (!dlg.open || dlg.classList.contains('closing')) return;
+    leave();
     if (REDUCED) { dlg.close(); return; }
     dlg.classList.add('closing');
     setTimeout(() => { dlg.classList.remove('closing'); if (dlg.open) dlg.close(); }, 170);
@@ -274,9 +303,9 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
   dlg.addEventListener('click', async e => {
     if (e.target === dlg || e.target.closest('[data-x]')) { shut(); return; }
     const q = e.target.closest('[data-q]');
-    if (q) { const ta = $('chr'); ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + QUICK[+q.dataset.q][1]; ta.value = [...ta.value].slice(0, MAX).join(''); count(); grow(); ta.focus(); return; }
+    if (q) { const ta = $('chr'); ta.value = (ta.value.trim() ? ta.value.trim() + ' ' : '') + QUICK[+q.dataset.q][1]; ta.value = [...ta.value].slice(0, MAX).join(''); count(); grow(); if (cur) ls.set('me_chat_draft_' + cur, ta.value); ta.focus(); return; }
     const rt = e.target.closest('[data-retry]');
-    if (rt && cur) { const x = (pending[cur] || []).find(y => y.c === rt.dataset.retry); if (x) { x.st = 'p'; paintSheet(true); deliver(cur, x); } return; }
+    if (rt && cur) { const x = (pending[cur] || []).find(y => y.c === rt.dataset.retry); if (x) { x.st = 'p'; paintSheet(true); flush(); } return; }
     if (e.target.closest('.endb') && cur) {
       if (Date.now() > endArm) { endArm = Date.now() + 3000; paintSheet(); setTimeout(paintSheet, 3100); return; }
       endArm = 0;
@@ -290,20 +319,21 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
     if (cur && $('chr').value.trim() && Date.now() - lastTyping > 4000) { lastTyping = Date.now(); post({ action: 'typing', rid: cur }).catch(() => {}); }
   });
   $('chr').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !matchMedia('(pointer: coarse)').matches && !e.isComposing) { e.preventDefault(); submit(); } });
-  dlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); submit(); if (cur) ls.set('me_chat_draft_' + cur, ''); });
+  dlg.querySelector('form').addEventListener('submit', e => { e.preventDefault(); submit(); });
   strip.addEventListener('click', e => { const b = e.target.closest('[data-chat]'); if (b) openSheet(b.dataset.chat, b); });
-  document.addEventListener('click', e => { const b = e.target.closest('[data-chatsaved]'); if (b) openSaved(b.dataset.chatsaved, b); });
+  document.addEventListener('click', e => { const b = e.target.closest('[data-chatsaved]'); if (b) openSaved(b.dataset.chatsaved, +b.dataset.start, b); });
   document.addEventListener('change', e => { if (e.target.id === 'chtg' || e.target.matches('.chtg input')) ls.set('me_chat_on', e.target.checked); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); else clearTimeout(pollT); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); else { clearTimeout(pollT); if (dlg.open) leave(); } });
+  addEventListener('pagehide', () => { if (dlg.open) leave(); });
 
   // ---- hooks for the inbox ----
   window.MeChat = {
-    /** Extra bits in a reader's gift pane: the "also open a chat" switch and the last saved chat. */
-    pane(rid, savedAt) {
+    /** Extra bits in a reader's gift pane: the "also open a chat" switch and the saved chats. */
+    pane(rid, starts) {
       const on = ls.get('me_chat_on', true), c = byRid(rid);
       let h = live(c) ? `<button class="ib chsv" type="button" data-chatopen="${esc(rid)}">${CHAT}<span>open live chat</span></button>`
         : `<label class="chtg"><input type="checkbox" ${on ? 'checked' : ''}> + 10 min chat</label>`;
-      if (savedAt) h += `<button class="ib chsv" type="button" data-chatsaved="${esc(rid)}">${CHAT}<span>last chat</span></button>`;
+      for (const s of (starts || []).slice(0, 5)) h += `<button class="ib chsv" type="button" data-chatsaved="${esc(rid)}" data-start="${+s}">${CHAT}<span>${s ? 'chat, ' + esc(new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) : 'last chat'}</span></button>`;
       return h;
     },
     /** Called after a gift was sent. Opens the chat when the switch is on. */
@@ -323,7 +353,7 @@ dialog.chd::backdrop{transition:opacity .16s steps(2)}dialog.chd.closing::backdr
   // a ping opens /me#chat-<rid>
   const fromHash = () => { const m = location.hash.match(/^#chat-([a-f0-9]{8})$/); if (m) { wantHash = m[1]; poll(); } };
   addEventListener('hashchange', fromHash);
-  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { const u = e.data && e.data.url; if (typeof u === 'string' && /^\/me#chat-[a-f0-9]{8}$/.test(u)) { wantHash = u.slice(9); poll(); } });
+  if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'ping') { poll(); return; } const u = e.data && e.data.url; if (typeof u === 'string' && /^\/me#chat-[a-f0-9]{8}$/.test(u)) { wantHash = u.slice(9); poll(); } });
   fromHash();
   poll();
 })();

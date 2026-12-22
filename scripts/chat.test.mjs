@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CHAT_MS, MAX_LEN, MAX_OPEN, MAX_READER_MSGS, TYPING_MS, cleanText, endChat, markRead, markSeen, openChat, openRids, ownerSeenRecently, pingFor, read, send, setTyping, takeTranscript } from "../lib/chat.ts";
+import { CHAT_MS, MAX_LEN, MAX_OPEN, MAX_READER_MSGS, TYPING_MS, cleanText, endChat, markRead, markSeen, openChat, openRids, ownerSeenRecently, pingFor, parseTranscriptPath, read, send, setTyping, transcriptOf, markSaved, leave, openState } from "../lib/chat.ts";
 
 const mem = () => { const m = new Map(); return { m, get: async k => (m.has(k) ? structuredClone(m.get(k)) : null), set: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async k => { m.delete(k); } }; };
 const A = "a1b2c3d4", B = "b2c3d4e5";
@@ -61,21 +61,26 @@ test("a new chat with the same reader starts clean", async () => {
   assert.equal((await read(s, A, CHAT_MS + 6)).lines.length, 0);
 });
 
-test("ending early stops the chat and the transcript is taken once", async () => {
+test("ending early stops the chat; the transcript stays due until it is marked saved", async () => {
   const s = mem();
-  await openChat(s, A, 0);
-  assert.equal(await takeTranscript(s, A, 1), null); // still live
-  await send(s, "v", A, "my email is x@y.z", 2);
-  await endChat(s, A, 3);
-  assert.deepEqual(await send(s, "o", A, "bye", 4), { ok: false, why: "ended" });
-  assert.equal((await read(s, A, 4)).end, 3);
-  const t = await takeTranscript(s, A, 5);
-  assert.equal(t.path, "tod/c/a1b2c3d4.json");
+  await openChat(s, A, 1000);
+  assert.equal(await transcriptOf(s, A, 1001), null); // still live
+  await send(s, "v", A, "my email is x@y.z", 1002);
+  await endChat(s, A, 1003);
+  assert.deepEqual(await send(s, "o", A, "bye", 1004), { ok: false, why: "ended" });
+  assert.equal((await read(s, A, 1004)).end, 1003);
+  const t = await transcriptOf(s, A, 1005);
+  assert.equal(t.path, "tod/c/a1b2c3d4-1000.json");
   assert.equal(JSON.parse(t.body).lines[0].t, "my email is x@y.z");
-  assert.equal(await takeTranscript(s, A, 6), null);
-  // an empty chat isn't saved
-  await openChat(s, B, 10); await endChat(s, B, 11);
-  assert.equal(await takeTranscript(s, B, 12), null);
+  assert.ok(await transcriptOf(s, A, 1006)); // the write failed: still due
+  assert.deepEqual((await openState(s, 1006)).unsaved, [A]);
+  await markSaved(s, A, 1000);
+  assert.equal(await transcriptOf(s, A, 1007), null);
+  assert.deepEqual((await openState(s, 1007)).unsaved, []);
+  // an empty chat isn't saved, and isn't due
+  await openChat(s, B, 1010); await endChat(s, B, 1011);
+  assert.equal(await transcriptOf(s, B, 1012), null);
+  assert.deepEqual((await openState(s, 1012)).unsaved, []);
 });
 
 test("Omkar seen: no ping while his app is watching the chat", async () => {
@@ -147,5 +152,60 @@ test("typing fades after 6 s, ends when the message is sent, and Omkar's only sh
 test("the saved transcript keeps who, what and when only", async () => {
   const s = mem();
   await openChat(s, A, 0); await send(s, "v", A, "hi", 1, "abc123"); await endChat(s, A, 2);
-  assert.deepEqual(JSON.parse((await takeTranscript(s, A, 3)).body).lines, [{ w: "v", t: "hi", at: 1 }]);
+  assert.deepEqual(JSON.parse((await transcriptOf(s, A, 3)).body).lines, [{ w: "v", t: "hi", at: 1 }]);
+});
+
+// ---- the store is slow or failing ----
+const slow = s => ({ ...s, get: async k => { await new Promise(r => setTimeout(r, 5)); return s.get(k); }, set: async (k, v) => { await new Promise(r => setTimeout(r, 5)); return s.set(k, v); } });
+
+test("messages sent at the same moment all land", async () => {
+  const s = slow(mem());
+  await openChat(s, A, 0);
+  await Promise.all(["a", "b", "c", "d"].map((t, i) => send(s, "o", A, t, 10 + i, "cid00" + i)));
+  assert.deepEqual((await read(s, A, 20)).lines.map(l => l.t), ["a", "b", "c", "d"]);
+});
+
+test("a failed read never wipes earlier messages or looks like an empty chat", async () => {
+  const m = mem(); let down = false;
+  const s = { ...m, get: async k => (down && k.endsWith(":v") ? null : m.get(k)) };
+  await openChat(s, A, 0); await send(s, "v", A, "first", 1);
+  down = true;
+  await assert.rejects(send(s, "v", A, "second", 5000));
+  await assert.rejects(read(s, A, 5001));
+  await endChat(s, A, 5002); assert.equal(await transcriptOf(s, A, 5003), null);
+  down = false;
+  assert.deepEqual((await read(s, A, 5004)).lines.map(l => l.t), ["first"]);
+  assert.ok(await transcriptOf(s, A, 5005));
+});
+
+test("one timed-out read is asked again", async () => {
+  const m = mem(); let miss = 1;
+  await openChat(m, A, 0);
+  assert.ok(await read({ ...m, get: async k => (k.endsWith(A) && miss-- > 0 ? null : m.get(k)) }, A, 1));
+});
+
+test("a write that didn't land is reported, not called sent", async () => {
+  const m = mem(); let down = false;
+  const s = { ...m, set: async (k, v) => { if (!down) await m.set(k, v); } };
+  await openChat(s, A, 0); down = true;
+  await assert.rejects(send(s, "v", A, "hi", 1, "abc123"));
+  await assert.rejects(openChat(s, B, 2));
+  down = false;
+  assert.equal((await send(s, "v", A, "hi", 2, "abc123")).ok, true);
+  assert.equal((await read(s, A, 3)).lines.length, 1);
+});
+
+test("leaving a chat shows away at once, so the next message pings", async () => {
+  const s = mem();
+  await openChat(s, A, 0); await markSeen(s, A, 100_000);
+  assert.equal((await read(s, A, 100_001)).here, true);
+  await leave(s, A);
+  assert.equal((await read(s, A, 100_002)).here, false);
+  assert.equal(await ownerSeenRecently(s, A, 100_002), false);
+});
+
+test("saved chat names: one per chat, older single files still read", () => {
+  assert.deepEqual(parseTranscriptPath("tod/c/a1b2c3d4-1797950000000.json"), { rid: A, start: 1797950000000 });
+  assert.deepEqual(parseTranscriptPath("tod/c/a1b2c3d4.json"), { rid: A, start: 0 });
+  for (const bad of ["tod/c/xyz.json", "tod/c/a1b2c3d4-.json", "tod/g/a1b2c3d4.json"]) assert.equal(parseTranscriptPath(bad), null);
 });

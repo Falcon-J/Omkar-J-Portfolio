@@ -38,6 +38,8 @@ self.addEventListener('push', e => {
       data: { url: d.url || '/me#inbox' },
     }),
     logPing(d),
+    // an inbox that is already open refreshes itself
+    clients.matchAll({ type: 'window' }).then(all => all.forEach(c => c.postMessage({ type: 'ping' }))),
     // the page sets the exact count when it opens; here a dot is enough
     self.navigator.setAppBadge ? self.navigator.setAppBadge().catch(() => {}) : null,
   ]));

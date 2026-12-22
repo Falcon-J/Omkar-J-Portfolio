@@ -3,6 +3,8 @@
    Desktop: a small non-modal panel under the chip. Phone: a bottom sheet.
    Sync works like a tiny Telegram client: every message has a per-sender number and a client id (so a
    retry lands once), read state is one "read up to n" mark, and each poll returns the whole short chat.
+   Messages leave one at a time, in order. A failed or empty answer never clears a chat that is on
+   screen: polling carries on and the next good answer wins.
    API: /api/chat (see lib/chat.ts). Only the reader's random id (tod-rid) is sent. */
 (() => {
   const ls = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -150,7 +152,7 @@
   const say = m => { live.textContent = ''; setTimeout(() => { live.textContent = m; }, 60); };
 
   // ---- state ----
-  let chat = null, off = 0, pending = [], opened = false, pollT = 0, tickT = 0, watchEnd = 0, lastTyping = 0, failNote = '', lastLabelMin = -1, animNew = false, shutT = 0;
+  let chat = null, off = 0, pending = [], opened = false, pollT = 0, tickT = 0, watchEnd = 0, watchGap = 15_000, reqN = 0, doneN = 0, misses = 0, sending = false, lastTyping = 0, failNote = '', lastLabelMin = -1, animNew = false, shutT = 0;
   const seen = new Set(); // lines already drawn once; only new ones get the pop-in
   const now = () => Date.now() + off;
   const left = () => chat ? Math.max(0, chat.end - now()) : 0;
@@ -183,6 +185,9 @@
     const c = p.querySelector('.clk'); c.textContent = fmt(ms); c.hidden = ended; c.classList.toggle('low', low);
   }
 
+  const reacted = () => { const x = ls.get('tod-react'); return !!(x && x.sent); };
+  const markRead = () => { const n = omkarN(); if (opened && !document.hidden && n > (ls.get(readKey()) || 0)) ls.set(readKey(), n); };
+
   function lines() {
     const server = chat ? chat.lines : [];
     const known = new Set(server.filter(l => l.c).map(l => l.c));
@@ -201,10 +206,11 @@
       if (!seen.has(k)) { seen.add(k); if (animNew) fresh.add(k); }
       let w = '';
       if (l.w === 'o') w = `<span class="w"><span class="sr">Omkar, </span>${clock(l.at)}</span>`;
+      else if (l.st === 'x' || (l.st === 'f' && !isLive())) w = `<span class="w">not sent</span>`;
       else if (l.st === 'f') w = `<span class="w"><button class="rt" type="button" data-retry="${l.c}">retry</button></span>`;
       else if (l.st === 'p') w = `<span class="w">${CLOCK}<span class="sr">sending</span></span>`;
       else w = `<span class="w">${clock(l.at)}${l.n && l.n <= readO ? `<span class="rd">${TICK2}</span><span class="sr">read</span>` : `${TICK}<span class="sr">sent</span>`}</span>`;
-      h += `<p class="m ${l.w}${l.st === 'f' ? ' fail' : ''}${fresh.has(k) ? ' new' : ''}">${l.w === 'o' ? rich(l.t) : esc(l.t)}${w}</p>`;
+      h += `<p class="m ${l.w}${l.st === 'f' || l.st === 'x' ? ' fail' : ''}${fresh.has(k) ? ' new' : ''}">${l.w === 'o' ? rich(l.t) : esc(l.t)}${w}</p>`;
     }
     if (failNote) h += `<p class="sys">${esc(failNote)}</p>`;
     h += `<p class="typ" aria-hidden="true" ${chat && chat.typing && chat.typing.o && isLive() ? '' : 'hidden'}><span class="dots"><b></b><b></b><b></b></span><span class="sr">Omkar is typing</span></p>`;
@@ -245,35 +251,49 @@
     c.textContent = n >= 150 ? n + ' / ' + MAX : ''; c.className = n >= 195 ? 'over' : '';
   }
 
-  function paint(stick) { paintChip(); if (opened) { paintTail(); paintList(stick); } }
+  function paint(stick) { paintChip(); if (opened) { markRead(); paintTail(); paintList(stick); } }
 
   // ---- talking to the site ----
   const post = body => fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   async function poll() {
     clearTimeout(pollT); pollT = 0;
     let q = '/api/chat?rid=' + rid;
-    const n = omkarN();
-    if (opened && !document.hidden && n > (ls.get(readKey()) || 0)) { ls.set(readKey(), n); q += '&read=' + n; }
-    else if (opened && !document.hidden && chat && n && chat.read.v < n) q += '&read=' + n; // let Omkar's side catch up
+    markRead();
+    const n = chat ? ls.get(readKey()) || 0 : 0;
+    if (n && chat.read.v < n) q += '&read=' + n; // also after the panel closed, so Omkar's ticks catch up
+    const my = ++reqN;
     try {
-      const r = await fetch(q, { cache: 'no-store' }), j = await r.json();
+      const r = await fetch(q, { cache: 'no-store' });
+      if (!r.ok) throw 0;
+      const j = await r.json();
+      if (my < doneN) return; // a newer answer is already on screen
+      doneN = my;
       if (typeof j.now === 'number') off = j.now - Date.now();
+      const next = j.chat && j.chat.rid === rid ? j.chat : null;
+      if (!next && isLive() && ++misses < 4) throw 0; // the store can miss a read; believe it only when it keeps saying so
+      misses = 0;
       const was = chat, prevN = omkarN();
-      chat = j.chat && j.chat.rid === rid ? j.chat : null;
+      chat = next;
       if (chat && (!was || was.start !== chat.start)) { // a chat just appeared
-        pending = []; failNote = '';
+        pending = []; failNote = ''; seen.clear(); animNew = false;
+        if (!tickT) tick();
         if (isLive()) { say('Omkar sent you a gift and opened a 10-minute chat with you. Use the chat button at the top of the page.'); if (window.__todGiftCheck) window.__todGiftCheck(); }
       } else if (chat && omkarN() > prevN && !opened) say('New message from Omkar in the chat.');
+      if (was && was.live && !(chat && chat.live)) watch(10, 20_000); // it just ended; Omkar may open another
+      const known = new Set(chat ? chat.lines.map(l => l.c) : []);
+      for (const x of pending) if (x.st === 's' && !known.has(x.c) && ++x.miss > 2) { x.st = 'p'; x.miss = 0; } // said sent but never arrived: send it again
       paint(!!(was && was.live && chat && !chat.live));
+      flush();
     } catch (e) {}
     schedule();
   }
+  const watch = (min, gap) => { watchEnd = Math.max(watchEnd, Date.now() + min * 60_000); watchGap = gap; };
   function schedule() {
     clearTimeout(pollT);
     if (document.hidden) return; // the tab coming back polls right away
     let ms = 0;
     if (isLive()) ms = opened ? 2500 : 10_000;
-    else if (!chat && Date.now() < watchEnd) ms = 15_000; // just reacted: watch for Omkar's gift + chat
+    else if (Date.now() < watchEnd) ms = watchGap; // watching for Omkar's gift + chat, a second one included
     if (ms) pollT = setTimeout(poll, ms);
   }
   function tick() {
@@ -295,20 +315,31 @@
     if (mine() >= 20) { failNote = 'Message limit reached.'; paintList(true); return; }
     const x = { c: cid(), t, at: now(), st: 'p' };
     const sd = p.querySelector('.sd'); if (sd && !REDUCED) { sd.classList.remove('go'); void sd.offsetWidth; sd.classList.add('go'); }
-    pending.push(x); ta.value = ''; ls.set('chat-draft', ''); count(); grow(); failNote = '';
+    pending.push(x); ta.value = ''; ls.set('chat-draft', ''); count(); grow(); failNote = ''; lastTyping = 0;
     paintList(true);
-    await deliver(x);
+    flush();
+  }
+  // One message at a time, oldest first, so fast typing can't swap or lose any.
+  async function flush() {
+    if (sending) return;
+    sending = true;
+    for (let x; (x = pending.find(y => y.st === 'p'));) { await deliver(x); paintList(true); }
+    sending = false;
   }
   async function deliver(x) {
-    try {
-      const r = await post({ rid, t: x.t, c: x.c }), j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) { x.st = 's'; x.n = j.msg.n; x.at = j.msg.at; poll(); return; }
-      if (j.why === 'slow') { setTimeout(() => deliver(x), 2100); return; } // the 2 s gap: send it a moment later
-      x.st = 'f';
-      failNote = j.why === 'full' ? 'Message limit reached.' : '';
-    } catch (e) { x.st = 'f'; }
-    paintList(true);
+    for (let tries = 0; tries < 4; tries++) {
+      try {
+        const r = await post({ rid, t: x.t, c: x.c }), j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) { x.st = 's'; x.n = j.msg.n; x.at = j.msg.at; x.miss = 0; poll(); return; }
+        if (j.why === 'slow') { tries--; await wait(2100); if (!isLive()) break; continue; } // the 2 s gap: send it a moment later
+        if (j.why === 'full') { failNote = 'Message limit reached.'; x.st = 'x'; return; }
+        if (j.why === 'ended' || j.why === 'none' || j.why === 'bad') { x.st = 'x'; poll(); return; }
+      } catch (e) {}
+      if (tries < 3) await wait(1000 * 2 ** tries); // the site or the connection hiccuped; the client id makes a repeat safe
+    }
+    x.st = 'f';
   }
+  const wait = ms => new Promise(ok => setTimeout(ok, ms));
 
   // ---- open / close ----
   const place = () => {
@@ -328,7 +359,7 @@
     opened = true; p.hidden = false; chip.setAttribute('aria-expanded', 'true');
     animNew = false; // lines already there arrive with the panel, not one by one
     p.classList.remove('opening'); void p.offsetWidth; p.classList.add('opening');
-    paintTail(); paintList(true); paintChip(); place(); kb();
+    markRead(); paintTail(); paintList(true); paintChip(); place(); kb();
     const ta = p.querySelector('textarea');
     (ta && !coarse ? ta : p.querySelector('.x')).focus({ preventScroll: true });
     poll();
@@ -350,11 +381,11 @@
   p.addEventListener('click', e => {
     const b = e.target.closest('[data-retry]'); if (!b) return;
     const x = pending.find(y => y.c === b.dataset.retry); if (!x || !isLive()) return;
-    x.st = 'p'; failNote = ''; paintList(true); deliver(x);
+    x.st = 'p'; failNote = ''; paintList(true); flush();
   });
   addEventListener('resize', () => { if (opened) place(); });
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (opened) kb(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && (chat || Date.now() < watchEnd)) poll(); else clearTimeout(pollT); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && (chat || reacted() || Date.now() < watchEnd)) poll(); else clearTimeout(pollT); });
 
   // ---- the thought of the day sheet: one line under the gift ----
   const tgift = document.getElementById('tgift');
@@ -368,8 +399,9 @@
 
   // ---- when to look ----
   // right after a reaction: watch for 30 minutes (Omkar gets a ping and may answer with a gift + chat)
-  window.__chatWatch = () => { watchEnd = Date.now() + 30 * 60_000; tick(); poll(); };
+  window.__chatWatch = () => { watch(30, 15_000); tick(); poll(); };
+  // a reader who reacted before: one look on each visit; within a week of it, keep an eye out for half an hour
   const rx = ls.get('tod-react');
-  if (rx && rx.sent) { tick(); poll(); } // a reader who reacted before: one look on each visit
+  if (reacted()) { if (Date.now() - Date.parse(rx.date) < 7 * 864e5) watch(30, 30_000); tick(); poll(); }
   if (!tickT) tick();
 })();

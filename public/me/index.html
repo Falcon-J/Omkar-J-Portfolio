@@ -339,7 +339,13 @@ $('list').addEventListener('click', async e => {
   if (t.dataset.k) { const x = it(t.dataset.k); if (!x) return; open = open === x.k ? null : x.k; markRead(x); draw(`[data-k="${CSS.escape(x.k)}"].it`); }
 });
 
+let giving = false; // a double tap sends one gift
 async function sendGift(x, n, extra) {
+  if (giving) return;
+  giving = true;
+  try { await giveGift(x, n, extra); } finally { giving = false; }
+}
+async function giveGift(x, n, extra) {
   const g = G[n], err = t => { const e = $('fErr'); if (e) e.textContent = t; else msg(t); };
   msg('Sending…');
   try {
@@ -470,6 +476,7 @@ $('notNow').addEventListener('click', () => { ls.set('me_install_later', Date.no
 // refresh when the app comes back to the front, or a ping is tapped while it's open
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') load(); });
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', e => {
+  if (e.data && e.data.type === 'ping') { if (!cmp) load(); return; } // one just arrived; don't redraw under a half-written gift
   if (!e.data || e.data.type !== 'ping-opened') return;
   const h = String(e.data.hash || '');
   if (/^#(r-[\w-]+|new)$/.test(h)) { location.hash = h; } else load();

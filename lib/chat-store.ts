@@ -1,6 +1,6 @@
 import { getCache } from "@vercel/functions";
 import { put } from "@vercel/blob";
-import { takeTranscript, type Store } from "@/lib/chat";
+import { markSaved, transcriptOf, type Store } from "@/lib/chat";
 
 // The live chat's store: Vercel Runtime Cache on Vercel. Off Vercel (local dev) one in-memory map shared
 // by every route through globalThis, since dev bundles each route separately and @vercel/functions'
@@ -16,11 +16,13 @@ export const chatStore = (): Store => (process.env.VERCEL ? getCache({ namespace
 
 const ACCESS = process.env.CLOUDJUMP_BLOB_ACCESS === "private" ? "private" : "public"; // the site's one Blob store
 
-/** Writes the transcript of a chat that just ended, once. One Blob write per chat. */
+/** Writes the transcript of a chat that ended, if it has none yet. Marked saved only after the write worked, so a failed one is tried again. */
 export async function saveIfEnded(s: Store, rid: string, now: number): Promise<void> {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return;
   try {
-    const t = await takeTranscript(s, rid, now);
-    if (t) await put(t.path, t.body, { access: ACCESS, contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
+    const t = await transcriptOf(s, rid, now);
+    if (!t) return;
+    await put(t.path, t.body, { access: ACCESS, contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
+    await markSaved(s, rid, t.start);
   } catch {}
 }

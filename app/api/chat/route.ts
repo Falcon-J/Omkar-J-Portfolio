@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { pingOwner } from "@/lib/push";
 import { isRid, markRead, ownerSeenRecently, pingFor, read, send, setTyping } from "@/lib/chat";
 import { chatStore, saveIfEnded } from "@/lib/chat-store";
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
     const r = await send(s, "v", rid, body.t, now, body.c);
     if (!r.ok) return Response.json(r, { status: r.why === "slow" || r.why === "full" ? 429 : r.why === "bad" ? 400 : 409, headers: NO_STORE });
     if (now - windowStart > 3_600_000) { windowStart = now; pings = 0; }
-    if (pings < PINGS_PER_HOUR && !(await ownerSeenRecently(s, rid, now))) { pings++; await pingOwner(pingFor(rid, r.msg.t)); }
+    if (pings < PINGS_PER_HOUR && !(await ownerSeenRecently(s, rid, now))) { pings++; const p = pingFor(rid, r.msg.t); after(() => pingOwner(p)); } // the reader doesn't wait for the push service
     return Response.json(r, { headers: NO_STORE });
   } catch {
     return Response.json({ ok: false, why: "down" }, { status: 502, headers: NO_STORE });
