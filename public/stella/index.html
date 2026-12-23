@@ -236,6 +236,7 @@ h1 .dot{color:var(--accent)}
 .lede em{font-style:normal;color:var(--accent)}
 .aside{color:var(--mute);margin-bottom:24px}
 .cta{display:flex;flex-wrap:wrap;gap:10px}
+.dare{margin-top:10px}
 .deskwrap{position:relative;justify-self:center;width:calc(128px*var(--s));height:calc(76px*var(--s))}
 .deskwrap>canvas{position:absolute;inset:0;width:100%;height:100%}
 .jar{all:unset;position:absolute;left:calc(104px*var(--s));top:calc(22px*var(--s));width:calc(16px*var(--s));height:calc(22px*var(--s));cursor:grab;touch-action:none;border-radius:4px}
@@ -480,6 +481,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
 .made{margin-top:0;text-align:center}
 .made a{color:inherit;text-decoration:underline;text-underline-offset:3px;margin-left:6px;display:inline-block;padding:12px 4px;margin-block:-12px}
 .gme{margin:12px 0 0;font-size:13px}.gme a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:6px 0}
+#p-atlas{scroll-margin-top:120px}
 #desk,#stale,#charge,#call,#b-cube,#b-mem,#house{scroll-margin-top:96px}
 
 /* ---------- effects adapted from React Bits (reactbits.dev, MIT + Commons Clause) ---------- */
@@ -1080,6 +1082,7 @@ try{if(sessionStorage.getItem('ld')){document.getElementById('loader').remove();
           <a class="btn" href="https://drive.google.com/file/d/1bSWwfai-umu7RCO4fpXjE_EykY1VE2AR/view?usp=drive_link" target="_blank" rel="noopener" data-alt="open pdf ↗">resume <span aria-hidden="true">↗</span></a>
           <button class="btn" type="button" data-copy="omkarjawalikar04@gmail.com">copy email</button>
         </div>
+        <p class="dare rv" style="--i:5"><a class="btn sm" id="dare" href="#p-atlas">try to break my payments <span aria-hidden="true">↓</span></a></p>
       </div>
       <div class="deskwrap rv" style="--i:3" id="desk">
         <canvas id="deskcv" width="128" height="76" aria-hidden="true"></canvas>
@@ -1597,6 +1600,7 @@ function ring(href){   // the chosen game glows for a moment once the page lands
   const box = t.matches('h3') ? t.parentElement : t;
   setTimeout(() => { box.classList.add('ring'); setTimeout(() => box.classList.remove('ring'), 1800); }, REDUCED ? 0 : 500);
 }
+$('#dare').addEventListener('click', () => ring('#p-atlas'));
 const menuUI = (() => {
   const btn = $('#mbtn'), gb = $('#gbtn'), menu = $('#smenu'), pop = $('#gpop'), outside = ['header.top', 'main', 'footer'].map(q => $(q));
   const desk = matchMedia('(min-width: 861px)');
