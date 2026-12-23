@@ -200,13 +200,16 @@ html[data-theme=dark] #seasons{color-scheme:dark}
   }
   // send a schedule; the page's own copy changes only once the site has it
   async function send(next){
+    if (!live){ toast('Couldn\'t read your saved dates. Close this and open it again.'); return false; }   // never save over a schedule we haven't seen
     const v = { on, list, builtIn, ...next };
     try {
       const r = await fetch('/api/season-admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ on: v.on, seasons: v.builtIn ? null : v.list }) });
       if (r.status === 401){ location.reload(); return false; }
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.saved) throw new Error(j.error);
-      ({ on, list, builtIn } = v); live = true; return true;
+      ({ on, list, builtIn } = v);
+      try { localStorage.setItem(LAST, JSON.stringify({ at: j.at, on, seasons: builtIn ? null : list })); } catch (e) {}
+      return true;
     } catch (e) { toast(e.message === 'too many saves' ? 'Too many saves this hour. Try again later.' : 'Couldn\'t save. Nothing changed on the site.'); return false; }
   }
   const change = async next => { if (busy) return false; busy = true; const ok = await send(next); busy = false; return ok; };
@@ -280,10 +283,17 @@ html[data-theme=dark] #seasons{color-scheme:dark}
   new ResizeObserver(() => { const w = wide(); if (!dlg.open || !list || w === was) return; was = w; if (!dirty()){ const i = cur, editing = app.classList.contains('editing'); drawList(); if (w && !draft) reset(); else if (editing && draft) open(i, false); } }).observe(dlg);
 
   const script = (ready, src) => new Promise(ok => { if (ready()) return ok(); const el = document.createElement('script'); el.src = src; el.onload = el.onerror = ok; document.head.append(el); });
+  // The store can hand back the old copy for up to a minute after a save, and saving on top of that would
+  // undo the save. So this device keeps its last save and trusts it over an older copy for five minutes.
+  const LAST = 'seasons-saved';
+  function newest(j){
+    try { const mine = JSON.parse(localStorage.getItem(LAST)); if (mine && mine.at > (j.at || 0) && Date.now() - mine.at < 3e5) return { ...j, ...mine }; } catch (e) {}
+    return j;
+  }
   async function load(){
     try {
       const r = await fetch('/api/season-admin', { cache: 'no-store' }); if (r.status === 401){ location.reload(); return; }
-      const j = await r.json(); live = !!j.live; on = j.on !== false; builtIn = !Array.isArray(j.seasons); list = builtIn ? copy(D().DEFAULTS) : j.seasons;
+      const j = newest(await r.json()); live = !!j.live; on = j.on !== false; builtIn = !Array.isArray(j.seasons); list = builtIn ? copy(D().DEFAULTS) : j.seasons;
     } catch (e) { live = false; on = true; builtIn = true; list = copy(D().DEFAULTS); }
   }
   sbtn.addEventListener('click', async () => {
