@@ -132,29 +132,25 @@ html .foot{max-width:none;background:var(--ground);color:var(--groundink);paddin
 html .ccard{border:1px solid var(--line);box-shadow:none}
 html .play,html .job.latest,html .xp .job.latest:hover{border-color:var(--line)}
 html .more{background:var(--bg2);border-style:solid}
-.cmrow{display:flex;align-items:center;gap:8px}.cmrow .cmail{min-width:0}
-@media(max-width:600px){.cmrow .cmail{font-size:min(17px,3.9vw)}}
-@media(min-width:341px) and (max-width:600px){.cmrow .cmail{overflow-wrap:normal}}
-.cico{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r);color:var(--mute);cursor:pointer;transition:color var(--fast),border-color var(--fast)}
-.cico:hover{color:var(--accent);border-color:var(--mute)}
-.cico:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:600px){.cmail{font-size:min(17px,3.9vw)}}
+@media(max-width:359px){html .cact{grid-template-columns:1fr}}
+@media(min-width:341px) and (max-width:600px){.cmail{overflow-wrap:normal}}
 /* scrollbars hidden; pages still scroll with wheel, touch and keys */
 html,*{scrollbar-width:none}
 html::-webkit-scrollbar,*::-webkit-scrollbar{display:none}
 /* buttons always carry a fill; hover changes it, nothing moves */
-html .btn,html .gbtn,html .tbtn,html .cico{background:color-mix(in srgb,var(--fg) 7%,var(--bg2));position:relative}
-html .btn:hover,html .gbtn:hover,html .tbtn:hover,html .cico:hover{background:color-mix(in srgb,var(--accent) 20%,var(--bg2));border-color:var(--accent)}
+html .btn,html .gbtn,html .tbtn{background:color-mix(in srgb,var(--fg) 7%,var(--bg2));position:relative}
+html .btn:hover,html .gbtn:hover,html .tbtn:hover{background:color-mix(in srgb,var(--accent) 20%,var(--bg2));border-color:var(--accent)}
 html .btn.pri,html .btn.pri[data-alt]{background:var(--accent);border-color:var(--accent)}
 html .btn.pri:hover,html .btn.pri[data-alt]:hover{background:color-mix(in srgb,var(--accent) 78%,var(--fg));border-color:color-mix(in srgb,var(--accent) 78%,var(--fg))}
 /* pixel corners on hover and keyboard focus, like a game selection box */
-.btn::after,.gbtn::after,.tbtn::after,.cico::after{--cc:var(--accent);content:"";position:absolute;inset:3px;z-index:3;pointer-events:none;opacity:0;transition:opacity .12s;
+.btn::after,.gbtn::after,.tbtn::after{--cc:var(--accent);content:"";position:absolute;inset:3px;z-index:3;pointer-events:none;opacity:0;transition:opacity .12s;
   background:linear-gradient(var(--cc),var(--cc)) 0 0/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 0/2px 6px no-repeat,
   linear-gradient(var(--cc),var(--cc)) 100% 0/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 0/2px 6px no-repeat,
   linear-gradient(var(--cc),var(--cc)) 0 100%/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 0 100%/2px 6px no-repeat,
   linear-gradient(var(--cc),var(--cc)) 100% 100%/6px 2px no-repeat,linear-gradient(var(--cc),var(--cc)) 100% 100%/2px 6px no-repeat}
 .btn.pri::after{--cc:var(--accent-ink)}
-.btn:hover::after,.btn:focus-visible::after,.gbtn:hover::after,.gbtn:focus-visible::after,.tbtn:hover::after,.tbtn:focus-visible::after,.cico:hover::after,.cico:focus-visible::after{opacity:1}
-.cico.done{color:var(--ok);border-color:var(--ok)}
+.btn:hover::after,.btn:focus-visible::after,.gbtn:hover::after,.gbtn:focus-visible::after,.tbtn:hover::after,.tbtn:focus-visible::after{opacity:1}
 #pxwipe{position:fixed;inset:0;z-index:100;width:100vw;height:100vh;pointer-events:none;image-rendering:pixelated}
 .tbtn svg.spin{animation:tspin .45s var(--out)}
 @keyframes tspin{from{transform:rotate(-120deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
@@ -464,7 +460,7 @@ footer{max-width:var(--wrap);margin:0 auto;padding:24px;font-size:13px;color:var
   .play h3{justify-content:center}
   .face,.mem{justify-self:center}
   .cact{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .cact>:first-child{grid-column:1/-1}
+  .cact>:nth-child(-n+2){grid-column:1/-1}
   .lane::before{left:16px;right:16px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -672,8 +668,8 @@ h1 .dot{display:inline-block;width:.16em;height:.16em;margin-left:.06em;backgrou
 .sm-l.l2{background:var(--bg2)}
 .ccard,.win7{box-shadow:0 10px 30px -12px color-mix(in srgb,var(--shade) 45%,transparent)}
 /* controls: outlines at 3:1, every state is a step on the scale */
-html .btn,html .gbtn,html .tbtn,html .cico{border-color:var(--line-ctl)}
-html .btn:hover,html .gbtn:hover,html .tbtn:hover,html .cico:hover{background:color-mix(in srgb,var(--accent) 14%,var(--bg2));border-color:var(--accent)}
+html .btn,html .gbtn,html .tbtn{border-color:var(--line-ctl)}
+html .btn:hover,html .gbtn:hover,html .tbtn:hover{background:color-mix(in srgb,var(--accent) 14%,var(--bg2));border-color:var(--accent)}
 html .btn.pri,html .btn.pri[data-alt]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 html .btn.pri:hover,html .btn.pri[data-alt]:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
 html .btn.pri:active{background:var(--accent-press);border-color:var(--accent-press)}
@@ -979,13 +975,6 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
 .cchamp[hidden]{display:none}
 .cchamp .tro{width:26px;height:26px;flex:none}
 @media (prefers-reduced-motion:reduce){.dlog.win,.dlog.win::before,.face button.fl,.face.solved button,.face.solved,.mem button.up,.mem button.dn,.mem button.no,.mem button.got,.mem button.got::before,.gprog i.new,.gbtn.bump,.gantry .col.on i,.gantry.jump,.play .f1ms.fast b,.gbtn.champ.shine,.gbtn.champ .tro{animation:none}.win7.on .w7bar{transition:none}}
-/* write email: a small pixel envelope, no box; pixel corners only for keyboard focus */
-html .cico,html .cico:hover{background:none;border:0;box-shadow:none}
-.cico{width:40px;height:44px;color:var(--accent)}
-.cico svg{display:block;image-rendering:pixelated}
-.cico:hover{color:var(--accent-hover)}
-html .cico:hover::after{opacity:0}html .cico:focus-visible::after{opacity:1}
-.cico.done{color:var(--ok)}
 </style>
 
 <style>
@@ -1211,10 +1200,11 @@ try{if(sessionStorage.getItem('ld')){document.getElementById('loader').remove();
     <h2 class="rv" style="--i:1">Pull up a chair</h2>
     <p class="sub rv" style="--i:2">Have an idea, a hard problem or a role? I reply within a day.</p>
     <div class="ccard rv" style="--i:3">
-      <div class="cmrow"><p class="cmail">omkarjawalikar04@gmail.com</p><a class="cico" href="mailto:omkarjawalikar04@gmail.com?subject=Hello%20from%20your%20portfolio&body=Hi%20Omkar%2C%0D%0A%0D%0AI%27m%20%5Byour%20name%5D%2C%20%5Byour%20role%5D%20at%20%5Bcompany%5D.%0D%0A%0D%0AI%20saw%20your%20portfolio%20and%20would%20like%20to%20talk%20about%20%5Ba%20role%20/%20a%20project%20/%20an%20idea%5D.%0D%0A%0D%0AA%20bit%20more%20context%3A%0D%0A-%20%0D%0A-%20%0D%0A%0D%0AAre%20you%20free%20for%20a%20quick%20call%20this%20week%3F%0D%0A%0D%0AThanks%2C%0D%0A%5Byour%20name%5D%0D%0A" aria-label="Write me an email (opens your mail app with a short template)" title="Write me an email"><svg viewBox="0 0 8 8" width="16" height="16" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M0 1h8v6H0zM1 2v4h6V2z"/><path d="M1 2h1v1H1zM2 3h1v1H2zM3 4h2v1H3zM5 3h1v1H5zM6 2h1v1H6z"/></svg></a></div>
+      <p class="cmail">omkarjawalikar04@gmail.com</p>
       <p class="cnote">The quickest way to reach me.</p><p class="cchamp" id="cchamp" hidden><canvas class="tro" width="13" height="13" aria-hidden="true"></canvas><span>You played all nine. When you write, tell me which one you would break first.</span></p>
       <div class="cact">
-        <a class="btn pri" href="https://x.com/_OmkaRJ" target="_blank" rel="noopener">twitter <span aria-hidden="true">↗</span></a>
+        <a class="btn pri" href="mailto:omkarjawalikar04@gmail.com?subject=Hello%20from%20your%20portfolio&body=Hi%20Omkar%2C%0D%0A%0D%0AI%27m%20%5Byour%20name%5D%2C%20%5Byour%20role%5D%20at%20%5Bcompany%5D.%0D%0A%0D%0AI%20saw%20your%20portfolio%20and%20would%20like%20to%20talk%20about%20%5Ba%20role%20/%20a%20project%20/%20an%20idea%5D.%0D%0A%0D%0AA%20bit%20more%20context%3A%0D%0A-%20%0D%0A-%20%0D%0A%0D%0AAre%20you%20free%20for%20a%20quick%20call%20this%20week%3F%0D%0A%0D%0AThanks%2C%0D%0A%5Byour%20name%5D%0D%0A" aria-label="Write me an email (opens your mail app with a short template)">write me an email</a>
+        <a class="btn" href="https://x.com/_OmkaRJ" target="_blank" rel="noopener" data-alt="say hi ↗">twitter <span aria-hidden="true">↗</span></a>
         <a class="btn" href="https://www.linkedin.com/in/omkar-jawalikar" target="_blank" rel="noopener" data-alt="connect ↗">linkedin <span aria-hidden="true">↗</span></a>
         <a class="btn" href="https://github.com/Falcon-J" target="_blank" rel="noopener" data-alt="see code ↗">github <span aria-hidden="true">↗</span></a>
       </div>
@@ -3543,7 +3533,7 @@ function applyLogos(){
   $$('a[href*="linkedin.com"]').forEach(a => add(a, 'linkedin'));
   $$('a[href*="github.com"]').forEach(a => add(a, 'github', 14));
   $$('a[href*="drive.google.com"]').forEach(a => add(a, 'doc'));
-  $$('button[data-copy]').forEach(b => { if (!b.classList.contains('cico')) add(b, 'mail'); });
+  $$('button[data-copy], .cact a[href^="mailto:"]').forEach(b => add(b, 'mail'));
   $$('a.go').forEach(a => { if (/live demo/.test(a.textContent)) add(a, 'demo'); });
   const ISS = { 'Google Cloud': 'gcloud', 'Oracle': 'oracle', 'NVIDIA': 'nvidia', 'IBM': 'ibm' };
   $$('.cert').forEach(c => { const t = c.querySelector('.iss')?.textContent || ''; const k = Object.keys(ISS).find(n => t.includes(n)); if (k) c.prepend(logo(ISS[k], 16)); else { const sv = c.querySelector(':scope>svg'); if (sv) sv.style.display = ''; } });   // no brand mark: keep the award icon
