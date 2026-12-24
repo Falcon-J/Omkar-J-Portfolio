@@ -905,6 +905,16 @@ dialog.dd.ctr.shut::backdrop{opacity:0}
 .dd.ctr .stack>div{display:flex;gap:10px;align-items:baseline}
 @media (max-width:600px){dialog.dd{width:100vw;border:0}.dd .hd{padding:20px 20px 16px}.dd .bd{padding:24px 20px 40px}.dd .hd{padding-right:76px}.dd .x{position:fixed;top:16px;right:16px;z-index:2}}
 
+/* project cards: a link you can always see, in place of a word that shows on hover */
+.golinks{flex-wrap:wrap;gap:4px 18px}
+.go.how{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;font:500 14px/1.4 var(--mono);color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.go.how:hover{text-decoration-color:var(--accent)}
+.go.how:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+html .proj>.dinfo::after{display:none}
+@media(max-width:860px){html .proj>.dinfo{display:none}}
+@media(min-width:861px){html .xp .job>.dinfo::after{opacity:1!important}}
+@media(max-width:700px){.golinks{gap:4px 14px}}
+
 /* Suno, the third project: one wide card on desktop, text left, demo right (below the details hint) */
 @media (min-width:861px){
   .proj.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto auto auto auto 1fr;column-gap:32px;row-gap:10px}
@@ -3602,7 +3612,12 @@ function shut(){
 dlg.addEventListener('cancel',e=>{if(ctr&&!still.matches){e.preventDefault();shut();}});
 document.querySelectorAll('[data-d]').forEach(c=>{const d=D[c.dataset.d];if(!d)return;
   const b=document.createElement('button');b.type='button';b.className='dinfo';b.setAttribute('aria-haspopup','dialog');
-  b.setAttribute('aria-label','Details for '+d.title);b.innerHTML=INFO;b.addEventListener('click',()=>{open(d,b);try{window.__track('open',c.dataset.d);}catch(e){}});c.appendChild(b);});
+  b.setAttribute('aria-label','Details for '+d.title);b.innerHTML=INFO;c.appendChild(b);
+  /* project cards say it in words, next to their links; the card itself stays clickable with a mouse */
+  const row=c.querySelector('.golinks');let how=null;
+  if(row){how=document.createElement('button');how.type='button';how.className='go how';how.setAttribute('aria-haspopup','dialog');how.setAttribute('aria-label',d.title+', how it works');how.textContent='how it works';row.prepend(how);b.tabIndex=-1;b.setAttribute('aria-hidden','true');}
+  const show=()=>{open(d,how||b);try{window.__track('open',c.dataset.d);}catch(e){}};
+  b.addEventListener('click',show);how&&how.addEventListener('click',show);});
 document.getElementById('dd-x').addEventListener('click',shut);
 dlg.addEventListener('click',e=>{if(e.target===dlg)shut();});
 dlg.addEventListener('close',()=>{closing=false;pnl.getAnimations({subtree:true}).forEach(a=>a.cancel());
