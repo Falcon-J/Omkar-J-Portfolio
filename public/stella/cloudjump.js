@@ -137,18 +137,18 @@ const HTML = `
 <div class="cjti ui" id="cjready">
   <h2 id="cjh">Cloud jump</h2>
   <p>Steer Stella up the clouds and grab the treats. Grey clouds puff away after one bounce.</p>
-  <button class="tap" type="button" id="cjgo">${COARSE ? 'Tap to start' : 'Press Space to start'}</button>
+  <button class="tap" type="button" id="cjgo">${COARSE ? 'tap to start' : 'press Space to start'}</button>
   <p class="sub"><span>${COARSE ? 'steer with the buttons at the bottom' : '← → (or A D) to steer, P to pause'}</span><span id="cjbest"></span></p>
   <button class="btn lk" type="button" id="cjlb1" aria-expanded="false">see the top 10</button>
 </div>
-<div class="cjtop ui" id="cjtop" hidden role="group" aria-label="Top 10"><div id="cjlbw1"></div><div class="row"><button class="btn" type="button" id="cjtopx">Close</button></div></div>
-<div class="cjpz ui" id="cjpaused" hidden><h3>Paused</h3><div class="row"><button class="btn pri" type="button" id="cjres">Resume</button><button class="btn" type="button" id="cjquit">Leave</button></div></div>
+<div class="cjtop ui" id="cjtop" hidden role="group" aria-label="Top 10"><div id="cjlbw1"></div><div class="row"><button class="btn" type="button" id="cjtopx">close</button></div></div>
+<div class="cjpz ui" id="cjpaused" hidden><h3>Paused</h3><div class="row"><button class="btn pri" type="button" id="cjres">resume</button><button class="btn" type="button" id="cjquit">leave</button></div></div>
 <div class="cjsheet ui" id="cjover" hidden role="group" aria-labelledby="cjoh">
   <h3 id="cjoh">Stella floated home</h3>
   <p class="big"><span id="cjfs">0</span><span class="new" id="cjnew" hidden>new best</span></p>
   <ul class="brk" id="cjbreak"></ul>
-  <form id="cjform" hidden novalidate><label for="cjin">Top 10! Your name:</label><input id="cjin" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="cjerr"><button class="btn pri" type="submit">Save</button><p class="err" id="cjerr" aria-live="polite"></p></form>
-  <div class="row"><button class="btn" type="button" id="cjagain">Jump again</button><button class="btn" type="button" id="cjback">Back to the site</button></div>
+  <form id="cjform" hidden novalidate><label for="cjin">Top 10! Your name:</label><input id="cjin" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="cjerr"><button class="btn pri" type="submit">save</button><p class="err" id="cjerr" aria-live="polite"></p></form>
+  <div class="row"><button class="btn" type="button" id="cjagain">jump again</button><button class="btn" type="button" id="cjback">back to the site</button></div>
   <div id="cjlbw2"></div>
 </div>
 <p class="sr" id="cjlive" role="status" aria-live="polite"></p>

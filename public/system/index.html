@@ -628,7 +628,7 @@ function spark(){const sv=$('#sv'),W=sv.clientWidth,H=sv.clientHeight,mx=Math.ma
  sv.innerHTML=`<polygon class="ar" points="0,${H} ${p} ${W},${H}"/><polyline class="ln" id="ln" points="${p}"/><line class="hv" id="hv" y1="0" y2="${H}"/><rect class="dt" id="dt" width="8" height="8"/>`;
  const ln=$('#ln'),L=ln.getTotalLength();if(!RM){ln.style.strokeDasharray=L;ln.style.strokeDashoffset=L;ln.getBoundingClientRect();ln.style.transition='stroke-dashoffset 1.6s cubic-bezier(.22,1,.36,1)';ln.style.strokeDashoffset=0;}
  const show=i=>{sel=i;const x=X(i),y=Y(D.days[i]);$('#hv').setAttribute('x1',x);$('#hv').setAttribute('x2',x);$('#dt').setAttribute('x',x-4);$('#dt').setAttribute('y',y-4);
-  const t=$('#tip');t.style.left=Math.min(Math.max(x,50),W-50)+'px';t.textContent=`${fmt(D.days[i])} visitors · ${i===n-1?'today':(n-1-i)+'d ago'}`;};
+  const t=$('#tip');t.textContent=`${fmt(D.days[i])} visitors · ${i===n-1?'today':(n-1-i)+'d ago'}`;const h=t.offsetWidth/2;t.style.left=Math.min(Math.max(x,h),W-h)+'px';};
  const sc=$('#sparkcat');sprite(sc,'sit');sc.style.left=X(n-1)-14+'px';sc.style.top=Y(D.days[n-1])+3+'px';
  show(sel);sv.onpointermove=e=>{const r=sv.getBoundingClientRect();show(Math.round((e.clientX-r.left)/r.width*(n-1)));$('#tip').classList.add('on')};
  sv.onpointerleave=()=>$('#tip').classList.remove('on');
