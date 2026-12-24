@@ -1,0 +1,35 @@
+/* Shared design tokens for every page. One file, so a change is made once.
+   Primary system: Atlassian (8px base, 12 columns). Usability and accessibility: Apple's Human Interface Guidelines.
+   Every padding, margin and gap uses a --space step; every text size uses a --text or --type step. */
+@font-face{font-family:'Geist';font-weight:100 900;font-display:swap;src:url(/fonts/geist-latin.woff2) format('woff2')}
+:root{
+  /* brand scales: one hue (amber), tuned by eye so it warms as it lightens; neutrals carry a little of it */
+  --amber-50:#fff7e6;--amber-100:#ffecc2;--amber-200:#ffdb94;--amber-300:#ffc978;--amber-400:#f4b45e;--amber-500:#e39a3a;--amber-600:#c97a1f;--amber-700:#a04d08;--amber-800:#82400a;--amber-900:#5f2f08;
+  --ink-0:#fffaf0;--ink-50:#f6f1e7;--ink-100:#ece7da;--ink-200:#ddd4c2;--ink-300:#c4bba6;--ink-400:#99937f;--ink-500:#857e6b;--ink-600:#6b6555;--ink-700:#4a4638;--ink-800:#2c2b26;--ink-850:#1f1e1b;--ink-900:#151513;--ink-950:#0d0d0c;
+  /* roles (dark). amber is reserved for things you can click */
+  --bg:var(--ink-950);--bg2:var(--ink-900);--surface-2:var(--ink-850);--fg:var(--ink-100);--mute:var(--ink-400);--line:var(--ink-800);--line-ctl:var(--ink-600);
+  --accent:var(--amber-400);--accent-hover:var(--amber-300);--accent-press:var(--amber-500);--accent-ink:var(--ink-950);
+  --shade:#050403;--ok:#5fcf8a;--bad:#ff6b6b;--pat:rgba(236,231,218,.045);
+
+  /* spacing, px: 2 4 8 12 16 24 32 48 64 80 */
+  --space-025:.125rem;--space-050:.25rem;--space-100:.5rem;--space-150:.75rem;--space-200:1rem;--space-300:1.5rem;--space-400:2rem;--space-600:3rem;--space-800:4rem;--space-1000:5rem;
+  --pad-card:var(--space-200);--pad-page:var(--space-200);--gutter:var(--space-150);--section:var(--space-800);
+
+  /* fonts: sentences in sans; controls, labels and data in mono; headings in pixels */
+  --sans:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace;--pix:"Pixelify Sans","Geist Mono",monospace;
+  /* type: size, line height, and both together for the font shorthand */
+  --text-caption:.75rem;--text-small:.875rem;--text-body:1rem;--text-h3:1.25rem;--text-h2:1.5rem;--text-h1:2rem;--text-display:3rem;
+  --lh-caption:1rem;--lh-small:1.25rem;--lh-body:1.5rem;--lh-h3:1.75rem;--lh-h2:2rem;--lh-h1:2.5rem;--lh-display:3rem;
+  --type-caption:var(--text-caption)/var(--lh-caption);--type-small:var(--text-small)/var(--lh-small);--type-body:var(--text-body)/var(--lh-body);--type-h3:var(--text-h3)/var(--lh-h3);--type-h2:var(--text-h2)/var(--lh-h2);--type-h1:var(--text-h1)/var(--lh-h1);--type-display:var(--text-display)/var(--lh-display);
+  /* counters use the 9-unit digit font, which is only sharp at multiples of 9 */
+  --num-s:18px;--num-m:36px;--num-l:72px;
+
+  /* corners: chip 4, control 6, card 8, sheet and dialog 12 */
+  --r-chip:4px;--r:6px;--r-card:8px;--r-sheet:12px;
+  --control:44px;--header:64px;--measure:640px;--wrap:1040px;
+  --fast:160ms;--mid:380ms;--out:cubic-bezier(.22,1,.36,1);--s:3
+}
+:root[data-theme=light]{--bg:var(--ink-50);--bg2:var(--ink-0);--surface-2:var(--ink-100);--fg:var(--ink-850);--mute:var(--ink-600);--line:var(--ink-200);--line-ctl:var(--ink-500);--accent:var(--amber-700);--accent-hover:var(--amber-800);--accent-press:var(--amber-900);--accent-ink:#fff;--shade:var(--amber-900);--ok:#2f7d4f;--bad:#b3261e;--pat:rgba(29,27,22,.05)}
+/* breakpoints: 480, 768, 1024, 1440. Custom properties can't be used in a media query, so pages repeat these numbers */
+@media (min-width:768px){:root{--pad-card:var(--space-300);--section:var(--space-1000)}}
+@media (min-width:1024px){:root{--pad-page:var(--space-400);--gutter:var(--space-200);--text-display:5rem;--lh-display:5rem}}
