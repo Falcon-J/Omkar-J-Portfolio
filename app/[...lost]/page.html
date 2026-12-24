@@ -19,6 +19,7 @@ h1{font:600 var(--type-h1) var(--pix);text-wrap:balance}p{color:var(--mute);max-
 .btn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--bg2))}.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.btn.pri:active{background:var(--accent-press)!important}.btn.pri:hover{background:color-mix(in srgb,var(--accent) 78%,var(--fg))}
 :focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:767px){.scene{--s:3}main{gap:var(--space-300)}}@media(max-height:620px){.scene{--s:3}main{gap:var(--space-200);padding-bottom:var(--space-300)}}
+@media(max-width:479px){h1{font-size:min(var(--text-h1),10vw)}main{padding-inline:min(var(--pad-page),5vw)}.btn{padding:0 min(var(--space-200),5vw)}}
 </style></head><body>
 <header><a class="brand" href="/" aria-label="omkar. home">omkar<span>.</span></a></header>
 <main><div class="scene"><canvas id="c" width="120" height="82" aria-hidden="true"></canvas><button class="cat" id="cat" type="button" aria-label="Stella. She will knock something else off the desk"></button></div>
