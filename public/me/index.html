@@ -27,13 +27,14 @@
 :root[data-theme=light]{--bg:var(--ink-50);--bg2:var(--ink-0);--surface-2:var(--ink-100);--fg:var(--ink-850);--mute:var(--ink-600);--line:var(--ink-200);--line-ctl:var(--ink-500);--accent:var(--amber-700);--accent-hover:var(--amber-800);--accent-press:var(--amber-900);--accent-ink:#fff;--shade:var(--amber-900);--ok:#2f7d4f;--bad:#b3261e;--pat:rgba(29,27,22,.05)}
 :root{--push:#8fb8d6;--gift:#c9a2ff}:root[data-theme=light]{--ok:#256a40;--push:#2e5f7e;--gift:#6b3fb8}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--mono);-webkit-font-smoothing:antialiased;overflow:hidden;height:var(--vvh,100dvh)}
+body{background:var(--bg);color:var(--fg);font:400 15px/1.5 var(--mono);-webkit-font-smoothing:antialiased;overflow:hidden}
+html{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.app{height:100%;display:grid;grid-template-columns:360px minmax(0,1fr)}
-.list,.th{height:100%;min-height:0;display:flex;flex-direction:column}
+.app{position:fixed;inset:0 0 var(--kb,0px);display:grid;grid-template-columns:360px minmax(0,1fr)}
+.list,.th{position:relative;height:100%;min-height:0;display:flex;flex-direction:column}
 .list{border-right:1px solid var(--line)}
 .ib{all:unset;box-sizing:border-box;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:var(--r);cursor:pointer}
 .ib:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}.ib:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
@@ -47,7 +48,7 @@ button{font:inherit;color:inherit}
 .sb input{width:100%;height:44px;padding:0 10px 0 40px;font:16px var(--mono);color:var(--fg);background:var(--bg2);border:1px solid var(--line-ctl);border-radius:var(--r)}.sb input::placeholder{color:var(--mute);opacity:1}.sb input:focus-visible{outline:2px solid var(--accent);outline-offset:0}
 .gh{position:sticky;top:0;z-index:1;padding:8px 16px 6px;background:var(--bg);font:600 14px var(--pix);color:var(--mute);border-bottom:1px solid var(--line)}
 mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;border-radius:2px}
-.goes{display:flex;gap:8px;margin-bottom:12px}.btn.go{flex:1}
+.goes{display:flex;gap:8px;padding-bottom:12px}.btn.go{flex:1}
 .btn.go svg{color:var(--gift)}.go.pri svg{color:inherit}
 .hi{display:flex;align-items:center;gap:10px;margin:0 16px 10px;min-height:44px;font-size:14px;flex:none}.hi img,.empty img{width:32px;height:24px;image-rendering:pixelated;flex:none}.hi span{flex:1}.empty img{width:64px;height:48px;margin-bottom:10px}
 .sb input::-webkit-search-cancel-button{filter:grayscale(1)}
@@ -61,6 +62,7 @@ mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;b
 .rows{flex:1;overflow:auto;padding-bottom:16px;overscroll-behavior:contain}
 .row{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;column-gap:12px;align-items:center;width:100%;min-height:76px;padding:10px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
 .row:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.row:active{background:color-mix(in srgb,var(--fg) 10%,transparent)}
 .row:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 .row[aria-current=true]{background:var(--surface-2)}
 .row[aria-current=true]::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--fg)}
@@ -82,9 +84,12 @@ mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;b
 .hd small{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}.hd small i{width:8px;height:8px;background:var(--ok)}
 .end{color:var(--bad);min-width:52px;justify-content:center}
 .back{display:none}
-.log{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px 20px 8px}
-.log>div{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.log{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 20px 12px;display:flex;flex-direction:column}
+/* short conversations sit at the bottom, next to the reply box */
+.log>div{width:100%;max-width:680px;margin:auto auto 0}.log>div,.dg{display:flex;flex-direction:column;gap:8px}
 .day{align-self:center;font-size:12.5px;color:var(--mute);margin:12px 0 2px}.day:first-child{margin-top:0}
+.dg>.date{position:sticky;top:8px;z-index:1;margin:12px 0 4px;padding:3px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg)}
+.ended{display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--mute);margin-top:4px}
 .sys{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--gift);margin:10px 0 2px}.sys::before,.sys::after{content:'';flex:1;height:1px;background:color-mix(in srgb,var(--gift) 40%,transparent)}
 .m{max-width:min(84%,460px);padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
 .m.v{align-self:flex-start;background:color-mix(in srgb,var(--gift) 14%,var(--bg2));border:1px solid color-mix(in srgb,var(--gift) 50%,transparent);border-bottom-left-radius:3px}
@@ -97,24 +102,32 @@ mark{background:color-mix(in srgb,var(--accent) 28%,transparent);color:inherit;b
 .cs{display:block;width:240px;min-height:336px;margin:10px 4px 8px 0;color:var(--fg)}
 .typ{align-self:flex-start;display:inline-flex;gap:4px;padding:14px;border-radius:12px;background:color-mix(in srgb,var(--gift) 14%,var(--bg2));color:var(--gift)}.typ b{width:5px;height:5px;background:currentColor}
 /* composer */
-.cp{border-top:1px solid var(--line);padding:12px 20px max(14px,env(safe-area-inset-bottom));flex:none;background:var(--bg)}
+.cp{border-top:1px solid var(--line);padding:10px 20px max(10px,env(safe-area-inset-bottom));flex:none;background:var(--bg);position:relative}
 .cp>div,.cp>form{max-width:680px;margin:0 auto}
 .f textarea{width:100%;min-height:46px;padding:11px 12px;font:16px/1.4 var(--mono);color:var(--fg);background:var(--bg2);border:1px solid var(--line-ctl);border-radius:8px;resize:none;display:block}
 .f textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0}
-.cp>.qr{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}.qr svg{width:18px;height:18px;color:var(--gift);margin-right:6px}.qr button{all:unset;box-sizing:border-box;flex:none;min-height:44px;padding:0 14px;border:1px dashed var(--line-ctl);border-radius:22px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center}.qr button:hover{border-style:solid;border-color:var(--accent)}.qr button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.ms{display:flex;gap:8px;align-items:flex-end}
+/* everything that isn't typing lives behind the plus */
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding-bottom:12px}
+.tray button{all:unset;box-sizing:border-box;min-height:72px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-ctl);border-radius:var(--r);background:var(--bg2);font-size:13px;text-align:center;cursor:pointer}
+.tray svg{width:22px;height:22px;color:var(--gift)}.tray button:hover,.tray button:active{border-color:var(--accent)}.tray button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.plus{height:46px;color:var(--mute)}.plus svg{width:22px;height:22px;transition:transform .16s steps(3)}.plus[aria-expanded=true]{color:var(--fg)}.plus[aria-expanded=true] svg{transform:rotate(45deg)}
+.jump{position:absolute;right:14px;top:-56px;background:var(--bg2);border:1px solid var(--line-ctl);color:var(--fg)}.jump:hover{background:var(--surface-2)}.jump.new::after{content:'';position:absolute;top:-5px;right:-5px;width:10px;height:10px;background:var(--accent)}
+.ms{display:flex;gap:6px;align-items:flex-end}
 .sd{all:unset;box-sizing:border-box;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:var(--r);background:var(--accent);color:var(--accent-ink);cursor:pointer;box-shadow:2px 2px 0 var(--fg)}.sd:active{transform:translate(2px,2px);box-shadow:none}.sd:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.sd svg{width:18px;height:18px}
 /* nobody picked (desktop) */
 .wk{margin:auto;text-align:center;color:var(--mute);font-size:14px}.wk h2{font:600 20px var(--pix);color:var(--fg);margin-bottom:14px}
 .wk dl{display:flex;gap:36px}.wk dt{font-size:13px}.wk dl div{display:flex;flex-direction:column-reverse}.wk dd{font:600 40px/1.1 var(--pix);color:var(--fg)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:8px;font-size:13px;z-index:5}.toast:empty{display:none}.toast .lk{color:inherit;text-decoration:underline;text-underline-offset:3px;margin:-10px -10px -10px 4px}.toast .lk:focus-visible{outline-color:currentColor}
 .more{display:flex;justify-content:center;padding:14px 16px}.allr{display:flex;justify-content:flex-end;padding:0 16px 4px}
-.cnt{font-size:12px;color:var(--mute);text-align:right}.cnt:empty{display:none}.qr [aria-disabled=true],.sd[aria-disabled=true]{opacity:.55;cursor:default}
+.cnt{font-size:12px;color:var(--mute);text-align:right}.cnt:empty{display:none}.tray [aria-disabled=true],.sd[aria-disabled=true]{opacity:.55;cursor:default}
 @media(max-width:350px){.hd .av{display:none}.hd .end{padding:0 6px;min-width:44px}}
+/* little height left (keyboard open, phone on its side): what is being typed and read comes first */
+.short .list{overflow:auto}.short .rows{flex:none;overflow:visible}
+@media(pointer:coarse){.short:has(#msg:focus) .goes,.short:has(#q:focus) :is(#hello,#bar,.chips){display:none}}
 @media(max-width:819px){
-.app{display:block;position:relative}.list{border:0}.th{position:absolute;inset:0;background:var(--bg);display:none}
+.app{display:block}.list{border:0}.th{position:absolute;inset:0;background:var(--bg);display:none}
 .app.on .th{display:flex}.app.on .list{visibility:hidden}
-.back{display:grid}.hd{padding:max(8px,env(safe-area-inset-top)) 8px 8px 4px;gap:8px}.log{padding:16px 14px 8px}.cp{padding-inline:14px}
+.back{display:grid}.hd{padding:max(8px,env(safe-area-inset-top)) 8px 8px 4px;gap:8px}.log{padding:0 14px 10px}.cp{padding-inline:6px 10px}.goes,.tray{padding-inline:6px 2px}
 }
 @media(prefers-reduced-motion:no-preference){
 .m.new{animation:pop .21s steps(3) both}.m.v.new{transform-origin:0 100%}.m.o.new{transform-origin:100% 100%}
@@ -144,7 +157,7 @@ dialog[open]{animation:up var(--fast) var(--out)}
 .dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
 .sec p{font-size:13px;color:var(--mute);margin-bottom:10px}
 .sec p.smsg{color:var(--fg)}.sec p.smsg:empty{display:none}
-@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}.plus svg{transition:none}}
 #code{width:100%;min-height:90px;margin:0 0 10px;padding:10px;font:400 12.5px/1.5 var(--mono);color:var(--fg);background:var(--bg);border:1px solid var(--line-ctl);border-radius:var(--r);resize:vertical}
 .btn:focus-visible,#code:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style></head>
@@ -210,9 +223,10 @@ const avatar = rid => { const n = parseInt(rid, 16); let d = ''; for (let y = 0;
 const rich = s => esc(s).replace(/\bhttps:\/\/[^\s<]+[^\s<.,;:!?)'"]/g, u => `<a href="${u}" target="_blank" rel="noopener nofollow ugc">${u}</a>`)
   .replace(/(^|[\s(])([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi, (m, p, e) => `${p}<a href="mailto:${e}">${e}</a>`);
 const BUB = I('<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>');
+const PLUS = I('<path d="M12 5v14M5 12h14"/>'), DOWN = I('<path d="m6 9 6 6 6-6"/>'), MAIL = I('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/>'), LI = I('<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/>'), TIP = I('<path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.700V16h8v-1.300A7 7 0 0 0 12 2z"/>');
 const CLOCK = I('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/>');
 const REASONS = ['too obvious', 'I disagree', 'show me an example'];
-const QUICK = [['email', 'Mail me at omkarjawalikar04@gmail.com'], ['LinkedIn', 'https://www.linkedin.com/in/omkar-jawalikar'], ['tip', 'Tip: most project cards hide a small game.']];
+const QUICK = [['email', 'Mail me at omkarjawalikar04@gmail.com', MAIL], ['LinkedIn', 'https://www.linkedin.com/in/omkar-jawalikar', LI], ['tip', 'Tip: most project cards hide a small game.', TIP]];
 const PAGE = 60, MAX = 200, WEEK = 7 * 864e5;
 const RID = /^[a-f0-9]{8}$/, phone = matchMedia('(max-width:819px)'), coarse = matchMedia('(pointer: coarse)');
 
@@ -297,11 +311,12 @@ function events(r) {
 }
 const typing = r => { const c = C.get(r.rid); return C.isLive(r.rid) && !!c.typing && c.typing.v; };
 const preview = (r, e) => typing(r) ? 'typing…' : !e ? '' : e.k === 'r' ? react(e.x) : e.k === 'q' ? 'Asked to chat again' : e.k === 'g' ? 'You sent: ' + (gifts[r.rid] ? G[gifts[r.rid].g][0] : 'a flip') : e.k === 'p' ? 'You sent: paw card' : e.k === 'n' ? 'Signed the paw card' : e.k === 's' ? (C.isLive(r.rid) ? 'Chat open, nothing said yet' : 'Chat, saved') : (e.w === 'o' ? 'You: ' : '') + e.t;
+const lift = () => { const c = document.querySelector('.cp'); $('toast').style.bottom = `calc(var(--kb, 0px) + ${16 + (c ? c.offsetHeight : 0)}px)`; }; // above the buttons, never on them
 // A short note at the bottom; where a step can be taken back, it carries the button for it.
 const toast = (t, label, act) => {
   const x = $('toast'); x.textContent = t; clearTimeout(toast.t); if (!t) return;
   if (label) { const b = document.createElement('button'); b.type = 'button'; b.className = 'lk'; b.textContent = label; b.onclick = () => { x.textContent = ''; act(); }; x.append(b); }
-  requestAnimationFrame(() => { const c = document.querySelector('.cp'); x.style.bottom = 16 + (c ? c.offsetHeight : 0) + 'px'; }); // above the buttons, never on them
+  requestAnimationFrame(lift);
   toast.t = setTimeout(() => { x.textContent = ''; }, label ? 8000 : 5000);
 };
 const msg = toast;
@@ -391,7 +406,7 @@ function list(focus) {
 function timeline(r) {
   const ev = events(r), on = C.isLive(r.rid), first = !warm.has(r.rid); let h = '', d = '';
   for (const e of ev) {
-    const n = day(e.at); if (n !== d) { d = n; h += `<p class="day">${n}</p>`; }
+    const n = day(e.at); if (n !== d) { h += `${d ? '</div>' : ''}<div class="dg"><p class="day date">${n}</p>`; d = n; }
     if (e.k === 's') { h += `<p class="sys">${on && e.at === C.get(r.rid).start ? 'live chat' : 'chat'}, ${clock(e.at)}</p>`; if (e.wait && more.has(r.rid + e.wait)) h += '<p class="day">This chat couldn\'t be loaded.</p>'; continue; }
     const k = r.rid + (e.c || e.k + (e.n ? e.w + e.n : '') + e.at), fresh = !drawn.has(k) && !first; drawn.add(k);
     const g = e.k === 'g' && gifts[r.rid], th = e.k === 'r' && thoughtOn(e.x.date);
@@ -400,6 +415,9 @@ function timeline(r) {
     const st = e.st === 'f' ? `<button class="rt" type="button" data-retry="${e.c}">retry</button>` : e.st === 'x' ? 'not sent' : clock(e.at) + (e.st === 'p' ? CLOCK + '<span class="sr">sending</span>' : e.k === 'm' && e.w === 'o' ? (e.rd ? `<span class="rd">${T2}</span><span class="sr">read</span>` : `${T1}<span class="sr">sent</span>`) : '');
     h += `<div class="m ${e.w}${e.st === 'f' || e.st === 'x' ? ' fail' : ''}${fresh ? ' new' : ''}"><span class="sr">${e.w === 'o' ? 'You' : 'Reader'}: </span>${body}<span class="w">${st}</span></div>`;
   }
+  if (d) h += '</div>';
+  if (!on && !asks(r) && C.canResume(r.rid)) h += '<p class="ended">Chat ended.<button class="lk" type="button" data-chat>restart</button></p>';
+  if (C.isWaiting(r.rid)) h += '<p class="ended">Not opened yet. The 10 minutes wait for them.</p>';
   if (typing(r)) h += '<p class="typ" aria-hidden="true"><b></b><b></b><b></b></p>';
   if (ev.length) warm.add(r.rid);
   return h;
@@ -414,19 +432,28 @@ async function hang(box) {
   if (!made[rid] || made[rid].sig() !== c.sig) { made[rid] = PawCard.make({ at: c.at, sig: c.sig, done: 'Signed by reader ' + rid.slice(0, 3) }); made[rid].flip(true); }
   now.append(made[rid]);
 }
-function composer(r, on) {
-  const chip = (attr, t, icon = '') => `<button type="button" ${attr}>${icon}${t}</button>`;
-  const go = asks(r) ? `<div class="goes"><button class="btn go pri" type="button" data-chat>${BUB}start chat</button><button class="btn" type="button" data-nope>not now</button></div>` : '';
-  return go + `<div class="qr" role="group" aria-label="Quick actions">${!on && !asks(r) && C.canResume(r.rid) ? chip('data-chat', 'restart chat', BUB) : ''}${r.re.length ? chip('data-flip aria-label="Send a flip from Stella"', 'flip', FLIP) : ''}${r.card ? '' : chip('data-pawcard aria-label="Send Stella\'s paw card"', 'paw card', PAW)}${QUICK.map((q, i) => chip(`data-q="${i}"`, q[0])).join('')}${running(r.rid) ? chip('data-more', 'reset clock') : ''}</div>`
-    + `<form class="f ms" data-msg><label class="sr" for="msg">Message</label><textarea id="msg" rows="1" maxlength="${MAX}" placeholder="${on ? 'Reply' : 'Write to them'}" enterkeyhint="send">${esc(draft(r.rid).msg)}</textarea><button class="sd" type="submit" aria-label="Send">${SEND}</button></form><p class="cnt" id="cnt" aria-live="polite"></p>`;
+// The bar under a conversation: one row to write in. A chat request sits above it, and the plus opens the rest.
+const BAR = `<button class="ib jump" type="button" data-jump aria-label="Go to the newest message" hidden>${DOWN}</button><div id="ask"></div><div id="tray" role="group" aria-label="Send something else" hidden></div>`
+  + `<form class="f ms" data-msg><button class="ib plus" type="button" data-plus aria-label="Send something else" aria-controls="tray" aria-expanded="false">${PLUS}</button><label class="sr" for="msg">Message</label><textarea id="msg" rows="1" maxlength="${MAX}" enterkeyhint="send"></textarea><button class="sd" type="submit" aria-label="Send">${SEND}</button></form><p class="cnt" id="cnt" aria-live="polite"></p>`;
+const askRow = r => asks(r) ? `<div class="goes"><button class="btn go pri" type="button" data-chat>${BUB}start chat</button><button class="btn" type="button" data-nope>not now</button></div>` : '';
+function extras(r) {
+  const tile = (attr, t, icon) => `<button type="button" ${attr}>${icon}${t}</button>`;
+  return `<div class="tray">${r.re.length ? tile('data-flip aria-label="Send a flip from Stella"', 'flip', FLIP) : ''}${r.card ? '' : tile('data-pawcard aria-label="Send Stella\'s paw card"', 'paw card', PAW)}${QUICK.map((q, i) => tile(`data-q="${i}"`, q[0], q[2])).join('')}${running(r.rid) ? tile('data-more', 'reset clock', CLOCK) : ''}</div>`;
+}
+function tray(open) {
+  const x = $('tray'), b = document.querySelector('[data-plus]'); if (!x || x.hidden === !open) return;
+  const had = x.contains(document.activeElement);
+  x.hidden = !open; b.setAttribute('aria-expanded', open);
+  if (open && coarse.matches) $('msg').blur(); // the extras take the keyboard's place
+  if (!open && had) b.focus({ preventScroll: true });
 }
 // Keeps the newest message in view when the reply box grows or the keyboard opens.
 let resized = null;
 function stay(log) {
   let end = true;
-  log.addEventListener('scroll', () => { end = log.scrollHeight - log.scrollTop - log.clientHeight < 60; });
+  log.addEventListener('scroll', () => { const d = log.scrollHeight - log.scrollTop - log.clientHeight, j = document.querySelector('.jump'); end = d < 60; j.hidden = d < 160; if (end) j.classList.remove('new'); });
   if (resized) resized.disconnect();
-  resized = new ResizeObserver(() => { if (end) log.scrollTop = log.scrollHeight; }); resized.observe(log);
+  resized = new ResizeObserver(() => { if (end) log.scrollTop = log.scrollHeight; lift(); }); resized.observe(log);
 }
 function thread(focus, stick) {
   const r = sel && by(sel), t = $('th'); app.classList.toggle('on', !!r);
@@ -438,20 +465,20 @@ function thread(focus, stick) {
   const on = C.isLive(r.rid), n = r.re.length;
   if (on && t._k && !t._k.startsWith(r.rid + '/true')) stick = true;
   const swap = !t._k || t._k.split('/')[0] !== r.rid;
-  if (swap) { t.innerHTML = '<header class="hd"></header><div class="log" role="log" aria-live="off" aria-label="Conversation" tabindex="0"><div></div></div><div class="cp"></div>'; t._h = null; stay(t.querySelector('.log')); }
+  if (swap) { t.innerHTML = '<header class="hd"></header><div class="log" role="log" aria-live="off" aria-label="Conversation" tabindex="0"><div></div></div><div class="cp">' + BAR + '</div>'; t._h = null; stay(t.querySelector('.log')); }
   put(t.querySelector('.hd'), `<button class="ib back" type="button" data-back aria-label="Back to inbox">${BACK}</button>${avatar(r.rid)}<div><h2 tabindex="-1" id="tn">${name(r)}</h2><small>${C.isWaiting(r.rid) ? 'not here yet' : on ? '<i aria-hidden="true"></i>live' : n + (n === 1 ? ' reaction' : ' reactions')}</small></div>${on ? clk(r.rid) + `<button class="lk end" type="button" data-end>${armed > Date.now() ? 'sure?' : 'end'}</button>` : n ? `<button class="ib" type="button" data-unread aria-label="Mark as unread">${DOT}</button>` : ''}`);
   t.querySelector('.hd').classList.toggle('live', running(r.rid));
   const log = t.querySelector('.log'), end = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
-  if (put(log.firstChild, timeline(r)) && (swap || stick || end)) log.scrollTop = log.scrollHeight;
+  if (put(log.firstChild, timeline(r))) { if (swap || stick || end) log.scrollTop = log.scrollHeight; else t.querySelector('.jump').classList.add('new'); }
   hang(log);
-  const key = [r.rid, on, C.isWaiting(r.rid), asks(r), !r.card, C.canResume(r.rid)].join('/');
-  if (t._k !== key) { // the bar is rebuilt only when it changes kind, so polling never disturbs typing
-    const cp = t.querySelector('.cp'), had = cp.contains(document.activeElement);
-    t._k = key; cp.innerHTML = composer(r, on); count(); grow($('msg'));
-    if (end || swap) log.scrollTop = log.scrollHeight;
-    if (had && !focus) focus = '#msg';
-    $('msg').setSelectionRange(MAX, MAX);
-  }
+  t._k = r.rid + '/' + on;
+  // only the parts that changed are redrawn; the box being typed in is never touched, so the keyboard stays up
+  const m = $('msg'), had = $('ask').contains(document.activeElement);
+  const moved = put($('ask'), askRow(r)); put($('tray'), extras(r));
+  m.placeholder = on ? 'Reply' : 'Write to them';
+  if (swap) { m.value = draft(r.rid).msg; count(); grow(m); m.setSelectionRange(MAX, MAX); }
+  if (moved && (end || swap)) log.scrollTop = log.scrollHeight;
+  if (had && !focus && !$('ask').contains(document.activeElement)) focus = '#msg';
   focusOn(focus);
 }
 const show = stick => { list(); if (sel || $('th')._k !== undefined || data) thread(null, stick); };
@@ -482,9 +509,9 @@ addEventListener('popstate', e => { const rid = e.state && e.state.rid; if (rid)
 async function startChat(rid, quiet) {
   if (busy) return false;
   busy = true; const was = C.isLive(rid), b = document.querySelectorAll('[data-chat],[data-more],.sd'); b.forEach(x => x.setAttribute('aria-disabled', 'true'));
-  const o = await C.open(rid); busy = false; b.forEach(x => x.removeAttribute('aria-disabled'));
+  const o = await C.open(rid); busy = false; b.forEach(x => x.removeAttribute('aria-disabled')); count();
   if (o !== 'ok') toast(o === 'full' ? 'Too many chats are open. End one first.' : "Couldn't open the chat. Try again.");
-  else if (!quiet) toast(was ? 'Clock back to 10:00.' : 'Chat open. Stella says hi for you.');
+  else if (!quiet) $('live').textContent = was ? 'Clock back to 10:00.' : 'Chat open.'; // the conversation shows it
   if (o === 'ok' && sel === rid) { list(); thread('#msg', true); }
   return o === 'ok';
 }
@@ -494,7 +521,6 @@ async function write() {
   const fresh = !C.isLive(rid);
   if (fresh && !(await startChat(rid, true))) return;
   if (!C.send(rid, v)) return;
-  if (fresh) toast('Sent. They get 10 minutes to reply once they open it.');
   const m = sel === rid && $('msg'), rest = m && m.value.trim() !== v ? m.value : ''; // typed on while it was opening: keep that
   draft(rid).msg = rest; ls.set('me_chat_draft_' + rid, rest);
   if (m) { m.value = rest; grow(m); count(); thread(null, true); m.focus(); }
@@ -509,7 +535,7 @@ async function sendFlip() {
     if (res.status === 401) { location.reload(); return; }
     if (!res.ok || !j.gift) throw 0;
     data.gifts[rid] = j.gift.at; gifts[rid] = j.gift;
-    toast('Flip sent. Stella says hi for you too.'); list(); if (sel === rid) thread(null, true);
+    $('live').textContent = 'Flip sent.'; tray(false); list(); if (sel === rid) thread(null, true);
   } catch (e) { toast("Couldn't send the flip. Try again."); }
   finally { busy = false; b.removeAttribute('aria-disabled'); }
 }
@@ -524,7 +550,7 @@ async function sendCard() {
     if (res.status === 401) { location.reload(); return; }
     if (!res.ok || !j.card) throw 0;
     (data.cards = data.cards || {})[rid] = j.card.at;
-    toast('Paw card sent. It comes back here once they sign it.'); list(); if (sel === rid) thread('#msg', true);
+    $('live').textContent = 'Paw card sent.'; tray(false); list(); if (sel === rid) thread('#msg', true);
   } catch (e) { toast("Couldn't send the card. Try again."); }
   finally { busy = false; b.removeAttribute('aria-disabled'); }
 }
@@ -539,11 +565,13 @@ document.addEventListener('click', async e => {
   else if (q('[data-flip]')) sendFlip();
   else if (q('[data-pawcard]')) sendCard();
   else if (q('[data-nope]')) { const r = by(sel); askOff[r.rid] = r.ask; ls.set('me_ask_off', askOff); list(); thread('#msg'); toast('Moved out of "wants to chat".', 'undo', () => { delete askOff[r.rid]; ls.set('me_ask_off', askOff); show(); }); }
-  else if (q('[data-chat],[data-more]')) startChat(sel);
-  else if (b = q('[data-q]')) { const m = $('msg'), t = m.value.trim(); m.value = [...(t ? t + ' ' : '') + QUICK[+b.dataset.q][1]].slice(0, MAX).join(''); typed(m); m.focus(); }
+  else if (q('[data-plus]')) tray($('tray').hidden);
+  else if (q('[data-jump]')) { const l = document.querySelector('.log'); l.scrollTo({ top: l.scrollHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  else if (q('[data-chat],[data-more]')) { tray(false); startChat(sel); }
+  else if (b = q('[data-q]')) { const m = $('msg'), t = m.value.trim(); m.value = [...(t ? t + ' ' : '') + QUICK[+b.dataset.q][1]].slice(0, MAX).join(''); typed(m); tray(false); m.focus(); }
   else if (b = q('[data-retry]')) C.retry(sel, b.dataset.retry);
   else if (b = q('[data-end]')) {
-    if (armed > Date.now()) { armed = 0; const rid = sel; if (await C.end(rid)) toast('Chat ended.', 'restart', () => { if (by(rid)) { if (sel !== rid) pick(rid); startChat(rid); } }); else toast("Couldn't end the chat."); if (sel === rid) thread('[data-chat]'); }
+    if (armed > Date.now()) { armed = 0; const rid = sel; if (await C.end(rid)) $('live').textContent = 'Chat ended.'; else toast("Couldn't end the chat."); if (sel === rid) thread('[data-chat]'); }
     else { armed = Date.now() + 3000; thread(); setTimeout(() => { if (sel) thread(); }, 3100); }
   }
   else if (b = q('[data-bar]')) {
@@ -559,7 +587,7 @@ document.addEventListener('click', async e => {
   }
 });
 const grow = m => { m.style.height = 'auto'; m.style.height = Math.min(110, m.scrollHeight + 2) + 'px'; };
-function count() { const m = $('msg'), c = $('cnt'); if (!m || !c) return; const n = [...m.value].length, max = m.maxLength; c.textContent = n >= max * .75 ? n + ' / ' + max : ''; }
+function count() { const m = $('msg'), c = $('cnt'); if (!m || !c) return; const n = [...m.value].length, max = m.maxLength; c.textContent = n >= max * .75 ? n + ' / ' + max : ''; document.querySelector('.sd').setAttribute('aria-disabled', !m.value.trim()); }
 const typed = m => { draft(sel).msg = m.value; ls.set('me_chat_draft_' + sel, m.value); grow(m); count(); if (m.value.trim()) C.typing(sel); };
 document.addEventListener('input', e => {
   const t = e.target; if (t.closest('dialog')) return;
@@ -567,6 +595,9 @@ document.addEventListener('input', e => {
   if (!sel) return;
   if (t.id === 'msg') typed(t);
 });
+// tapping send must not close the phone's keyboard
+document.addEventListener('mousedown', e => { if (e.target.closest('.sd')) e.preventDefault(); });
+document.addEventListener('focusin', e => { if (e.target.id === 'msg') tray(false); });
 document.addEventListener('submit', e => {
   const f = e.target; if (f.closest('dialog')) return;
   e.preventDefault();
@@ -576,7 +607,7 @@ document.addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('dialog')) return;
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.id === 'msg' && !coarse.matches) { e.preventDefault(); e.target.form.requestSubmit(); }
   if (e.target.id === 'q') { if (e.key === 'Escape') { query = e.target.value = ''; list(); } if (e.key === 'ArrowDown') { e.preventDefault(); focusOn('.row'); } return; }
-  if (e.key === 'Escape' && sel) back();
+  if (e.key === 'Escape' && sel) { if ($('tray').hidden) back(); else tray(false); }
   if (/^Arrow(Up|Down)$/.test(e.key) && e.target.closest('.row')) { e.preventDefault(); const l = [...document.querySelectorAll('.row')], n = l[l.indexOf(e.target.closest('.row')) + (e.key === 'ArrowDown' ? 1 : -1)]; if (n) n.focus(); }
 });
 
@@ -730,8 +761,19 @@ if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message',
   if (/^#(r-[\w-]+|chat-[a-f0-9]{8}|new)$/.test(h)) location.hash = h; else load();
 });
 addEventListener('hashchange', route);
-// keep the reply box above the on-screen keyboard where the browser doesn't do it itself
-if (window.visualViewport) visualViewport.addEventListener('resize', () => { document.documentElement.style.setProperty('--vvh', visualViewport.height + 'px'); scrollTo(0, 0); });
+// The app fills the screen by CSS. If part of it is still covered (a keyboard the browser lays over the page, or a system
+// bar), --kb lifts the bottom by exactly that much. It is measured each time, never remembered.
+const fit = () => {
+  const v = window.visualViewport; if (!v || v.scale > 1.01) return;
+  if (scrollY) scrollTo(0, 0);
+  const was = fit.kb || 0, kb = Math.max(0, Math.round(app.getBoundingClientRect().bottom + was - v.offsetTop - v.height));
+  if (kb !== was) { fit.kb = kb; document.documentElement.style.setProperty('--kb', kb + 'px'); }
+  app.classList.toggle('short', v.height < 480);
+};
+if (window.visualViewport) for (const n of ['resize', 'scroll']) visualViewport.addEventListener(n, fit);
+for (const n of ['resize', 'pageshow', 'focusin', 'focusout']) addEventListener(n, () => { fit(); setTimeout(fit, 350); }); // again once the bars have settled
+document.addEventListener('visibilitychange', fit);
+fit();
 phone.addEventListener('change', () => { if (sel && !phone.matches && history.state && history.state.rid) history.replaceState(null, ''); });
 
 if (history.state && history.state.rid) { want = history.state.rid; } // a reload keeps the open conversation
