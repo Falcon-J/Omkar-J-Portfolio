@@ -26,12 +26,12 @@
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 body{--num:"Omkar Grid",var(--mono);--body:"Geist",system-ui,sans-serif;--head:var(--pix);--grid:"Omkar Grid",var(--pix);background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:clip}
 button{font:inherit;color:inherit}
-.big,.tile .n,.snap .tot,.pod .blk,.fun b{font-family:var(--num)!important;font-variant-numeric:tabular-nums;letter-spacing:0}
+.tile .n,.snap .tot,.pod .blk,.fun b{font-family:var(--num)!important;font-variant-numeric:tabular-nums;letter-spacing:0}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
 .skip{position:absolute;left:-999px;top:8px;background:var(--bg2);padding:8px 12px;border:1px solid var(--line-ctl);z-index:30}.skip:focus{left:8px}
 .frame{container-type:inline-size}
 .vsw{display:inline-flex;border:1px solid var(--line-ctl);border-radius:var(--r);margin:0 0 28px;padding:3px;gap:3px;background:var(--bg2)}
-.vsw button{position:relative;background:none;border:0;border-radius:4px;min-height:40px;padding:0 16px;font:500 14px var(--mono);cursor:pointer;color:var(--mute)}
+.vsw button{position:relative;background:none;border:0;border-radius:4px;min-height:44px;padding:0 16px;font:500 14px var(--mono);cursor:pointer;color:var(--mute)}
 .vsw button[aria-selected=true]{background:var(--fg);color:var(--bg)}
 .vsw button:hover:not([aria-selected=true]){color:var(--fg)}
 .phero{margin-bottom:28px}.phero .cap{margin-top:12px}
@@ -46,9 +46,7 @@ button{font:inherit;color:inherit}
 .live{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}
 .live i{width:8px;height:8px;background:var(--ok);border-radius:1px;animation:blink 1.6s steps(2) infinite}
 @keyframes blink{50%{opacity:.25}}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:28px;align-items:end;margin-bottom:40px}
 h1{font:600 clamp(40px,7cqi,64px)/1 var(--pix);letter-spacing:-.5px}
-.big{font:600 clamp(56px,11cqi,104px)/.95 var(--pix);font-variant-numeric:tabular-nums;display:flex;margin:18px 0 6px}
 .odo{display:inline-block;height:1em;overflow:hidden;line-height:1}
 .odo span{display:block;transition:transform 1.1s var(--out)}
 .odo span i{display:block;height:1em;line-height:1;font-style:normal;text-align:center}
@@ -68,17 +66,11 @@ h1{font:600 clamp(40px,7cqi,64px)/1 var(--pix);letter-spacing:-.5px}
 .tile{position:relative;border:1px solid var(--line);border-radius:8px;padding:16px;background:var(--bg2);text-align:left;overflow:hidden}
 .tile .n{font:600 34px/1 var(--pix);font-variant-numeric:tabular-nums;display:flex}
 .tile .l{font-size:12.5px;color:var(--mute);margin-top:8px}
-button.tile{cursor:pointer;transition:transform var(--fast)}
-button.tile:hover{transform:translateY(-2px)}button.tile:active{transform:translateY(1px)}
 .tile .ic{display:inline-flex;align-items:center;gap:8px;color:var(--mute);font-size:12.5px;margin-top:8px}.tile .ic svg{width:14px;height:14px;color:var(--accent)}
-.tile .cat{position:absolute;right:10px;bottom:6px;width:72px;height:52px;image-rendering:pixelated}
 .spark .sc{position:absolute;width:54px;height:39px;image-rendering:pixelated;transform:translate(-50%,-100%);pointer-events:none;transition:left .3s,top .3s}
 .tro{width:26px;height:26px;image-rendering:pixelated;display:block;margin:0 auto 4px}
 .mcard .tro{display:inline-block;width:18px;height:18px;margin:0 6px -3px 0}
 .pkt{background:none!important;width:18px!important;height:18px!important}.pkt canvas{width:18px;height:18px;image-rendering:pixelated}
-.tile .hint{position:absolute;right:12px;top:12px;font-size:11.5px;color:var(--accent)}
-.heart{position:absolute;width:12px;height:12px;pointer-events:none;animation:rise .9s var(--out) forwards}
-@keyframes rise{to{transform:translate(var(--dx),-70px) scale(.6);opacity:0}}
 
 h2{font:600 clamp(26px,4cqi,36px)/1.1 var(--head);letter-spacing:.01em;margin-bottom:6px}
 .lead{color:var(--mute);font-size:13.5px;margin-bottom:18px;max-width:60ch}
@@ -155,14 +147,14 @@ section{margin-bottom:56px}
 .lab{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--bg2)}
 .net{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;position:relative}
 .srv{border:1px solid var(--line-ctl);border-radius:8px;padding:12px}
-.srv h4{font:600 15px var(--head);display:flex;justify-content:space-between;align-items:center}
-.srv h4 small{font:400 11.5px var(--mono);color:var(--mute)}
+.srv h3{font:600 15px var(--head);display:flex;justify-content:space-between;align-items:center}
+.srv h3 small{font:400 11.5px var(--mono);color:var(--mute)}
 .slots{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .slot{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:3px 8px;font-variant-numeric:tabular-nums}
 .slot.bump{animation:bump .5s var(--out)}
 @keyframes bump{30%{background:var(--accent);color:var(--accent-ink)}}
 .blob{grid-column:1/-1;border:1px dashed var(--line-ctl);border-radius:8px;padding:12px;min-height:64px}
-.blob h4,.snap h4{font:600 15px var(--head);margin-bottom:8px}
+.blob h3,.snap h3{font:600 15px var(--head);margin-bottom:8px}
 .files{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
 .file{font-size:11.5px;padding:3px 8px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line-ctl);animation:drop .45s var(--out)}
 .file.dup{border-color:var(--accent);color:var(--accent)}
@@ -187,8 +179,8 @@ section{margin-bottom:56px}
 .dtab td:first-child{color:var(--fg);width:40%;padding-right:12px}
 
 @container (max-width:700px){
-  .hero,.two{grid-template-columns:minmax(0,1fr)}
-  .hero{gap:18px}.spark{height:130px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .spark{height:130px}
   .tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .you{grid-template-columns:minmax(0,1fr)}
   .net{grid-template-columns:minmax(0,1fr)}
@@ -244,7 +236,6 @@ section{margin-bottom:56px}
 .opt{font:500 12px var(--mono);color:var(--mute);border:1px solid var(--line-ctl);border-radius:4px;padding:1px 6px;vertical-align:middle;margin-left:6px}
 .lead b{color:var(--fg);font-weight:600}
 @container (max-width:700px){.dn{left:0;right:0;width:auto}.live{display:none}.slo{grid-template-columns:minmax(0,1fr)}}
-.big{font:400 108px/1 var(--num)}
 .tile .n{font-size:36px;font-weight:400}
 .fun b{font-size:18px;font-weight:400}.pod .blk{font-size:27px;font-weight:400}.snap .tot{font-size:36px;font-weight:400}
 h1{font:400 63px/1 var(--grid);letter-spacing:0}h2{font:400 36px/1.1 var(--grid);letter-spacing:0}
@@ -254,8 +245,22 @@ h1{font:400 63px/1 var(--grid);letter-spacing:0}h2{font:400 36px/1.1 var(--grid)
 .pod .empty{grid-column:1/-1;align-self:center;text-align:center}
 .pod .p1{grid-column:2;grid-row:1}.pod .p2{grid-column:1;grid-row:1}.pod .p3{grid-column:3;grid-row:1}
 *{font-variant-ligatures:none!important}
-@container (max-width:700px){h1{font-size:45px}h2{font-size:27px}.big{font-size:90px}.tile .n{font-size:27px}.tiles #pet,.tiles .tile:last-child{grid-column:1/-1}}
+@container (max-width:700px){h1{font-size:45px}h2{font-size:27px}.tile .n{font-size:27px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* the page opens on the counting demo */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ihead{margin:26px 0 22px}.ihead h1{font-size:45px;line-height:1.1;max-width:16ch;text-wrap:balance}.ihead .intro{max-width:58ch;margin-top:14px;font-size:16px;line-height:1.6;color:var(--fg)}
+.tiles.three{grid-template-columns:repeat(3,1fr);margin:18px 0 26px}.srv h3,.blob h3,.snap h3{font:600 15px/1.4 var(--pix)}.srv h3 small,.blob h3 small{font-weight:400}
+.fill{margin-top:26px;padding:16px 18px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);font-size:15px}.fill b{font-weight:600}.fill .pr{margin-top:12px;height:8px;border:1px solid var(--mute);border-radius:2px}.fill .pr i{display:block;height:100%;background:var(--fg);width:0}
+.few #whosec{display:none}#gv>section{margin-top:44px}#gv>.ihead+section{margin-top:0}
+.pod:has(.empty){min-height:0;border:0;display:block}.pod .empty{text-align:left;padding:12px 0}
+@media(max-width:640px){.ihead h1{font-size:36px}.tiles.three{grid-template-columns:repeat(3,1fr);gap:8px}.tiles.three .tile{grid-column:auto!important;padding:12px}}
+.net{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:14px 34px}
+.srv{grid-column:1}.blob{grid-column:2;grid-row:1/3;position:relative}.snap{grid-column:3;grid-row:1/3;border:1px solid var(--line-ctl);flex-direction:column;align-items:flex-start}.snap>div{text-align:left!important}.snap .tot{font-size:54px}
+.blob::before,.blob::after{content:"\203A";position:absolute;top:50%;margin-top:-14px;font:500 20px/28px var(--mono);color:var(--mute)}.blob::before{left:-23px}.blob::after{right:-23px}
+.srv h3{display:flex;justify-content:space-between;align-items:baseline}.srv h3 small,.blob h3 small{font:400 12.5px var(--mono);color:var(--mute)}.blob h3{margin-bottom:8px}.log{font-size:14px;color:var(--fg)}.snap small{font-size:13px}.slot,.file{font-size:13px}
+@media(max-width:640px){.net{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:10px}.srv{grid-column:auto}.blob,.snap{grid-column:1/-1;grid-row:auto}.blob::before,.blob::after{display:none}.snap{flex-direction:row;align-items:center}.lab{padding:14px}.labacts{display:grid;grid-template-columns:1fr 1fr}.labacts .btn{padding:0 8px;font-size:13px;text-align:center;line-height:1.25}.srv h3 small{display:none}.ihead .intro{font-size:15px}.ihead{margin:20px 0 18px}}
 </style></head>
 <body>
 <a class="skip" href="#main">skip to numbers</a>
@@ -281,39 +286,55 @@ h1{font:400 63px/1 var(--grid);letter-spacing:0}h2{font:400 36px/1.1 var(--grid)
     </div></div>
 
   <div class="vsw" role="tablist" aria-label="Whose numbers"><button role="tab" id="v-all" aria-selected="true" aria-controls="gv">everyone</button><button role="tab" id="v-me" aria-selected="false" aria-controls="pv" tabindex="-1">just you</button></div>
-  <div id="gv" role="tabpanel" aria-labelledby="v-all">
-  <div class="hero">
-    <div>
-      <h1>analytics</h1>
-      <div class="big" id="today" aria-label="unique visitors today"></div>
-      <p class="cap" id="cap">unique visitors today · HyperLogLog estimate, ±1.6%</p>
-    </div>
-    <div>
-      <div class="spark" id="spark" tabindex="0" role="img" aria-label="Visitors per day over the last 30 days"><svg id="sv" aria-hidden="true"></svg><canvas class="sc" id="sparkcat" width="36" height="26" aria-hidden="true"></canvas><div class="tip" id="tip"></div></div>
-      <div class="axis"><span>30 days ago</span><span>today</span></div>
-    </div>
+  <div id="gv" class="few" role="tabpanel" aria-labelledby="v-all">
+  <div class="ihead">
+    <h1>counted without a database</h1>
+    <p class="intro">Every visit to this site lands on whichever server is free. Each server keeps its own tally, and the tallies merge without counting anyone twice. Try to make it miscount.</p>
   </div>
+  <section aria-labelledby="h-lab">
+    <h2 id="h-lab" class="sr">How the counting works</h2>
+    <div class="lab">
+      <div class="net" id="net">
+        <div class="srv" id="sA"><h3>server A <small>its own tally</small></h3><div class="slots"><span class="slot" id="cA">A: 14</span></div></div>
+        <div class="srv" id="sB"><h3>server B <small>its own tally</small></h3><div class="slots"><span class="slot" id="cB">B: 11</span></div></div>
+        <div class="blob"><h3>Saved tallies <small>Vercel Blob</small></h3><div class="files" id="files"></div></div>
+        <div class="snap"><div><h3>The total</h3><small id="snapf">A 13 + B 10</small></div><div style="text-align:right"><span class="tot" id="tot">23</span><small>counted in this demo</small></div></div>
+      </div>
+      <div class="labacts">
+        <button class="btn pri" type="button" id="visit">a visitor arrives</button>
+        <button class="btn" type="button" id="save">servers save</button>
+        <button class="btn" type="button" id="dup">save the same thing twice</button>
+        <button class="btn" type="button" id="merge">merge the tallies</button>
+      </div>
+      <p class="log" id="log" role="status" aria-live="polite"></p>
+    </div>
+  </section>
 
-  <div class="tiles">
-    <button class="tile" type="button" id="pet" aria-label="Pet Stella"><span class="hint">tap to pet</span><span class="n" id="pets"></span><span class="ic" data-i="cat">stella_pet events, 30d</span><canvas class="cat" id="petcat" width="36" height="26" aria-hidden="true"></canvas></button>
-    <div class="tile"><span class="n" id="games"></span><span class="ic" data-i="retro">game_won events</span></div>
-    <div class="tile"><span class="n" id="views"></span><span class="ic" data-i="sys">pageviews</span></div>
-    <div class="tile"><span class="n" id="dur">–</span><span class="ic" data-i="fresh">avg. visit duration</span></div>
-  </div>
+  <section aria-labelledby="h-30">
+    <h2 id="h-30">The last 30 days</h2>
+    <div class="tiles three">
+      <div class="tile"><span class="n" id="nvis"></span><span class="ic" data-i="sys">visits</span></div>
+      <div class="tile"><span class="n" id="games"></span><span class="ic" data-i="retro">games won</span></div>
+      <div class="tile"><span class="n" id="ncty"></span><span class="ic" data-i="fresh">countries</span></div>
+    </div>
+    <div id="trend"><div class="spark" id="spark" tabindex="0" role="img" aria-label="Visitors per day over the last 30 days"><svg id="sv" aria-hidden="true"></svg><canvas class="sc" id="sparkcat" width="36" height="26" aria-hidden="true"></canvas><div class="tip" id="tip"></div></div>
+    <div class="axis"><span>30 days ago</span><span>today</span></div></div>
+    <div class="fill" id="fill" hidden><p id="fillt"></p><div class="pr" id="fillp" aria-hidden="true"><i id="fillb"></i></div></div>
+  </section>
 
-  <section aria-labelledby="h-who">
+  <section aria-labelledby="h-who" id="whosec">
     <div class="two">
       <div>
         <h2 id="h-who">Audience</h2>
-        <p class="lead">Coarse dimensions from the user agent and Vercel's geo header. No fingerprinting, no PII.</p>
+        <p class="lead">Device, country and the link they came from. Nothing about who they are.</p>
         <div class="tabs" role="tablist" aria-label="Breakdown">
           <button role="tab" id="t-dev" aria-selected="true" aria-controls="p-who">devices</button><button role="tab" id="t-cty" aria-selected="false" aria-controls="p-who" tabindex="-1">locations</button><button role="tab" id="t-src" aria-selected="false" aria-controls="p-who" tabindex="-1">sources</button>
         </div>
         <div id="p-who" role="tabpanel" aria-labelledby="t-dev"></div>
       </div>
       <div>
-        <h2>Funnel</h2>
-        <p class="lead">Visit to reaching out, last 30 days · <b id="conv">–</b> of visits reached out.</p>
+        <h2>From visit to hello</h2>
+        <p class="lead"><b id="conv">–</b> of visits ended with someone reaching out.</p>
         <ol class="fun" id="fun"></ol>
         <h3 class="gh">goals</h3>
         <p class="lead">Visits that opened each, with the share of all visits.</p>
@@ -326,36 +347,15 @@ h1{font:400 63px/1 var(--grid);letter-spacing:0}h2{font:400 36px/1.1 var(--grid)
     <div class="two">
       <div>
         <h2 id="h-fame">Cloud jump hall of fame</h2>
-        <p class="lead">Top 10 by score, read from the game's leaderboard file. Play it from the games menu on the home page.</p>
+        <p class="lead">The ten best scores in Stella's jumping game.</p>
         <div class="pod" id="pod"></div>
         <ol class="rest" id="rest"></ol>
       </div>
-      <div>
-        <h2>Milestones</h2>
-        <p class="lead">Shared milestones, unlocked by all visitors together.</p>
+      <div id="mscol">
+        <h2>What visitors did together</h2>
+        <p class="lead">Everyone's wins add up here.</p>
         <div class="ms" id="ms"></div>
       </div>
-    </div>
-  </section>
-
-
-  <section aria-labelledby="h-lab">
-    <h2 id="h-lab">How the counting works</h2>
-    <p class="lead">Try it. Events hit whichever function instance is free. Each instance owns one G-Counter slot and flushes its cumulative state as an immutable segment. Compaction max-merges per slot, so retries and reordering are safe.</p>
-    <div class="lab">
-      <div class="net" id="net">
-        <div class="srv" id="sA"><h4>instance A <small>G-Counter slot</small></h4><div class="slots"><span class="slot" id="cA">A: 0</span></div></div>
-        <div class="srv" id="sB"><h4>instance B <small>G-Counter slot</small></h4><div class="slots"><span class="slot" id="cB">B: 0</span></div></div>
-        <div class="blob"><h4>Segments <small>Vercel Blob</small></h4><div class="files" id="files"><span class="cap" id="nofiles">No segments yet. Flush to write one.</span></div></div>
-        <div class="snap"><div><h4>Compacted snapshot</h4><small id="snapf">max(A) + max(B)</small></div><div style="text-align:right"><span class="tot" id="tot">0</span><small>merged count</small></div></div>
-      </div>
-      <div class="labacts">
-        <button class="btn pri" type="button" id="visit">ingest an event</button>
-        <button class="btn" type="button" id="save">flush segments</button>
-        <button class="btn" type="button" id="dup">replay a flush (retry)</button>
-        <button class="btn" type="button" id="merge">run compaction</button>
-      </div>
-      <p class="log" id="log" role="status" aria-live="polite"></p>
     </div>
   </section>
   </div>
@@ -591,25 +591,21 @@ const PAWB=['..XX.XX..','..XX.XX..','XX.....XX','XX.XXX.XX','..XXXXX..','.XXXXXX
 const sprite=(c,a,f=0)=>{const g=c.getContext('2d');g.clearRect(0,0,36,26);const fr=SPRITES[a];g.drawImage(fr[f%fr.length],0,0)};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const D={goals:[],today:0,pets:0,games:0,views:0,dur:0,days:Array(30).fill(0),dev:[],cty:[],src:[],fun:[],board:[],ms:[],live:false,sys:null};
+const D={goals:[],games:0,days:Array(30).fill(0),dev:[],cty:[],src:[],fun:[],board:[],ms:[],live:false,sys:null};
 const pct=rows=>{const t=rows.reduce((a,r)=>a+r[1],0);if(!t)return[];const o=rows.map(([k,v])=>[k,Math.round(v/t*100)]);o[0][1]+=100-o.reduce((a,r)=>a+r[1],0);return o.filter(r=>r[1]>0)};
 const NAMES={resume:'Resume link','qr code':'QR code',email:'Email link','tagged link':'other tagged link',linkedin:'LinkedIn',github:'GitHub',google:'Google',bing:'Bing',duckduckgo:'DuckDuckGo',x:'X',reddit:'Reddit',hackernews:'Hacker News',instagram:'Instagram'};
 let RN=null;try{RN=new Intl.DisplayNames(['en'],{type:'region'})}catch(e){}
 async function load(){
  const j=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
  const [a,c]=await Promise.all([j('/api/analytics'),j('/api/cloudjump')]);
- if(a){const l=a.last30||{};D.live=!!a.live;D.today=a.today?.visitors||0;D.pets=l.pets||0;D.games=l.games||0;D.views=l.views||0;D.dur=l.views?(l.dur||0)/l.views:0;
+ if(a){const l=a.last30||{};D.live=!!a.live;D.games=l.games||0;
   if(Array.isArray(l.series)&&l.series.length)D.days=l.series;
   D.dev=pct(l.devices||[]);D.cty=pct(l.countries||[]).map(([k,v])=>[k==='other'?'other':(RN?.of(k)||k),v]);D.src=pct(l.sources||[]).map(([k,v])=>[NAMES[k]||k,v]);
   const f=l.funnel||{},g=l.goals||{};D.fun=[['visit',f.visits||0],['scrolled to projects',f.projects||0],['opened a project',f.open||0],['reached out (goal)',f.contact||0]];
   D.goals=[['resume',g.resume||0],['email',g.email||0],['profiles',g.profile||0],['code repos',g.code||0]];
-  const r=a.retained||{};D.ms=[['10,000 pets for Stella',r.pets||0,10000,''],['1,000 games won',r.games||0,1000,''],['100 people finish all 9',r.all9||0,100,'']];
+  const r=a.retained||{};D.ms=[['10,000 pets for Stella',r.pets||0,10000,''],['1,000 games won',r.games||0,1000,''],['100 people finish all 9',r.all9||0,100,'']].filter(m=>m[1]>0);
   D.sys=a.system||null;}
- if(c&&Array.isArray(c.board))D.board=c.board.map(x=>[x.n,x.s]);
- const n=D.days.length,y=D.days[n-2]||0,ch=y?Math.round((D.today-y)/y*100):null;
- $('#cap').innerHTML=`unique visitors today${ch===null?'':`, <b>${ch>=0?'+':''}${ch}%</b> vs yesterday`} · HyperLogLog estimate, ±1.6%`;
- $('#today').setAttribute('aria-label',fmt(D.today)+' unique visitors today');
- const ds=Math.round(D.dur);$('#dur').textContent=D.views?(ds>=60?Math.floor(ds/60)+'m '+(ds%60)+'s':ds+'s'):'–';
+ if(c&&Array.isArray(c.board))D.board=c.board.map(x=>[x.n,x.s]).filter(b=>b[0]!=='BOT');   // a test run, not a visitor
  $('#conv').textContent=D.fun[0]&&D.fun[0][1]?(D.fun[3][1]/D.fun[0][1]*100).toFixed(1)+'%':'–';
  if(!D.live){$('#live').innerHTML='<i style="background:var(--mute);animation:none"></i>not connected yet';}
  if(D.sys){const t=D.sys.snapshotAt?new Date(D.sys.snapshotAt).toLocaleString('en',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'not yet';
@@ -639,15 +635,6 @@ function spark(){const sv=$('#sv'),W=sv.clientWidth,H=sv.clientHeight,mx=Math.ma
  sv.onpointerleave=()=>$('#tip').classList.remove('on');
  $('#spark').onkeydown=e=>{if(e.key==='ArrowLeft'&&sel>0){show(sel-1);e.preventDefault()}if(e.key==='ArrowRight'&&sel<n-1){show(sel+1);e.preventDefault()}};}
 const ro=new ResizeObserver(()=>spark());ro.observe($('#spark'));
-
-/* pets */
-let petQ=0,petS=0;const sendPets=()=>{clearTimeout(petS);if(!petQ||!navigator.sendBeacon)return;try{navigator.sendBeacon('/api/analytics',new Blob([JSON.stringify({pets:petQ})],{type:'text/plain'}))}catch(e){}petQ=0};addEventListener('pagehide',sendPets);
-let petT=0;$('#pet').addEventListener('click',e=>{sprite($('#petcat'),'happy');clearTimeout(petT);petT=setTimeout(()=>{petT=0;sprite($('#petcat'),'sit')},900);D.pets++;$('#pets').textContent=fmt(D.pets);petQ++;clearTimeout(petS);petS=setTimeout(sendPets,4000);if(RM)return;
- const r=e.currentTarget.getBoundingClientRect();for(let k=0;k<5;k++){const h=document.createElement('canvas');h.width=6;h.height=5;h.className='heart';
-  const c=h.getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent');
-  [[1,0],[4,0],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[1,2],[2,2],[3,2],[4,2],[2,3],[3,3]].forEach(([x,y])=>c.fillRect(x,y,1,1));
-  h.style.left=((e.clientX||r.left+r.width/2)-r.left-6+(k-2)*8)+'px';h.style.top=((e.clientY||r.top+r.height/2)-r.top-6)+'px';h.style.setProperty('--dx',(k-2)*10+'px');h.style.imageRendering='pixelated';
-  e.currentTarget.append(h);setTimeout(()=>h.remove(),950);}});
 
 /* who: tabs */
 const COL=['var(--fg)','var(--mute)','var(--line-ctl)'];
@@ -704,21 +691,24 @@ function setC(c){try{if(c==='yes'){const t=day(Date.now());writeMe({v:1,first:t,
  else if(c==='no'){localStorage.setItem('stella_me_no','1')}else if(c==='forget'){writeMe(null);localStorage.removeItem('stella_me_no');c='ask'}}catch(e){}consent=c;if(!$('#pv').hidden)mine();else you();}
 
 /* lab */
-const S={A:0,B:0},seen={A:0,B:0};let files=[],seq={A:0,B:0},last=null;
+const S={A:14,B:11},seen={A:13,B:10};   // opens mid-use: 23 counted, one more saved, one still only on server B
+let files=[],seq={A:1,B:1},last='A';
 const log=t=>$('#log').textContent=t;
 function fly(from,to,done){if(RM){done();return}const n=$('#net').getBoundingClientRect(),a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),p=document.createElement('i');p.className='pkt';const pc=document.createElement('canvas');pc.width=9;pc.height=8;px(pc,PAWB,{X:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()});p.append(pc);$('#net').append(p);
  p.animate([{transform:`translate(${a.left-n.left+a.width/2}px,${a.top-n.top+a.height/2}px)`},{transform:`translate(${b.left-n.left+b.width/2}px,${b.top-n.top+b.height/2}px)`}],{duration:520,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=()=>{p.remove();done()};}
 function bump(k){const e=$('#c'+k);e.textContent=`${k}: ${S[k]}`;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}
-$('#visit').onclick=()=>{const k=Math.random()<.5?'A':'B';fly($('#visit'),$('#s'+k),()=>{S[k]++;bump(k);log(`Event ingested on instance ${k}. Held in memory until the next flush (≤ 15 min loss window).`)})};
+$('#visit').onclick=()=>{const k=Math.random()<.5?'A':'B';fly($('#visit'),$('#s'+k),()=>{S[k]++;bump(k);log(`A visitor landed on server ${k}. Only that server knows, until it saves.`)})};
 function addFile(k,dup){$('#nofiles')?.remove();const f=document.createElement('span');f.className='file'+(dup?' dup':'');f.textContent=`${k}-${String(seq[k]).padStart(3,'0')}: ${k}=${S[k]}${dup?' (again)':''}`;f.dataset.k=k;f.dataset.v=S[k];$('#files').append(f);files.push(f);}
-$('#save').onclick=()=>{const ks=['A','B'].filter(k=>S[k]>0);if(!ks.length){log('Nothing to flush. Ingest an event first.');return}
- ks.forEach(k=>{seq[k]++;fly($('#s'+k),$('#files'),()=>addFile(k,false));last=k});log('Each instance writes its cumulative state as a new segment. The object key is the idempotency key.');};
-$('#dup').onclick=()=>{if(!last){log('Flush a segment first, then replay it.');return}fly($('#s'+last),$('#files'),()=>addFile(last,true));log(`Instance ${last} wrote the same state twice, like a retried request. At-least-once delivery, exactly-once effect.`);};
-$('#merge').onclick=()=>{if(!files.length){log('No segments to compact yet.');return}
+$('#save').onclick=()=>{const ks=['A','B'].filter(k=>S[k]>0);if(!ks.length){log('Nothing to save yet. Let a visitor arrive first.');return}
+ ks.forEach(k=>{seq[k]++;fly($('#s'+k),$('#files'),()=>addFile(k,false));last=k});log('Each server saved its whole tally so far, not just what changed.');};
+$('#dup').onclick=()=>{if(!last){log('Save once first, then save the same thing again.');return}fly($('#s'+last),$('#files'),()=>addFile(last,true));log(`Server ${last} saved the same tally twice, as a retried request would. Merge and see if the total changes.`);};
+$('#merge').onclick=()=>{if(!files.length){log('Nothing saved to merge yet.');return}
  files.forEach(f=>{const k=f.dataset.k;seen[k]=Math.max(seen[k],+f.dataset.v);f.classList.add('gone');setTimeout(()=>f.remove(),460)});files=[];
- setTimeout(()=>{const t=seen.A+seen.B;$('#tot').textContent=t;$('#snapf').textContent=`max(A)=${seen.A} + max(B)=${seen.B}`;
-  log(`Compacted: ${t} events. Max-merge is commutative, associative and idempotent, so duplicates and order don't matter.`);if(!$('#files').children.length)$('#files').innerHTML='<span class="cap" id="nofiles">No segments. Compaction deleted what it read.</span>'},RM?0:480);};
+ setTimeout(()=>{const t=seen.A+seen.B;$('#tot').textContent=t;$('#snapf').textContent=`A ${seen.A} + B ${seen.B}`;
+  log(`${t} visitors. Merging keeps the largest tally from each server, so repeats and late arrivals change nothing.`);if(!$('#files').children.length)$('#files').innerHTML='<span class="cap" id="nofiles">Merged and cleared.</span>'},RM?0:480);};
 
+
+addFile('A');log('23 counted. One more is saved, and one is still only on server B.');
 
 /* design notes menu */
 const hb=$('#hb'),dn=$('#dn');let dnSt=0;
@@ -729,7 +719,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dn.hidden)dnClose(
 document.addEventListener('click',e=>{if(!dn.hidden&&!dn.contains(e.target)&&!hb.contains(e.target))dnClose(false)});
 /* boot + controls */
 $$('[data-i]').forEach(e=>e.prepend(pxIcon(e.dataset.i,true)));
-let st=0;setInterval(()=>{if(RM)return;st++;const pc=$('#petcat');if(pc&&!petT)sprite(pc,'sit',st);},420);
 /* view switch: everyone (global counters) or just you (read from this browser, never sent) */
 const vt=[$('#v-all'),$('#v-me')];
 function view(i,f){vt.forEach((t,j)=>{t.setAttribute('aria-selected',i===j);t.tabIndex=i===j?0:-1});$('#gv').hidden=i===1;$('#pv').hidden=i===0;
@@ -751,7 +740,12 @@ function mine(){const me=consent==='yes'?readMe():null,t=Date.now(),nd=new Date(
  ];
  $('#ptiles').innerHTML=T.map(([n,l,off,h])=>`<div class="tile${off?' off':''}"><span class="n">${n}</span><span class="l">${l}</span>${off&&h?`<span class="l hint2">${h}</span>`:''}</div>`).join('');
  you();}
-function boot(){sprite($('#petcat'),'sit');odo($('#today'),D.today);odo($('#pets'),D.pets);odo($('#games'),D.games);odo($('#views'),D.views);spark();pick(0);tabs[0].blur();fun();goals();pod();ms();you();if(location.hash==='#you')view(1);}
+/* shares of a handful of visits mean nothing, so audience, funnel and goals wait until there are enough */
+const ENOUGH=50;
+function shape(){const v=D.fun[0]?.[1]||0,few=v<ENOUGH;$('#gv').classList.toggle('few',few);$('#mscol').hidden=!D.ms.length;$('#fill').hidden=!few;$('#fillp').hidden=!D.live;$('#trend').hidden=!D.live;
+ $('#fillt').textContent=D.live?`Devices, sources and goals appear after ${ENOUGH} visits. ${v} so far. Percentages from a handful of visits say nothing, so they stay hidden until then.`:'The live numbers can\'t be reached right now. The demo above still works.';
+ $('#fillb').style.width=v/ENOUGH*100+'%';}
+function boot(){shape();const v=D.fun[0]?.[1]||0;if(D.live){odo($('#nvis'),v);odo($('#games'),D.games);odo($('#ncty'),D.cty.length)}else ['nvis','games','ncty'].forEach(i=>$('#'+i).textContent='–');spark();pick(0);tabs[0].blur();fun();goals();pod();ms();you();if(location.hash==='#you')view(1);}
 addEventListener('storage',e=>{if(e.key==='theme'){document.documentElement.dataset.theme=e.newValue||'dark';you()}});
 load().then(boot);
 }
