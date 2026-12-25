@@ -1,7 +1,7 @@
 
 # ✨ Omkar's Portfolio
 
-A modern, responsive, and accessible developer portfolio built using **Next.js 15**, **TypeScript**, and **Tailwind CSS**.
+A modern, responsive, and accessible developer portfolio built with plain HTML, CSS and JavaScript pages, served by **Next.js 15** with **TypeScript** API routes.
 
 ## 🚀 Live Demo
 
@@ -11,9 +11,8 @@ A modern, responsive, and accessible developer portfolio built using **Next.js 1
 
 - **Framework**: Next.js 15 (App Router)
 - **Language**: TypeScript
-- **Styling**: Tailwind CSS
+- **Pages and styling**: hand-written HTML and CSS in `public/`
 - **Package Manager**: npm
-- **Build Tools**: PostCSS
 - **Deployment**: Vercel
 
 ## ✨ Features
@@ -28,13 +27,12 @@ A modern, responsive, and accessible developer portfolio built using **Next.js 1
 ## 📁 Folder Structure
 
 ```
-app/          → Routes & pages  
-components/   → Reusable UI pieces (buttons, headers, etc.)  
-hooks/        → Custom React logic  
-lib/          → Utility functions  
-public/       → Static files (images, favicons, etc.)  
-styles/       → Global CSS  
-.vscode/      → Editor settings  
+app/api/      → API routes
+app/[...lost] → 404 page
+lib/          → Shared server code
+public/       → The pages (stella/ is the home page), fonts and images
+scripts/      → Tests
+.vscode/      → Editor settings
 ```
 
 ## 📸 Screenshots

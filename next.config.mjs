@@ -16,7 +16,7 @@ const nextConfig = {
     const to = { about: "learn", skills: "projects", projects: "projects", experience: "work", contact: "contact" };
     return [
       ...Object.entries(to).map(([page, section]) => ({ source: `/${page}`, destination: `/#${section}`, permanent: false })),
-      { source: "/blog", destination: "https://medium.com/@omkarjawalikar04/meet-your-digital-pet-born-with-rl-d4bb419ee4ef", permanent: false }, // the one article the old blog listed
+      ...["/blog", "/blog/meet-your-digital-pet-born-with-rl"].map((source) => ({ source, destination: "https://medium.com/@omkarjawalikar04/meet-your-digital-pet-born-with-rl-d4bb419ee4ef", permanent: false })), // the one article the old blog listed
     ];
   },
   async rewrites() {

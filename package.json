@@ -16,24 +16,11 @@
     "test:seasons": "node --experimental-strip-types --no-warnings --test scripts/seasons.test.mjs"
   },
   "dependencies": {
-    "@radix-ui/react-dropdown-menu": "^2.1.4",
-    "@radix-ui/react-label": "^2.1.1",
-    "@radix-ui/react-slot": "^1.1.1",
-    "@radix-ui/react-tabs": "^1.1.2",
-    "@vercel/analytics": "^1.5.0",
     "@vercel/blob": "^2.9.0",
     "@vercel/functions": "^3.12.1",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "framer-motion": "^12.18.1",
-    "lucide-react": "^0.454.0",
     "next": "^15.5.29",
-    "next-themes": "^0.4.4",
     "react": "^19",
     "react-dom": "^19",
-    "resend": "^4.5.1",
-    "tailwind-merge": "^2.5.5",
-    "tailwindcss-animate": "^1.0.7",
     "web-push": "^3.6.7"
   },
   "devDependencies": {
@@ -41,19 +28,15 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/web-push": "^3.6.4",
-    "autoprefixer": "^10.4.21",
     "eslint": "^9.36.0",
     "eslint-config-next": "^15.5.29",
-    "postcss": "^8.5.23",
-    "tailwind-scrollbar-hide": "^2.0.0",
-    "tailwindcss": "^3.4.17",
     "typescript": "^5"
   },
   "engines": {
     "node": ">=20"
   },
   "overrides": {
-    "postcss": "$postcss",
+    "postcss": "^8.5.23",
     "zod": "^4.6.6"
   }
 }
