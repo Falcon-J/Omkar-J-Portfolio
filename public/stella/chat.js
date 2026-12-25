@@ -78,7 +78,7 @@
 .chp .wel{display:flex;gap:var(--space-150);align-items:flex-start;padding:var(--space-150);border:1px solid var(--chg);border-radius:var(--r);background:var(--chgbg);font-size:var(--text-small);line-height:var(--lh-small);margin:0}
 .chp .wel svg{flex:none;width:22px;height:22px;color:var(--chg);margin-top:var(--space-025)}
 .chp .wel b{display:block;font-weight:500;color:var(--chg);font-size:var(--text-caption);line-height:var(--lh-caption);letter-spacing:.06em;text-transform:uppercase}
-.chp .m{max-width:80%;padding:var(--space-100) var(--space-150);border-radius:var(--r-sheet);font-size:var(--text-small);line-height:var(--lh-small);overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
+.chp .m{max-width:80%;padding:var(--space-100) var(--space-150);border-radius:var(--r-sheet);font-size:var(--text-body);line-height:var(--lh-body);overflow-wrap:anywhere;white-space:pre-wrap;margin:0}
 .chp .m.o{align-self:flex-start;background:var(--chgbg);border:1px solid color-mix(in srgb,var(--chg) 55%,transparent);border-bottom-left-radius:var(--r-chip)}
 .chp .m.v{align-self:flex-end;background:var(--surface-2);border:1px solid var(--line);border-bottom-right-radius:var(--r-chip)}
 .chp .m.v+.m.v,.chp .m.o+.m.o{margin-top:calc(-1*var(--space-050))}

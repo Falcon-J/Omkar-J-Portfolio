@@ -27,54 +27,54 @@
   document.head.insertAdjacentHTML('beforeend', `<style>
 #seasons{width:min(100%,960px);max-width:960px;height:min(94dvh,780px);max-height:none;padding:0;overflow:hidden;container-type:inline-size}
 #seasons .ap{height:100%;display:grid;grid-template-columns:minmax(0,1fr)}
-#seasons .ls,#seasons .ed{height:100%;overflow:auto;overscroll-behavior:contain;padding:0 18px 24px;position:relative}
+#seasons .ls,#seasons .ed{height:100%;overflow:auto;overscroll-behavior:contain;padding:0 var(--space-200) var(--space-300);position:relative}
 #seasons .ed,#seasons .editing .ls{display:none}#seasons .editing .ed{display:block}
-#seasons .br{position:sticky;top:0;z-index:3;background:var(--bg2);display:flex;align-items:center;gap:8px;min-height:64px}
-#seasons .br h2,#seasons .br h3{font:600 22px/1.15 var(--pix);font-variant-ligatures:none;flex:1}#seasons :is(h2,h3):focus{outline:none}
-#seasons .xw{display:none}#seasons .back{margin-left:-10px}#seasons .x{margin-right:-10px}
-#seasons .sw{all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;border-radius:6px}
-#seasons .sw i{width:44px;height:26px;border-radius:13px;background:var(--line);border:1px solid var(--line-ctl);position:relative}
+#seasons .br{position:sticky;top:0;z-index:3;background:var(--bg2);display:flex;align-items:center;gap:var(--space-100);min-height:64px}
+#seasons .br h2,#seasons .br h3{font:600 var(--type-h2) var(--pix);font-variant-ligatures:none;flex:1}#seasons :is(h2,h3):focus{outline:none}
+#seasons .xw{display:none}#seasons .back{margin-left:calc(-1*var(--space-100))}#seasons .x{margin-right:calc(-1*var(--space-100))}
+#seasons .sw{all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;gap:var(--space-150);cursor:pointer;font-size:var(--text-small);line-height:var(--lh-small);border-radius:var(--r)}
+#seasons .sw i{width:44px;height:26px;border-radius:999px;background:var(--line);border:1px solid var(--line-ctl);position:relative}
 #seasons .sw i::after{content:"";position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:var(--fg);transition:transform var(--fast)}
 #seasons .sw[aria-checked=true] i{background:var(--accent);border-color:var(--accent)}#seasons .sw[aria-checked=true] i::after{transform:translateX(18px);background:var(--accent-ink)}
-#seasons canvas{display:block;width:100%;image-rendering:pixelated;border-radius:6px;background:var(--bg)}
-#seasons .nw{margin-bottom:22px}#seasons .nw>div{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
-#seasons .nw b{display:block;font:600 20px/1.2 var(--pix)}#seasons .nw span{color:var(--mute);font-size:14px}
+#seasons canvas{display:block;width:100%;image-rendering:pixelated;border-radius:var(--r);background:var(--bg)}
+#seasons .nw{margin-bottom:var(--space-300)}#seasons .nw>div{display:flex;align-items:center;justify-content:space-between;gap:var(--space-150);margin-top:var(--space-150)}
+#seasons .nw b{display:block;font:600 var(--type-h3) var(--pix)}#seasons .nw span{color:var(--mute);font-size:var(--text-small);line-height:var(--lh-small)}
 #seasons .off .nw canvas,#seasons .off .rs{opacity:.55}
-#seasons .cap{font:500 13px var(--mono);color:var(--mute);margin-bottom:4px}
-#seasons .srow{all:unset;box-sizing:border-box;width:calc(100% + 16px);margin-left:-8px;display:grid;grid-template-columns:72px minmax(0,1fr) 18px;gap:2px 14px;align-items:center;padding:8px;border-radius:8px;cursor:pointer;min-height:60px}
-#seasons .srow canvas{grid-row:1/3;border-radius:4px}#seasons .srow b{font-weight:500;font-size:15px;line-height:1.3;align-self:end}#seasons .srow small{grid-column:2;font-size:13px;color:var(--mute);align-self:start}
+#seasons .cap{font:500 var(--type-small) var(--mono);color:var(--mute);margin-bottom:var(--space-050)}
+#seasons .srow{all:unset;box-sizing:border-box;width:calc(100% + 16px);margin-left:calc(-1*var(--space-100));display:grid;grid-template-columns:72px minmax(0,1fr) 18px;gap:var(--space-025) var(--space-200);align-items:center;padding:var(--space-100);border-radius:var(--r-card);cursor:pointer;min-height:60px}
+#seasons .srow canvas{grid-row:1/3;border-radius:var(--r-chip)}#seasons .srow b{font-weight:500;font-size:var(--text-body);line-height:var(--lh-body);align-self:end}#seasons .srow small{grid-column:2;font-size:var(--text-small);line-height:var(--lh-small);color:var(--mute);align-self:start}
 #seasons .srow>svg{grid-row:1/3;grid-column:3;width:18px;height:18px;color:var(--mute)}
 #seasons .srow:hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
-#seasons .q{border-color:transparent;background:none;color:var(--mute);padding:0 8px;margin-left:-8px}#seasons .q:hover{color:var(--fg)}
+#seasons .q{border-color:transparent;background:none;color:var(--mute);padding:0 var(--space-100);margin-left:calc(-1*var(--space-100))}#seasons .q:hover{color:var(--fg)}
 #seasons .btn[disabled]{opacity:1;background:none;border-color:var(--line);color:var(--mute)}
 #seasons :is(.sw,.srow,.tile,.tab,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-#seasons .mr{display:grid;gap:8px;margin-top:10px}
-#seasons .top{display:grid;gap:16px}#seasons .f{display:grid;gap:14px;align-content:start}#seasons .says{margin-top:22px}
-#seasons .f label{display:grid;gap:5px;font-size:13px;color:var(--mute)}
-#seasons .f input:not([type=checkbox]){box-sizing:border-box;width:100%;min-height:46px;padding:0 10px;border:1px solid var(--line-ctl);border-radius:6px;background:var(--bg);color:var(--fg);font:16px var(--mono)}
-#seasons .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-#seasons .f .ck{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--fg);font-size:14px;margin-top:-8px}#seasons .ck input{width:22px;height:22px;accent-color:var(--accent)}
-#seasons .err{color:var(--bad);font-size:13px}#seasons .err:empty{display:none}
-#seasons .tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);margin:18px 0 14px}
-#seasons .tab{all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;font-weight:500;font-size:15px}
+#seasons .mr{display:grid;gap:var(--space-100);margin-top:var(--space-100)}
+#seasons .top{display:grid;gap:var(--space-200)}#seasons .f{display:grid;gap:var(--space-200);align-content:start}#seasons .says{margin-top:var(--space-300)}
+#seasons .f label{display:grid;gap:var(--space-050);font-size:var(--text-small);line-height:var(--lh-small);color:var(--mute)}
+#seasons .f input:not([type=checkbox]){box-sizing:border-box;width:100%;min-height:44px;padding:0 var(--space-150);border:1px solid var(--line-ctl);border-radius:var(--r);background:var(--bg);color:var(--fg);font:400 var(--type-body) var(--sans)}
+#seasons .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-150)}
+#seasons .f .ck{display:flex;align-items:center;gap:var(--space-150);min-height:44px;color:var(--fg);font-size:var(--text-small);line-height:var(--lh-small);margin-top:calc(-1*var(--space-100))}#seasons .ck input{width:22px;height:22px;accent-color:var(--accent)}
+#seasons .err{color:var(--bad);font-size:var(--text-small);line-height:var(--lh-small)}#seasons .err:empty{display:none}
+#seasons .tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);margin:var(--space-200) 0 var(--space-200)}
+#seasons .tab{all:unset;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px;font-weight:500;font-size:var(--text-body);line-height:var(--lh-body)}
 #seasons .tab[aria-selected=true]{color:var(--fg);border-color:var(--accent)}#seasons .tab:hover{color:var(--fg)}
-#seasons .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
-#seasons .tile{all:unset;box-sizing:border-box;align-self:start;cursor:pointer;font-size:13px;line-height:1.3;text-align:center;color:var(--mute);border-radius:8px}
-#seasons .tile canvas{box-sizing:border-box;border:2px solid transparent;margin-bottom:5px;border-radius:8px}#seasons .tile:hover canvas{border-color:var(--line-ctl)}
+#seasons .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-150) var(--space-150)}
+#seasons .tile{all:unset;box-sizing:border-box;align-self:start;cursor:pointer;font-size:var(--text-small);line-height:var(--lh-small);text-align:center;color:var(--mute);border-radius:var(--r-card)}
+#seasons .tile canvas{box-sizing:border-box;border:2px solid transparent;margin-bottom:var(--space-050);border-radius:var(--r-card)}#seasons .tile:hover canvas{border-color:var(--line-ctl)}
 #seasons .tile[aria-checked=true]{color:var(--fg);font-weight:500}#seasons .tile[aria-checked=true] canvas{border-color:var(--accent)}
-#seasons .tile[aria-checked=true]::after{content:"✓ on";display:block;font-size:12px;color:var(--mute);font-weight:400}
-#seasons .ft{position:sticky;bottom:-24px;margin:18px 0 -24px;padding:12px 0 max(18px,env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;z-index:2}
-#seasons .ft p{flex:1 1 100%;font-size:13.5px}#seasons .ft .pri{flex:1}
-#seasons .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:9;background:var(--fg);color:var(--bg);border-radius:8px;padding:6px 14px;font-size:13.5px;display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 32px);min-height:44px;box-sizing:border-box}
-#seasons .toast button{all:unset;cursor:pointer;min-height:44px;padding:0 6px;display:flex;align-items:center;font-weight:500;text-decoration:underline}#seasons .toast button:focus-visible{outline:2px solid var(--bg)}
+#seasons .tile[aria-checked=true]::after{content:"✓ on";display:block;font-size:var(--text-caption);line-height:var(--lh-caption);color:var(--mute);font-weight:400}
+#seasons .ft{position:sticky;bottom:-24px;margin:var(--space-200) 0 calc(-1*var(--space-300));padding:var(--space-150) 0 max(var(--space-200),env(safe-area-inset-bottom));background:var(--bg2);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:var(--space-100);align-items:center;z-index:2}
+#seasons .ft p{flex:1 1 100%;font-size:var(--text-small);line-height:var(--lh-small)}#seasons .ft .pri{flex:1}
+#seasons .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:9;background:var(--fg);color:var(--bg);border-radius:var(--r-card);padding:var(--space-100) var(--space-200);font-size:var(--text-small);line-height:var(--lh-small);display:flex;gap:var(--space-100);align-items:center;width:max-content;max-width:calc(100% - 32px);min-height:44px;box-sizing:border-box}
+#seasons .toast button{all:unset;cursor:pointer;min-height:44px;padding:0 var(--space-100);display:flex;align-items:center;font-weight:500;text-decoration:underline}#seasons .toast button:focus-visible{outline:2px solid var(--bg)}
 html[data-theme=dark] #seasons{color-scheme:dark}
-@container (min-width:640px){
-#seasons .ap{grid-template-columns:320px minmax(0,1fr)}#seasons .ap .ls,#seasons .ap .ed{display:block}#seasons .ap .ed{border-left:1px solid var(--line);padding:0 28px 24px}
+@container (min-width:768px){
+#seasons .ap{grid-template-columns:320px minmax(0,1fr)}#seasons .ap .ls,#seasons .ap .ed{display:block}#seasons .ap .ed{border-left:1px solid var(--line);padding:0 var(--space-400) var(--space-300)}
 #seasons .back,#seasons .ls .x,#seasons .ls .hero,#seasons .nw .btn,#seasons .ap:not(.off) .nw.live{display:none}
 #seasons .xw{display:flex}
 #seasons .srow[aria-current=true]{background:color-mix(in srgb,var(--fg) 10%,transparent)}
-#seasons .top{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px}#seasons .two{grid-template-columns:minmax(0,1fr)}#seasons .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
-@media(max-width:599px){#seasons{height:100dvh;border-radius:0}#seasons .ls,#seasons .ed{padding-top:env(safe-area-inset-top)}}
+#seasons .top{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--space-300)}#seasons .two{grid-template-columns:minmax(0,1fr)}#seasons .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:767px){#seasons{height:100dvh;border-radius:0}#seasons .ls,#seasons .ed{padding-top:env(safe-area-inset-top)}}
 @media(prefers-reduced-motion:reduce){#seasons .sw i::after{transition:none}}
 </style>`);
   gear.insertAdjacentHTML('beforebegin', `<button class="ib" type="button" id="sbtn" aria-label="Seasons" aria-haspopup="dialog">${CAL}</button>`);
